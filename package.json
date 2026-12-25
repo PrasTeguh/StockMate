@@ -6,7 +6,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "dev": "wrangler dev --local",
-    "db:migrate:local": "wrangler d1 migrations apply stockmate-db --local",
+    "db:migrate:local": "wrangler d1 execute stockmate-db --local --file migrations/0001_better_auth.sql && wrangler d1 execute stockmate-db --local --file migrations/0002_stockmate_domain.sql",
     "test:d1": "vitest run tests/d1",
     "test:unit": "vitest run tests/unit",
     "test": "vitest run",
