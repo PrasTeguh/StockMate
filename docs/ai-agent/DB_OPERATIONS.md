@@ -20,12 +20,12 @@ If the operation-claim statement conflicts, the batch must abort before side eff
 
 ### Verified locally
 
-GitHub Actions run [51773098765](https://github.com/PrasTeguh/StockMate/actions/runs/51773098765) passed:
+GitHub Actions run [51795170451](https://github.com/PrasTeguh/StockMate/actions/runs/51795170451) passed:
 - SQLite schema regression suite.
 - Wrangler local D1 migration execution.
 - Cloudflare Workers Vitest/workerd D1 tests for rollback after a later zero-row shopping update, stale item version, concurrent same-version writes, integer-only quantity/IDR fields, last-owner protection, and monotonic purchased quantity.
 
-Current CI applies the generated Better Auth 1.7.31 migration before the StockMate domain migration, runs strict Worker TypeScript checking, and passes 17 Vitest/workerd/unit tests. These results validate the tested local toolchain only; they do not prove remote/production D1 behavior.
+Current CI applies the generated Better Auth 1.7.31 migration before the StockMate domain migration, runs strict Worker TypeScript checking, and passes 37 Vitest/workerd/unit tests across 9 files. It includes restore rollback plus household bootstrap success and category-seed rollback integration tests. These results validate the tested local toolchain only; they do not prove remote/production D1 behavior.
 
 ## 2. Exact quantity and money handling
 
@@ -120,7 +120,7 @@ Admin cannot grant or modify Owner/Admin roles. Only Owner can transfer ownershi
 `createHouseholdWithOwner` in `src/database/household-creation.ts` inserts the household, exactly one initial active Owner, and the following ten household-scoped default categories in a single D1 batch:
 Makanan & Minuman; Perlengkapan Dapur; Perlengkapan Kebersihan; Perawatan Pribadi; Obat-obatan; Perlengkapan Rumah; Perlengkapan Bayi; Perlengkapan Hewan; Elektronik; Lainnya.
 
-Users may add custom categories; do not hard-delete a category referenced by inventory history. The helper and its one-batch plan are unit-tested; application routing/auth integration remains part of the Worker service layer.
+Users may add custom categories; do not hard-delete a category referenced by inventory history. Unit tests and D1/workerd integration tests verify successful household creation and full rollback when default-category seeding fails. Application routing/auth integration remains part of the Worker service layer.
 
 ## 12. Production boundaries
 
