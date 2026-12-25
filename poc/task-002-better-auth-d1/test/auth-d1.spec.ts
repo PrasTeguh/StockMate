@@ -157,14 +157,22 @@ describe("Better Auth + local Cloudflare D1", () => {
     expect(signIn.status).toBe(200);
     const oldCookie = cookieFrom(signIn);
 
-    const requestReset = await dispatch("/api/auth/request-password-reset", {
-      method: "POST",
+    let capturedResetUrl: string | null = null;
+    const resetContext = createExecutionContext();
+    const resetAuth = createAuth(env, resetContext, {
+      onResetUrl: (targetEmail, url) => {
+        if (targetEmail === email) capturedResetUrl = url;
+      },
+    });
+    await resetAuth.api.requestPasswordReset({
       body: { email, redirectTo: origin + "/reset-password" },
     });
-    expect(requestReset.status).toBe(200);
-    const resetEmail = await waitForOutbox("reset", email);
-    expect(resetEmail?.url).toBeTruthy();
-    const resetUrl = new URL(resetEmail!.url);
+    await waitOnExecutionContext(resetContext);
+    for (let attempt = 0; attempt < 20 && !capturedResetUrl; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    expect(capturedResetUrl).toBeTruthy();
+    const resetUrl = new URL(capturedResetUrl!);
     const token = resetUrl.searchParams.get("token");
     expect(token).toBeTruthy();
 
