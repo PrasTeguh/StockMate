@@ -132,6 +132,14 @@ describe("Better Auth + local Cloudflare D1", () => {
     expect(verification?.url).toBeTruthy();
     const verifyUrl = new URL(verification!.url);
     await dispatch(verifyUrl.pathname + verifyUrl.search, { redirect: "manual" });
+    const verifiedUser = await env.DB.prepare("SELECT id, emailVerified FROM user WHERE email = ?")
+      .bind(email)
+      .first<{ id: string; emailVerified: number }>();
+    expect(verifiedUser?.emailVerified).toBe(1);
+    const credentialAccount = await env.DB.prepare("SELECT id FROM account WHERE userId = ? AND providerId = 'credential'")
+      .bind(verifiedUser!.id)
+      .first();
+    expect(credentialAccount).toBeTruthy();
 
     const signIn = await dispatch("/api/auth/sign-in/email", {
       method: "POST",
