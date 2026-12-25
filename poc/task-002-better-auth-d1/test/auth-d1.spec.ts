@@ -164,9 +164,20 @@ describe("Better Auth + local Cloudflare D1", () => {
         if (targetEmail === email) capturedResetUrl = url;
       },
     });
-    await resetAuth.api.requestPasswordReset({
-      body: { email, redirectTo: origin + "/reset-password" },
-    });
+    const resetRequest = await resetAuth.handler(
+      new Request(new URL("/api/auth/request-password-reset", origin), {
+        method: "POST",
+        headers: {
+          origin,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          redirectTo: origin + "/reset-password",
+        }),
+      }),
+    );
+    expect(resetRequest.status).toBe(200);
     await waitOnExecutionContext(resetContext);
     for (let attempt = 0; attempt < 20 && !capturedResetUrl; attempt += 1) {
       await new Promise((resolve) => setTimeout(resolve, 25));
