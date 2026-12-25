@@ -1,6 +1,6 @@
 # TASK-003 — Physical Schema Draft Review
 
-**Status:** Engineering schema, backup-document and cross-reference validation, local migration execution, and CI pass. DB-314–DB-319 policies are owner-approved (2026-12-25). Restore execution and its D1/workerd rollback test are implemented and passing CI; final owner schema acceptance and production-auth compatibility confirmation remain open. This branch is intentionally unmerged.
+**Status:** Engineering schema, backup-document and cross-reference validation, local migration execution, and CI pass. DB-314–DB-319 policies are owner-approved (2026-12-25). Restore execution and household bootstrap (including D1 rollback tests) are implemented and passing CI; final owner schema acceptance and confirmation of eventual production-auth configuration remain open. This branch is intentionally unmerged.
 
 ## 1. Ordered migrations
 
@@ -30,7 +30,7 @@
 | Movement uniqueness per item/operation | DEFINED | Unique partial index permits one movement per item per operation |
 | Safe-integer quantity and IDR bounds | PASS | Worker parser unit tests and SQL integer/range constraints |
 | Better Auth provider schema | PASS for pinned configuration | Generated schema test uses Better Auth 1.7.31; recheck if plugins/options change |
-| Initial household creation with exactly one active Owner | IMPLEMENTED; D1 CI VERIFICATION PENDING | `createHouseholdWithOwner` creates household, one active Owner, and ten Indonesian default categories in a single D1 batch; integration tests cover success and rollback |
+| Initial household creation with exactly one active Owner | PASS in local D1/workerd CI | `createHouseholdWithOwner` creates household, one active Owner, and ten Indonesian default categories in a single D1 batch; integration tests cover success and rollback |
 | Default category seeding and archived-name reuse | SPECIFIED, NOT IMPLEMENTED HERE | Seed names and household bootstrap contract are in DB_OPERATIONS.md |
 | Account deletion and retained-history pseudonymization | POLICY APPROVED; IMPLEMENTATION DEFERRED | DB-314; requires coordinated auth/domain service and last-owner guard |
 | Notification retention | POLICY APPROVED; CLEANUP NOT IMPLEMENTED | DB-315; 90-day retention with scheduled purge |
@@ -50,7 +50,7 @@
 
 ## 5. Latest validation
 
-**PASS:** [GitHub Actions run 51793490434](https://github.com/PrasTeguh/StockMate/actions/runs/51793490434)
+**PASS:** [GitHub Actions run 51795170451](https://github.com/PrasTeguh/StockMate/actions/runs/51795170451)
 
 Completed steps:
 1. SQLite schema regression tests.
@@ -58,16 +58,16 @@ Completed steps:
 3. Apply StockMate domain migration to local D1.
 4. Install D1/workerd test dependencies.
 5. Strict Worker TypeScript check.
-6. All 35 Vitest/workerd/unit tests across 9 test files, including backup ID/reference integrity, restore remapping/ownership, and a D1 rollback failure-injection test.
+6. All 37 Vitest/workerd/unit tests across 9 test files, including backup ID/reference integrity, restore remapping/ownership, D1 restore rollback, household bootstrap success, and category-seed rollback failure injection.
 
 This proves the pinned local toolchain and tested schema contracts only. It does not prove remote/production D1 behavior. No remote D1, production Cloudflare resource, production secret, or deployment has been created.
 
 ## 6. Remaining gates before merge and TASK-003 lock
 
 1. Complete final code review of the restore/import executor and its 200-record operational limit before application integration. Local D1/workerd CI now verifies that a late insert failure rolls back the new household, Owner membership, and preceding domain writes.
-2. Confirm production Better Auth configuration matches the pinned tested configuration; regenerate and revalidate migration 0001 if schema-changing plugins/options are introduced.
-3. Verify the household bootstrap success and forced-failure rollback integration tests in CI.
+2. `src/auth/schema-config.ts` matches the schema-affecting options in the accepted TASK-002 POC `src/auth.ts` (Better Auth 1.7.31, D1, email/password, required email verification, reset-session revocation, trusted origin, CF client IP). The future production Worker auth configuration does not exist yet; compare it at auth implementation and regenerate/revalidate migration 0001 if schema-changing plugins/options are introduced.
+3. Household bootstrap success and forced-failure rollback integration tests pass in CI; complete code review of the helper and category naming.
 4. Implement approved DB-314–DB-319 policies in their relevant application tasks; this schema task records the policy and required database invariants, not the full application services.
 5. Obtain explicit owner acceptance of the physical schema before marking the PR ready or merging. Branch is synchronized with current `main` (0 commits behind).
 
-**TASK-003 remains IN_PROGRESS.** DB-314–DB-319 are owner-approved. Backup restore execution is implemented with a 200-record atomic-batch cap and dedicated unit tests; the latest CI run must pass after the household bootstrap D1 integration tests are included. Production-auth compatibility confirmation and final owner acceptance remain open.
+**TASK-003 remains IN_PROGRESS.** DB-314–DB-319 are owner-approved. Backup restore execution is implemented with a 200-record atomic-batch cap and dedicated unit tests; CI run 51795170451 passes after the household bootstrap D1 integration tests were included. Production-auth compatibility confirmation and final owner acceptance remain open.
