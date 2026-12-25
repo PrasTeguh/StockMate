@@ -8,7 +8,7 @@
 - **Phase:** 0 — Project Foundation
 - **TASK-001 — PRD Analysis:** DONE / LOCKED (owner approved on 2026-12-25).
 - **TASK-002 — Technical Architecture:** DONE / LOCKED — owner approved Better Auth + D1 and accepted the POC-confirmed password-reset recovery trade-off on 2026-12-25.
-- **TASK-003 — Database Planning:** IN_PROGRESS — owner approved DB-301–DB-319; ordered migrations and D1/workerd validation are on an isolated branch; backup/restore validation and final schema acceptance remain.
+- **TASK-003 — Database Planning:** IN_PROGRESS — owner approved DB-301–DB-319; ordered migrations, restore executor, atomic household bootstrap, and local D1/workerd validation are implemented on an isolated branch; final physical-schema acceptance and production-auth compatibility confirmation remain.
 - **Application implementation:** Not started.
 - **Production Cloudflare resources/deployment:** Not created.
 
@@ -43,25 +43,25 @@
 - Identified that the POC purchase-conversion helper is a happy-path proof, not yet the final production transaction contract: stale-version and later zero-row failure must roll back all stock/list effects. Added the required assertion/rollback design and D1 tests.
 - Owner approved DB-301–DB-319 on 2026-12-25: 0–6 decimal scale per item; scaled-integer quantity; optional per-unit IDR purchase price; UUIDv7 domain IDs; UTC epoch-ms timestamps; derived shopping remainder with no reduction below purchased quantity; household/actor/operation/key idempotency; Owner/Admin/Member/Viewer role direction; archive with ledger preservation; versioned JSON restore-to-new-household default; notification dedupe; AES-GCM push-secret encryption; normalized household categories/locations.
 - Created isolated branch [task-003/database-schema-draft](https://github.com/PrasTeguh/StockMate/tree/task-003/database-schema-draft) with generated Better Auth migration `0001_better_auth.sql`, StockMate domain migration `0002_stockmate_domain.sql`, schema review, local D1/workerd tests, and CI workflow. It remains unmerged pending final owner review.
-- CI run [51773098765](https://github.com/PrasTeguh/StockMate/actions/runs/51773098765) passed the complete ordered Better Auth 1.7.31 + StockMate domain migrations, SQLite regression tests, strict Worker TypeScript check, and all 17 prior Vitest/workerd/unit tests. Expanded backup validation **PASS:** [GitHub Actions run 51785364961](https://github.com/PrasTeguh/StockMate/actions/runs/51785364961), with 25 tests across 6 files; includes malformed/unsupported/oversized backup input, duplicate UUIDs, cross-household rejection, and auth/push-secret exclusion.
+- Latest complete validation before household bootstrap D1 integration: [GitHub Actions run 51793607345](https://github.com/PrasTeguh/StockMate/actions/runs/51793607345) passed ordered migrations, SQLite integrity, strict Worker TypeScript, and 35 Vitest/workerd/unit tests across 9 files. A follow-up run is validating new D1 household-bootstrap success/rollback tests and Indonesian default-category labels.
 - D1 tests verify rollback after a later zero-row shopping-line update, stale-version abort, one-winner concurrent same-version writes, integer-only quantity/IDR storage, last-active-owner protection, and monotonic purchased quantity.
 - Added Worker-side exact decimal-string parsing, safe whole-IDR parsing, UUIDv7 generation, AES-256-GCM versioned envelopes, key decoding, and key rotation helpers with unit tests. Added [DB_OPERATIONS.md](https://github.com/PrasTeguh/StockMate/blob/task-003/database-schema-draft/docs/ai-agent/DB_OPERATIONS.md) with the atomic batch assertion contract, numeric/security contracts, household guardrails, and default category seed.
 - Owner approved DB-314–DB-319 on 2026-12-25: account deletion/pseudonymization and last-owner safeguards; 90-day notification retention; detailed Owner/Admin/Member/Viewer permissions; verified-email invitations with 7-day expiry; manual-only versioned JSON backup; and versioned push-key rotation. Policies are documented; several application workflows remain deferred to implementation.
-- Both ordered migrations exist only on the isolated TASK-003 branch. The Better Auth schema has been generated from the pinned configuration and tested locally; ordered migration execution and 17 prior D1/workerd/unit tests passed. Backup validation tests are running. No migration has been merged to main and no remote D1 resources have been created.
+- Both ordered migrations exist only on the isolated TASK-003 branch. Backup restore now remaps domain IDs/references and executes atomically in one bounded D1 batch; D1/workerd tests verify rollback after a forced late insert failure. `createHouseholdWithOwner` creates a household, its initial Owner, and ten Indonesian default categories in one batch; D1/workerd success and rollback tests have been added. The Better Auth 1.7.31 schema is generated from the pinned configuration and tested locally. No migration has been merged to main and no remote D1 resources have been created.
 
 ## Next Actions
 
-1. Obtain final owner review of the validated physical schema and decide whether any fields/constraints need changes.
-2. Complete backup/restore format and validation after confirming retained-history attribution semantics.
-3. Confirm production auth configuration remains compatible with the pinned Better Auth schema; regenerate the provider migration if schema-changing options/plugins are added.
-4. Obtain owner decisions on DB-314–DB-319: account/household retention, notification retention, role permissions, invitations, backup retention, and push-key rotation policy.
-5. Complete backup/restore validation and final physical-schema review, then close TASK-003 only after explicit owner acceptance.
+1. Confirm the latest CI run passes with D1 household bootstrap success and rollback tests.
+2. Obtain final owner review of the physical schema and decide whether any fields, constraints, or indexes need changes.
+3. Confirm the eventual production Better Auth configuration does not add schema-changing plugins/options beyond the pinned tested baseline; regenerate the provider migration if it does.
+4. Keep DB-314–DB-319 application workflows (account deletion, retention cleanup, authorization, invitations, backup endpoints, key rotation job) assigned to their implementation tasks.
+5. Close TASK-003 only after explicit physical-schema owner acceptance.
 6. Resolve session expiry/rotation policy and production email provider before authentication implementation/release.
 7. Keep production resource creation and deployment deferred until their implementation/deployment tasks are approved.
 
 ## Known Open Decisions
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md), Sections 14–20, and [DATABASE_PLAN.md](./DATABASE_PLAN.md), Sections 13–18. O-201 local POC is PASS and owner acceptance is complete; production email/bundle review, session policy, and physical-device Web Push remain pending. DB-301–DB-319 policies are owner-approved; backup/restore import and operational workflows remain implementation gates.
+See [ARCHITECTURE.md](./ARCHITECTURE.md), Sections 14–20, and [DATABASE_PLAN.md](./DATABASE_PLAN.md), Sections 13–18. O-201 local POC is PASS and owner acceptance is complete; production email/bundle review, session policy, and physical-device Web Push remain pending. DB-301–DB-319 policies are owner-approved; backup/restore and household-bootstrap database contracts are implemented and tested locally. Application endpoint integration and operational workflows remain implementation tasks.
 
 ## Scope Guardrails
 
