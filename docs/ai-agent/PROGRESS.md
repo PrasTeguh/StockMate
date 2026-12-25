@@ -7,7 +7,7 @@
 
 - **Phase:** 0 — Project Foundation
 - **TASK-001 — PRD Analysis:** DONE / LOCKED (owner approved on 2026-12-25).
-- **TASK-002 — Technical Architecture:** IN_PROGRESS — documentation validation checkpoint committed; runtime proof-of-concept and owner acceptance remain blocking.
+- **TASK-002 — Technical Architecture:** IN_PROGRESS — documentation validation and isolated Better Auth + D1 POC completed; owner acceptance remains blocking.
 - **TASK-003 — Database Planning:** BLOCKED until TASK-002 is reviewed and accepted.
 - **Application implementation:** Not started.
 - **Production Cloudflare resources/deployment:** Not created.
@@ -52,3 +52,19 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md), Sections 14–18. O-201 (Better Auth r
 - No Cloudflare resources have been provisioned.
 - TASK-002 is a technical design and validation task, not the start of application coding.
 - All product features remain free; security rate limits are not product usage caps.
+
+ 
+## Isolated POC Result — 2026-12-25
+
+- POC source/config/tests remain isolated on branch `poc/task-002-better-auth-d1`; no POC application code was merged into `main`.
+- GitHub Actions run [51752108461](https://github.com/PrasTeguh/StockMate/actions/runs/51752108461) passed: TypeScript type-check, 10/10 Vitest tests, and Wrangler local API/SPA routing smoke test.
+- Better Auth 1.7.31 native D1 integration passed local Workers/workerd tests for sign-up, verification, login, session read, logout/revocation, and untrusted-Origin rejection.
+- D1 integration tests passed for guarded stock updates, stale/concurrent version conflict, partial purchase conversion, idempotency replay, and invalid quantity.
+- Password-reset failure injection confirmed the D1 recovery trade-off: old password remains usable, existing database-backed sessions are revoked, and the reset token cannot be replayed after credential persistence fails.
+- No remote D1, production Cloudflare resources, real email provider, production deployment, or APK was created.
+- Detailed POC evidence is on the isolated branch in [RESULTS.md](https://github.com/PrasTeguh/StockMate/blob/poc/task-002-better-auth-d1/poc/task-002-better-auth-d1/RESULTS.md).
+
+### Remaining before TASK-002 closes
+1. Owner explicitly reviews and accepts or rejects the architecture, especially the confirmed password-reset failure/recovery behavior.
+2. Confirm session expiry/rotation policy and production email provider.
+3. If accepted, unblock TASK-003 Database Planning. Otherwise revise the auth architecture first.
