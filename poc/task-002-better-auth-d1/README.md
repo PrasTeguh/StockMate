@@ -42,6 +42,6 @@ The tests use Cloudflare's current `@cloudflare/vitest-plugin` integration (not 
 
 ## Execution result
 
-<badge>PASS</badge> The POC completed successfully in [GitHub Actions run 51752108461](https://github.com/PrasTeguh/StockMate/actions/runs/51752108461): TypeScript check passed, all 10 tests passed, and the Wrangler local routing smoke test passed. See [RESULTS.md](./RESULTS.md) for the exact coverage and findings.
+**PASS** The POC completed successfully in [GitHub Actions run 51752108461](https://github.com/PrasTeguh/StockMate/actions/runs/51752108461): TypeScript check passed, all 10 tests passed, and the Wrangler local routing smoke test passed. See [RESULTS.md](./RESULTS.md) for the exact coverage and findings.
 
 This proves local Workers/workerd + D1 behavior only. It is not production approval. Owner review of the password-reset recovery trade-off, session policy, and production email provider remains required before TASK-003 is unblocked.
