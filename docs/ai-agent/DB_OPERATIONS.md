@@ -108,12 +108,12 @@ Admin cannot grant or modify Owner/Admin roles. Only Owner can transfer ownershi
 - MVP exports are explicitly initiated by an authenticated, authorized household member and streamed/downloaded as versioned JSON.
 - Do not persist server-side backup copies or create backup-retention jobs in MVP.
 - Export only domain data needed to reconstruct a household; exclude Better Auth users/credentials, sessions, verification/reset tokens, push endpoints/keys/ciphertext, Worker secrets, and other secrets.
-- Restore preflight validates the complete document before any writes: supported format/version, size limits, collection shapes, UUIDv7 IDs, global ID uniqueness, cross-household isolation, category/location/item/list references, absence of non-portable mutation-operation references, and prohibited auth/push-secret fields. Canonical numeric and per-column domain validation remains required at the restore executor boundary.
+- Restore preflight validates the complete document before any writes: supported format/version, size limits, collection shapes, UUIDv7 IDs, global ID uniqueness, cross-household isolation, category/location/item/list references, absence of non-portable mutation-operation references, and prohibited auth/push-secret fields. `buildBackupRestorePlan` then validates every imported column, numeric/date bounds, movement balance/sign, shopping-line quantity/unit consistency, and generates fresh UUIDv7 IDs that cannot collide with source IDs.
 - Reject malformed, unsupported-version, oversized, or cross-household/reference-inconsistent input before applying writes.
 - Restore always creates a new household by default; it does not merge into or overwrite an existing household.
-- Restore writes must be atomic or use a resumable staging/import design that cannot expose partially restored data. Re-map domain IDs and references to the new household; assign the authenticated restoring user as its initial Owner; do not restore source memberships, auth identities, actor identities, or push subscriptions.
+- `restoreBackupToNewHousehold` prepares household, initial Owner membership, and all portable domain rows, then executes the complete plan in one D1 `batch()`. The current executor caps a single import at 200 source records to keep the atomic batch bounded; oversized imports are rejected before writes rather than split into non-atomic chunks. IDs and all foreign references are remapped to the new household. The authenticated restoring user becomes initial Owner and list creator; historical movement actor and operation references are nulled. Source memberships, auth identities, and push subscriptions are not restored. D1 batch rollback is relied on to prevent partial writes.
 - Retention is user-controlled local download; StockMate stores no backup copy in MVP.
-- Backup/restore validation code and tests remain a TASK-003 completion gate.
+- Backup preflight, restore planning/execution, ID/reference remapping, ownership assignment, and single-batch execution tests are implemented. CI validation of the executor remains a completion gate.
 
 ## 11. Household creation and default category seed
 
