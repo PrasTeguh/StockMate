@@ -123,6 +123,38 @@ describe("StockMate schema transaction guarantees on workerd D1", () => {
     expect(movement?.count).toBe(0);
   });
 
+  it("allows only one concurrent write with the same expected item version", async () => {
+    const results = await Promise.all([
+      env.DB.prepare(
+        "UPDATE inventory_items SET quantity_units=quantity_units+100,version=version+1 WHERE household_id='h1' AND id='i1' AND version=1 AND quantity_units+100>=0"
+      ).run(),
+      env.DB.prepare(
+        "UPDATE inventory_items SET quantity_units=quantity_units+200,version=version+1 WHERE household_id='h1' AND id='i1' AND version=1 AND quantity_units+200>=0"
+      ).run()
+    ]);
+
+    const changed = results.map((result) => result.meta.changes);
+    expect(changed.filter((count) => count === 1)).toHaveLength(1);
+    expect(changed.filter((count) => count === 0)).toHaveLength(1);
+    const item = await env.DB.prepare("SELECT quantity_units,version FROM inventory_items WHERE id='i1'")
+      .first<{ quantity_units: number; version: number }>();
+    expect(item?.version).toBe(2);
+    expect([600, 700]).toContain(item?.quantity_units);
+  });
+
+  it("rejects fractional quantity and price values at the database boundary", async () => {
+    await expect(
+      env.DB.prepare(
+        "UPDATE inventory_items SET quantity_units=quantity_units+0.5 WHERE id='i1'"
+      ).run()
+    ).rejects.toThrow();
+    await expect(
+      env.DB.prepare(
+        "UPDATE inventory_items SET purchase_price_idr=1000.5 WHERE id='i1'"
+      ).run()
+    ).rejects.toThrow();
+  });
+
   it("enforces household ownership and monotonic shopping purchase at the D1 layer", async () => {
     await expect(
       env.DB.prepare("DELETE FROM household_memberships WHERE id='m1'").run()
