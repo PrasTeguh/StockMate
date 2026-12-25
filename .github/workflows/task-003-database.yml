@@ -11,6 +11,10 @@ on:
       - main
     paths:
       - ".github/workflows/**"
+      - ".editorconfig"
+      - ".gitignore"
+      - ".github/pull_request_template.md"
+      - "README.md"
       - "docs/**"
       - "migrations/**"
       - "src/**"
