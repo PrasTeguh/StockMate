@@ -316,24 +316,26 @@ Do not introduce Durable Objects until a prototype demonstrates a material UX be
 
 ## 15. TASK-002 Acceptance Criteria
 
-TASK-002 is not DONE until:
-1. Workers + Static Assets route split is validated against Cloudflare's current routing specification and a local Wrangler route smoke test. **MET IN LOCAL POC.**
-2. Better Auth + D1 candidate is tested in an isolated Workers + local D1 proof-of-concept. **MET IN LOCAL POC; owner acceptance remains pending.**
-3. Cookie/session security and CSRF protections are reviewed; registration, email verification, login, session read, logout/revocation, and untrusted-Origin rejection tests pass. Session expiry/rotation policy remains an owner/security decision. **MET FOR POC SCOPE.**
-4. D1 batch and conditional update semantics are validated against Cloudflare documentation; local D1/workerd integration tests pass for guarded updates, concurrency, partial purchase conversion, idempotency, and invalid quantities. **MET IN LOCAL POC; remote/production D1 remains untested.**
-5. MVP refresh-first transport is selected with a documented rationale; DO/WebSockets are excluded until measured need. **MET AT ARCHITECTURE LEVEL.**
-6. Web Push lifecycle and Android/iOS support constraints are validated from platform documentation; physical-device QA remains pending. **MET AT DOCUMENTATION LEVEL.**
-7. TWA is preferred over a custom wrapper for the later APK milestone, with signed-app/Digital Asset Links validation explicitly deferred until domain and app identity exist. **MET AT ARCHITECTURE LEVEL.**
-8. Environments, secrets, observability, deployment and rollback guidance are documented. **MET AT DESIGN LEVEL.**
-9. Open decisions have owner, dependency, and target task. **MET; see Section 16.**
-10. Architecture is reviewed and explicitly accepted by the owner before TASK-003 is unblocked. **NOT YET MET.**
+The TASK-002 acceptance criteria are satisfied for the architecture-planning milestone:
+1. Workers + Static Assets route split is validated against Cloudflare's current routing specification and a local Wrangler route smoke test. **PASS IN LOCAL POC.**
+2. Better Auth + D1 is tested in an isolated Workers + local D1 proof-of-concept. **PASS IN LOCAL POC; selected and accepted by owner.**
+3. Cookie/session security and CSRF protections are reviewed; registration, email verification, login, session read, logout/revocation, and untrusted-Origin rejection tests pass. Session expiry/rotation policy remains an implementation decision. **PASS FOR POC SCOPE.**
+4. D1 batch and conditional update semantics are validated against Cloudflare documentation; local D1/workerd integration tests pass for guarded updates, concurrency, partial purchase conversion, idempotency, and invalid quantities. **PASS IN LOCAL POC; remote/production D1 remains untested.**
+5. MVP refresh-first transport is selected with a documented rationale; DO/WebSockets are excluded until measured need. **PASS AT ARCHITECTURE LEVEL.**
+6. Web Push lifecycle and Android/iOS support constraints are validated from platform documentation; physical-device QA remains pending. **PASS AT DOCUMENTATION LEVEL.**
+7. TWA is preferred over a custom wrapper for the later APK milestone, with signed-app/Digital Asset Links validation explicitly deferred until domain and app identity exist. **PASS AT ARCHITECTURE LEVEL.**
+8. Environments, secrets, observability, deployment and rollback guidance are documented. **PASS AT DESIGN LEVEL.**
+9. Open decisions have owner, dependency, and target task. **PASS; see Section 16.**
+10. Architecture is reviewed and explicitly accepted by the owner on 2026-12-25. **PASS.**
+
+The lock does not claim that production D1, production email delivery, production bundle/security review, or physical-device Web Push QA has been completed.
 
 ## 16. Open Decisions
 
 | ID | Decision / validation | Owner / task |
 |---|---|---|
-| O-201 | Better Auth Workers/D1 compatibility, bundle, register/login/logout, CSRF, session revocation, email verification/reset, and D1 password-reset failure mode | Local POC PASS; owner acceptance and production email/bundle review remain pending |
-| O-202 | Session lifetime, rotation, CSRF, recovery | TASK-002 + owner confirmation |
+| O-201 | Better Auth Workers/D1 compatibility, bundle, register/login/logout, CSRF, session revocation, email verification/reset, and D1 password-reset failure mode | Local POC PASS; owner accepted selected approach and reset-recovery trade-off; production email/bundle review remains pending |
+| O-202 | Session lifetime, rotation, CSRF, recovery | Resolve before production authentication release; TASK-003/implementation security gate |
 | O-203 | Refresh-first MVP selected; revisit polling interval or DO/WebSockets only if measured UX requires it | TASK-002 architecture choice; monitor in QA |
 | O-204 | Web Push support matrix documented; physical Android/iOS/browser QA | TASK-901 / device QA |
 | O-205 | TWA preferred; signed APK and Digital Asset Links proof after domain/app identity are available | Android distribution milestone |
