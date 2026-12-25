@@ -59,7 +59,8 @@ describe("backup restore executor", () => {
     const line = plan.statements.find((statement) => statement.sql.startsWith("INSERT INTO shopping_list_items"));
     expect(item?.values[0]).not.toBe(itemId);
     expect(item?.values[1]).toBe(plan.householdId);
-    expect(item?.values[6]).toBe(item?.values[6]);
+    expect(item?.values[6]).not.toBe(categoryId);
+    expect(item?.values[7]).not.toBe(locationId);
     expect(item?.values[15]).toBeNull();
     expect(movement?.values[2]).toBe(item?.values[0]);
     expect(movement?.values[3]).toBeNull();
