@@ -30,7 +30,7 @@
 | Movement uniqueness per item/operation | DEFINED | Unique partial index permits one movement per item per operation |
 | Safe-integer quantity and IDR bounds | PASS | Worker parser unit tests and SQL integer/range constraints |
 | Better Auth provider schema | PASS for pinned configuration | Generated schema test uses Better Auth 1.7.31; recheck if plugins/options change |
-| Initial household creation with exactly one active Owner | APPLICATION CONTRACT OPEN | Must be implemented atomically in Worker household-creation service |
+| Initial household creation with exactly one active Owner | IMPLEMENTED; CI VERIFICATION PENDING | `createHouseholdWithOwner` creates household, one active Owner, and ten default categories in a single D1 batch; unit tests cover bootstrap plan and one-batch execution |
 | Default category seeding and archived-name reuse | SPECIFIED, NOT IMPLEMENTED HERE | Seed names and idempotent creation contract are in DB_OPERATIONS.md |
 | Account deletion and retained-history pseudonymization | POLICY APPROVED; IMPLEMENTATION DEFERRED | DB-314; requires coordinated auth/domain service and last-owner guard |
 | Notification retention | POLICY APPROVED; CLEANUP NOT IMPLEMENTED | DB-315; 90-day retention with scheduled purge |
@@ -66,7 +66,7 @@ This proves the pinned local toolchain and tested schema contracts only. It does
 
 1. Complete final code review of the restore/import executor and its 200-record operational limit before application integration. Local D1/workerd CI now verifies that a late insert failure rolls back the new household, Owner membership, and preceding domain writes.
 2. Confirm production Better Auth configuration matches the pinned tested configuration; regenerate and revalidate migration 0001 if schema-changing plugins/options are introduced.
-3. Implement initial-household-owner and default-category seeding contract when Worker household service is introduced.
+3. Verify the new atomic household bootstrap helper and default-category seeding tests in CI.
 4. Implement approved DB-314–DB-319 policies in their relevant application tasks; this schema task records the policy and required database invariants, not the full application services.
 5. Obtain explicit owner acceptance of the physical schema before marking the PR ready or merging. Branch is synchronized with current `main` (0 commits behind).
 
