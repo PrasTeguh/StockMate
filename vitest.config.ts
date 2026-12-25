@@ -9,7 +9,7 @@ export default defineConfig({
     })
   ],
   test: {
-    include: ["tests/d1/**/*.spec.ts"],
+    include: ["tests/**/*.spec.ts"],
     testTimeout: 30_000,
     hookTimeout: 30_000,
     fileParallelism: false
