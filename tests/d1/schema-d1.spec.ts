@@ -32,54 +32,7 @@ function splitMigration(source: string): string[] {
 beforeAll(async () => {
   const statements = splitMigration(migration);
   await env.DB.batch(statements.map((statement) => env.DB.prepare(statement)));
-  it("protects the last active Owner against demotion, suspension, and household move", async () => {
-    await expect(
-      env.DB.prepare("UPDATE household_memberships SET role='admin' WHERE id='m1'").run()
-    ).rejects.toThrow();
-    await expect(
-      env.DB.prepare("UPDATE household_memberships SET status='suspended' WHERE id='m1'").run()
-    ).rejects.toThrow();
-    await env.DB.prepare(
-      "INSERT OR IGNORE INTO households(id,name,created_by_user_id,created_at,updated_at) VALUES('h2','Lain','u2',?,?)"
-    ).bind(now, now).run();
-    await expect(
-      env.DB.prepare("UPDATE household_memberships SET household_id='h2' WHERE id='m1'").run()
-    ).rejects.toThrow();
 
-    await env.DB.prepare(
-      "INSERT INTO household_memberships(id,household_id,user_id,role,status,joined_at,created_at,updated_at) VALUES('m2','h1','u2','owner','active',?,?,?)"
-    ).bind(now, now, now).run();
-    await env.DB.prepare("UPDATE household_memberships SET role='admin' WHERE id='m1'").run();
-    const owners = await env.DB.prepare(
-      "SELECT COUNT(*) AS count FROM household_memberships WHERE household_id='h1' AND role='owner' AND status='active'"
-    ).first<{ count: number }>();
-    expect(owners?.count).toBe(1);
-  });
-
-  it("enforces last-mutation references and allows system ledger events without an operation id", async () => {
-    await env.DB.prepare("UPDATE inventory_items SET last_mutation_id='op1' WHERE id='i1'").run();
-    await expect(
-      env.DB.prepare("UPDATE inventory_items SET last_mutation_id='missing-operation' WHERE id='i1'").run()
-    ).rejects.toThrow();
-
-    await env.DB.prepare(
-      "INSERT INTO stock_movements(id,household_id,inventory_item_id,actor_user_id,operation_id,movement_type,quantity_delta_units,quantity_before_units,quantity_after_units,created_at) VALUES('system-movement','h1','i1',NULL,NULL,'stock_in',10,500,510,?)"
-    ).bind(now).run();
-    await expect(
-      env.DB.prepare(
-        "INSERT INTO stock_movements(id,household_id,inventory_item_id,operation_id,movement_type,quantity_delta_units,quantity_before_units,quantity_after_units,created_at) VALUES('bad-sign','h1','i1',NULL,NULL,'stock_in',-10,500,490,?)"
-      ).bind(now).run()
-    ).rejects.toThrow();
-  });
-
-  it("provides optimistic versions on shopping lists and lines", async () => {
-    const list = await env.DB.prepare("SELECT status,version FROM shopping_lists WHERE id='sl1'")
-      .first<{ status: string; version: number }>();
-    const line = await env.DB.prepare("SELECT version FROM shopping_list_items WHERE id='sli1'")
-      .first<{ version: number }>();
-    expect(list).toEqual({ status: "active", version: 1 });
-    expect(line?.version).toBe(1);
-  });
 
 });
 
@@ -101,6 +54,7 @@ beforeEach(async () => {
     "INSERT OR IGNORE INTO household_memberships(id,household_id,user_id,role,status,joined_at,created_at,updated_at) VALUES('m1','h1','u1','owner','active',?,?,?)"
   ).bind(now, now, now).run();
   await env.DB.prepare("DELETE FROM household_memberships WHERE id<>'m1' AND household_id='h1'").run();
+  await env.DB.prepare("UPDATE household_memberships SET role='owner',status='active',household_id='h1' WHERE id='m1'").run();
   await env.DB.prepare("UPDATE household_memberships SET role='owner',status='active',household_id='h1' WHERE id='m1'").run();
   await env.DB.prepare(
     "INSERT INTO inventory_items(id,household_id,name,unit_label,quantity_units,quantity_scale,version,created_at,updated_at) VALUES('i1','h1','Beras','kg',500,2,1,?,?)"
@@ -216,5 +170,53 @@ describe("StockMate schema transaction guarantees on workerd D1", () => {
     await expect(
       env.DB.prepare("UPDATE shopping_list_items SET purchased_units=100 WHERE id='sli1'").run()
     ).rejects.toThrow();
+  });
+  it("protects the last active Owner against demotion, suspension, and household move", async () => {
+    await expect(
+      env.DB.prepare("UPDATE household_memberships SET role='admin' WHERE id='m1'").run()
+    ).rejects.toThrow();
+    await expect(
+      env.DB.prepare("UPDATE household_memberships SET status='suspended' WHERE id='m1'").run()
+    ).rejects.toThrow();
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO households(id,name,created_by_user_id,created_at,updated_at) VALUES('h2','Lain','u2',?,?)"
+    ).bind(now, now).run();
+    await expect(
+      env.DB.prepare("UPDATE household_memberships SET household_id='h2' WHERE id='m1'").run()
+    ).rejects.toThrow();
+
+    await env.DB.prepare(
+      "INSERT INTO household_memberships(id,household_id,user_id,role,status,joined_at,created_at,updated_at) VALUES('m2','h1','u2','owner','active',?,?,?)"
+    ).bind(now, now, now).run();
+    await env.DB.prepare("UPDATE household_memberships SET role='admin' WHERE id='m1'").run();
+    const owners = await env.DB.prepare(
+      "SELECT COUNT(*) AS count FROM household_memberships WHERE household_id='h1' AND role='owner' AND status='active'"
+    ).first<{ count: number }>();
+    expect(owners?.count).toBe(1);
+  });
+
+  it("enforces last-mutation references and allows system ledger events without an operation id", async () => {
+    await env.DB.prepare("UPDATE inventory_items SET last_mutation_id='op1' WHERE id='i1'").run();
+    await expect(
+      env.DB.prepare("UPDATE inventory_items SET last_mutation_id='missing-operation' WHERE id='i1'").run()
+    ).rejects.toThrow();
+
+    await env.DB.prepare(
+      "INSERT INTO stock_movements(id,household_id,inventory_item_id,actor_user_id,operation_id,movement_type,quantity_delta_units,quantity_before_units,quantity_after_units,created_at) VALUES('system-movement','h1','i1',NULL,NULL,'stock_in',10,500,510,?)"
+    ).bind(now).run();
+    await expect(
+      env.DB.prepare(
+        "INSERT INTO stock_movements(id,household_id,inventory_item_id,operation_id,movement_type,quantity_delta_units,quantity_before_units,quantity_after_units,created_at) VALUES('bad-sign','h1','i1',NULL,NULL,'stock_in',-10,500,490,?)"
+      ).bind(now).run()
+    ).rejects.toThrow();
+  });
+
+  it("provides optimistic versions on shopping lists and lines", async () => {
+    const list = await env.DB.prepare("SELECT status,version FROM shopping_lists WHERE id='sl1'")
+      .first<{ status: string; version: number }>();
+    const line = await env.DB.prepare("SELECT version FROM shopping_list_items WHERE id='sli1'")
+      .first<{ version: number }>();
+    expect(list).toEqual({ status: "active", version: 1 });
+    expect(line?.version).toBe(1);
   });
 });
