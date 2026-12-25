@@ -33,6 +33,7 @@ export function createAuth(
       requireEmailVerification: true,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
+        console.info("POC reset callback invoked");
         if (testHooks?.onResetUrl) {
           testHooks.onResetUrl(user.email, url);
           return;
