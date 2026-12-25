@@ -149,11 +149,11 @@ describe("Better Auth + local Cloudflare D1", () => {
     expect(signIn.status).toBe(200);
     const oldCookie = cookieFrom(signIn);
 
-    let capturedResetUrl: string | null = null;
+    let capturedResetToken: string | null = null;
     const resetContext = createExecutionContext();
     const resetAuth = createAuth(env, resetContext, {
-      onResetUrl: (_targetEmail, url) => {
-        capturedResetUrl = url;
+      onResetToken: (_targetEmail, token) => {
+        capturedResetToken = token;
       },
     });
     const resetRequest = await resetAuth.handler(
@@ -173,13 +173,11 @@ describe("Better Auth + local Cloudflare D1", () => {
     const resetRows = await env.DB.prepare("SELECT identifier FROM verification").all();
     console.info("POC verification identifiers", resetRows.results.map((row) => row.identifier));
     await waitOnExecutionContext(resetContext);
-    for (let attempt = 0; attempt < 20 && !capturedResetUrl; attempt += 1) {
+    for (let attempt = 0; attempt < 20 && !capturedResetToken; attempt += 1) {
       await new Promise((resolve) => setTimeout(resolve, 25));
     }
-    expect(capturedResetUrl).toBeTruthy();
-    const resetUrl = new URL(capturedResetUrl!);
-    const token = resetUrl.searchParams.get("token");
-    expect(token).toBeTruthy();
+    expect(capturedResetToken).toBeTruthy();
+    const token = capturedResetToken;
 
     await env.DB.prepare("CREATE TRIGGER IF NOT EXISTS poc_fail_credential_password_update BEFORE UPDATE OF password ON account WHEN NEW.providerId = 'credential' BEGIN SELECT RAISE(ABORT, 'POC simulated password persistence failure'); END").run();
 
