@@ -1,6 +1,6 @@
 # TASK-003 — Database Operational Contracts
 
-**Status:** Engineering runbook draft. No production secrets or remote database are configured.
+**Status:** Engineering runbook draft. DB-314–DB-319 policy defaults are owner-approved (2026-12-25). No production secrets or remote database are configured.
 
 ## 1. Atomic mutation contract (D1)
 
@@ -20,72 +20,108 @@ If the operation-claim statement conflicts, the batch must abort before side eff
 
 ### Verified locally
 
-GitHub Actions run [51770471556](https://github.com/PrasTeguh/StockMate/actions/runs/51770471556) passed:
+GitHub Actions run [51795170451](https://github.com/PrasTeguh/StockMate/actions/runs/51795170451) passed:
 - SQLite schema regression suite.
 - Wrangler local D1 migration execution.
 - Cloudflare Workers Vitest/workerd D1 tests for rollback after a later zero-row shopping update, stale item version, concurrent same-version writes, integer-only quantity/IDR fields, last-owner protection, and monotonic purchased quantity.
 
-These results validate the tested local toolchain only; they do not prove remote/production D1 behavior.
+Current CI applies the generated Better Auth 1.7.31 migration before the StockMate domain migration, runs strict Worker TypeScript checking, and passes 37 Vitest/workerd/unit tests across 9 files. It includes restore rollback plus household bootstrap success and category-seed rollback integration tests. These results validate the tested local toolchain only; they do not prove remote/production D1 behavior.
 
 ## 2. Exact quantity and money handling
 
-The Worker-side contracts are implemented in `src/database/value-contracts.ts` and exercised by `tests/unit/value-contracts.spec.ts`:
-- `parseDecimalToUnits` parses canonical decimal strings with `BigInt`, supports item scales 0–6, rejects rounding/extra precision and unsafe integer results, and allows negative values only when the caller explicitly opts in for signed movement deltas.
+Worker-side contracts are implemented in `src/database/value-contracts.ts` and exercised by `tests/unit/value-contracts.spec.ts`:
+- `parseDecimalToUnits` parses canonical decimal strings with `BigInt`, supports item scales 0–6, rejects rounding/extra precision and unsafe integer results, and allows negative values only when explicitly requested for signed stock deltas.
 - `parseIdrWholeRupiah` accepts only canonical whole-rupiah strings within the JavaScript safe-integer range.
 - `formatUnitsToDecimalString` serializes scaled integers without floating-point arithmetic.
-- `createUuidV7` uses Web Crypto random bytes and the UTC Unix-millisecond timestamp; `isUuidV7` validates version 7 and RFC variant bits.
+- `createUuidV7` uses Web Crypto random bytes and the Unix-millisecond timestamp; validates version 7 and RFC variant bits.
+- Push secret helpers use AES-256-GCM with a fresh 96-bit IV and authenticated key-version metadata.
 
-
-
-- API quantities are canonical decimal strings. Convert to scaled integers with a decimal-string parser; never use binary floating-point arithmetic for stock.
-- Scale is an integer from 0 through 6 and becomes immutable after the first stock movement.
-- Reject excess fractional digits rather than rounding.
-- Reject values whose scaled integer exceeds JavaScript's safe integer range before binding to D1.
-- IDR purchase prices are optional whole-rupiah safe integers; reject fractional or out-of-range values.
-- SQL CHECK constraints also verify `typeof(value)='integer'` to reject REAL values that SQLite's dynamic typing could otherwise retain in INTEGER-affinity columns.
-
-## 3. UUIDv7
-
-Generate domain IDs in the Worker using a reviewed UUIDv7 implementation with cryptographically secure random bytes and the current Unix-millisecond timestamp. Validate version nibble 7 and RFC 4122 variant bits in unit tests. Better Auth IDs remain provider-generated and must not be rewritten.
-
-## 4. Push-subscription encryption lifecycle
+## 3. Push-subscription encryption and key rotation
 
 - Use `encryptPushSecret`, `decryptPushSecret`, and `rotatePushSecret` from `src/database/value-contracts.ts`.
-- Use AES-256-GCM with a fresh cryptographically random 96-bit IV for every encryption. The authenticated additional data binds the envelope format and key version.
 - Store ciphertext and IV in a versioned envelope; store the key version in `encryption_key_version`. Web Crypto AES-GCM output includes the authentication tag.
-- Decode a 32-byte Worker secret with `decodeBase64Aes256Key`; keep the keyring in Worker memory only. Do not pass secrets through client payloads.
-- Keep key material only in versioned Worker secrets; never store it in D1, source control, logs, analytics, or backup exports.
+- Decode a 32-byte Worker secret with `decodeBase64Aes256Key`; keep keyring in Worker memory only. Never pass secrets through client payloads.
 - Hash the normalized endpoint for uniqueness/deduplication; encrypt the full endpoint and subscription keys before persistence.
-- Rotation: provision V2; deploy readers for V1 and V2 while writing only V2; re-encrypt V1 rows in bounded batches; verify every active row decrypts with V2; then remove V1 only after recovery/backup considerations are satisfied.
-- If the active key is lost or a subscription cannot be decrypted, revoke that subscription and require the client to subscribe again. Do not attempt plaintext recovery.
+- **Approved DB-319 rotation procedure:** provision a new versioned Worker secret; deploy dual-read support for active + previous versions while writing only with active; re-encrypt old rows in bounded batches; verify every active subscription decrypts with the new key; retire the previous secret only after verification and recovery review.
+- If a key is lost or a subscription cannot be decrypted, revoke the affected subscription and require resubscription. Do not attempt plaintext recovery.
+- Rotation helpers are implemented and unit-tested; a production rotation job and secret provisioning are not part of this schema task.
+
+## 4. UUIDv7 and timestamp contracts
+
+Generate domain IDs in the Worker using cryptographically secure random bytes and the current Unix-millisecond timestamp. Better Auth IDs remain provider-generated. Store instants as UTC epoch milliseconds; expiry dates remain date-only ISO strings.
 
 ## 5. Schema implementation clarifications
 
-- `inventory_items.last_mutation_id` records the most recent idempotent mutation and references the household-scoped operation ledger.
+- `inventory_items.last_mutation_id` references the household-scoped mutation ledger.
 - `shopping_lists` and `shopping_list_items` both carry integer optimistic versions.
-- Stock movement `operation_id` may be NULL only for explicitly system/import-originated ledger entries; user-triggered stock mutations must always use the idempotency ledger. The unique operation/item index applies when an operation ID exists.
-- SQL enforces movement sign: stock_in/purchase/return are positive, stock_out/waste are negative, and adjustment may be signed. Worker validation remains mandatory.
+- Stock movement `operation_id` may be NULL only for explicit system/import-originated ledger events; user-triggered stock mutations must always use the idempotency ledger.
+- SQL enforces movement sign: stock_in/purchase/return are positive, stock_out/waste are negative, and adjustment may be signed.
 
-## 6. Household lifecycle guardrails
+## 6. Household lifecycle and account deletion — DB-314 approved
 
-- Household creation must insert the household and exactly one initial active Owner in the same transaction.
-- Ownership transfer must add/activate the successor Owner before demoting the current Owner.
-- The database trigger prevents removing, suspending, moving, or demoting the last active Owner. It is a safety net, not a replacement for Worker authorization.
-- Do not implement account deletion, household purge, actor anonymization, or notification cleanup until the owner approves retention and deletion semantics.
+Account deletion must be an orchestrated application workflow, not a cascade that destroys household history:
 
-## 7. Default category seed
+1. Verify the user is not the last active Owner of any household. Require ownership transfer or explicit household archival first.
+2. Revoke all Better Auth sessions.
+3. Delete the user's push subscriptions and in-app notifications.
+4. Mark their household memberships as `left`; do not delete household records.
+5. Pseudonymize their actor/creator references in retained household history (including stock movements and creator references) while preserving movement rows and before/after snapshots.
+6. Complete identity deletion only after all required domain updates succeed. Use idempotent, resumable steps and audit outcomes without logging secrets.
 
-Create these household-scoped categories atomically during household creation, with deterministic names and `is_default=1`:
-Food & Beverage; Kitchen Supplies; Cleaning Supplies; Personal Care; Medicine; Household Supplies; Baby Supplies; Pet Supplies; Electronics; Other.
+Do not automatically hard-delete a household because one member deletes their account. Keep user-reference FK/delete semantics aligned with the provider deletion workflow; avoid cascading deletes into stock history.
 
-Seed creation must be idempotent for a household. Users may add custom categories; do not hard-delete a category referenced by inventory history.
+## 7. Notification retention — DB-315 approved
 
-## 8. Explicitly deferred owner policy
+- Retain in-app notification rows for 90 days from their creation timestamp, then remove expired rows through a scheduled cleanup job.
+- A user unsubscribe action immediately revokes that device subscription.
+- A permanent push endpoint failure immediately revokes that subscription; transient delivery failures should not be treated as permanent without provider-defined evidence.
+- Cleanup must be bounded/batched, idempotent, observable, and must never delete stock ledger rows.
 
-The following remain policy decisions, not engineering assumptions:
-- Account deletion, actor anonymization, household retention, and what happens when the last account leaves.
-- Notification event catalogue and retention period.
-- Detailed Owner/Admin/Member/Viewer permissions and invitation/ownership-transfer product flow.
-- Backup retention and deletion requirements beyond the approved versioned JSON export and restore-to-new-household default.
+## 8. Authorization matrix — DB-316 approved
 
-No production D1 resource, secret, or Cloudflare deployment has been created.
+All checks are server-side and household-scoped. UI visibility is not authorization.
+
+| Capability | Owner | Admin | Member | Viewer |
+|---|---:|---:|---:|---:|
+| Read household data and history | Yes | Yes | Yes | Yes |
+| Manage inventory, categories, locations, lists | Yes | Yes | Yes | No |
+| Record stock movements and purchase conversions | Yes | Yes | Yes | No |
+| Manage Member/Viewer membership | Yes | Yes | No | No |
+| Manage Admin/Owner roles | Yes | No | No | No |
+| Transfer ownership | Yes | No | No | No |
+| Archive/restore household | Yes | No | No | No |
+| Manage own notification preferences/push devices | Yes | Yes | Yes | Yes |
+
+Admin cannot grant or modify Owner/Admin roles. Only Owner can transfer ownership or archive/restore a household. Every mutation must validate active membership and capability on the Worker; never trust role claims supplied by the client.
+
+## 9. Invitations — DB-317 approved, implementation deferred
+
+- Owner/Admin may invite a person by email.
+- Generate a cryptographically random single-use token; persist only a cryptographic hash, never the raw token.
+- Invitation expires 7 days after creation.
+- Acceptance requires an authenticated account and a verified email matching the invitation address (normalized consistently).
+- Consume invitation atomically with membership creation; duplicate/replayed acceptance must not create duplicate memberships.
+- Add invitation table/schema only alongside the approved Family Sharing invitation flow; do not create unused schema prematurely.
+
+## 10. Backup and restore — DB-318 approved
+
+- MVP exports are explicitly initiated by an authenticated, authorized household member and streamed/downloaded as versioned JSON.
+- Do not persist server-side backup copies or create backup-retention jobs in MVP.
+- Export only domain data needed to reconstruct a household; exclude Better Auth users/credentials, sessions, verification/reset tokens, push endpoints/keys/ciphertext, Worker secrets, and other secrets.
+- Restore preflight validates the complete document before any writes: supported format/version, size limits, collection shapes, UUIDv7 IDs, global ID uniqueness, cross-household isolation, category/location/item/list references, absence of non-portable mutation-operation references, and prohibited auth/push-secret fields. `buildBackupRestorePlan` then validates every imported column, numeric/date bounds, movement balance/sign, shopping-line quantity/unit consistency, and generates fresh UUIDv7 IDs that cannot collide with source IDs.
+- Reject malformed, unsupported-version, oversized, or cross-household/reference-inconsistent input before applying writes.
+- Restore always creates a new household by default; it does not merge into or overwrite an existing household.
+- `restoreBackupToNewHousehold` prepares household, initial Owner membership, and all portable domain rows, then executes the complete plan in one D1 `batch()`. The current executor caps a single import at 200 source records to keep the atomic batch bounded; oversized imports are rejected before writes rather than split into non-atomic chunks. IDs and all foreign references are remapped to the new household. The authenticated restoring user becomes initial Owner and list creator; historical movement actor and operation references are nulled. Source memberships, auth identities, and push subscriptions are not restored. D1 batch rollback is relied on to prevent partial writes.
+- Retention is user-controlled local download; StockMate stores no backup copy in MVP.
+- Backup preflight, restore planning/execution, ID/reference remapping, ownership assignment, and single-batch execution tests are implemented. CI includes a D1/workerd failure-injection test for restore rollback.
+
+## 11. Household creation and default category seed
+
+`createHouseholdWithOwner` in `src/database/household-creation.ts` inserts the household, exactly one initial active Owner, and the following ten household-scoped default categories in a single D1 batch:
+Makanan & Minuman; Perlengkapan Dapur; Perlengkapan Kebersihan; Perawatan Pribadi; Obat-obatan; Perlengkapan Rumah; Perlengkapan Bayi; Perlengkapan Hewan; Elektronik; Lainnya.
+
+Users may add custom categories; do not hard-delete a category referenced by inventory history. Unit tests and D1/workerd integration tests verify successful household creation and full rollback when default-category seeding fails. Application routing/auth integration remains part of the Worker service layer.
+
+## 12. Production boundaries
+
+No remote D1 resource, production secret, or Cloudflare deployment has been created. This runbook defines accepted contracts for later application implementation; it does not claim those workflows are deployed or operational.

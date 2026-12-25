@@ -1,0 +1,22 @@
+{
+  "name": "stockmate-task-003-database-validation",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "test:d1": "vitest run tests/d1",
+    "test:unit": "vitest run tests/unit",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.0.0",
+    "@cloudflare/workers-types": "5.20261217.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.20.0"
+  },
+  "dependencies": {
+    "better-auth": "1.7.31"
+  }
+}

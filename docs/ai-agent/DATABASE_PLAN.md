@@ -3,7 +3,7 @@
 **Project:** StockMate  
 **Canonical PRD:** [docs/PRD_STOCKMATE.md](../PRD_STOCKMATE.md) v3.1  
 **Architecture:** [ARCHITECTURE.md](./ARCHITECTURE.md) — TASK-002 DONE / LOCKED  
-**Task Status:** IN_PROGRESS — owner-approved DB-301–DB-313 baseline; generated Better Auth/domain migrations, Worker numeric/UUID/crypto contracts, strict typecheck, and local SQLite/D1/workerd validation pass on an isolated draft branch; final owner review, backup/restore validation, and deferred policies remain  
+**Task Status:** IN_PROGRESS — owner-approved DB-301–DB-319 policies; ordered Better Auth/domain migrations and local D1/workerd validation pass on an isolated draft branch; backup/restore validation and final owner review remain  
 **Phase:** 0 — Project Foundation  
 **Prepared:** 2026-12-25
 
@@ -20,7 +20,7 @@ Derived from the locked PRD v3.1, Q-001–Q-015, and accepted TASK-002 architect
 1. D1 is the authoritative application database; application access is through Cloudflare Worker domain services only.
 2. Users must authenticate before accessing household application data. Better Auth with its native D1 adapter is the selected authentication implementation.
 3. Household membership is the authorization boundary for shared inventory data. Membership and permission checks are server-side.
-4. Owner, Admin, Member, and Viewer are accepted role directions; the exact permission matrix remains open.
+4. Owner, Admin, Member, and Viewer permissions follow the owner-approved DB-316 matrix in DB_OPERATIONS.md.
 5. Stock quantities support decimals and user-defined unit labels. Automatic unit conversion is out of scope initially.
 6. Each item has one expiry date in the MVP. Multi-batch expiry is deferred.
 7. Blank/unset minimum stock disables monitoring; explicit zero is valid.
@@ -29,7 +29,7 @@ Derived from the locked PRD v3.1, Q-001–Q-015, and accepted TASK-002 architect
 10. Shopping conversion adds only the purchased quantity, leaves the remainder on the list, and must be idempotent.
 11. Writes must be server-authoritative, atomic where multiple records change, and protected against stale/concurrent writes.
 12. All application data is online-only. No browser IndexedDB application-data source of truth or offline write queue.
-13. Versioned JSON backup/export and validated restore are required; retention and deletion rules must be decided before production.
+13. Versioned JSON backup/export and validated restore are required; MVP uses user-initiated exports only, with no server-side backup retention.
 14. All product features are free. Security rate limits are not product usage quotas.
 
 ## 3. Database Design Principles
@@ -108,7 +108,7 @@ Candidate fields:
 - Unique constraint on (`household_id`, `user_id`).
 - Indexes for user-to-household lookup and household membership listing.
 
-Role names are approved directionally; exact allowed actions and owner-transfer rules remain open.
+Role names and detailed permissions are owner-approved under DB-316; Worker authorization must enforce the matrix server-side.
 
 ### 6.3 inventory_items
 
@@ -434,7 +434,7 @@ Movement direction:
 - Backup contains one household's domain data, `schema_version`, `exported_at`, locale/currency metadata, and entity arrays.
 - Exclude Better Auth credentials, sessions, verification/reset tokens, push subscription secrets, and server secrets.
 - Restore must validate the full document before writes, enforce household ownership, and never overwrite auth identity.
-- The owner must select whether restore creates a new household, merges into an existing household, or replaces existing data. Recommended safe default: restore as a new household; destructive replace is not implicit.
+- DB-318 is owner-approved: restore creates a new household by default; merge/replace are not implicit.
 - Define a maximum upload size and a tested D1 statement/transaction strategy before implementation.
 
 ## 15. Transaction and Concurrency Contracts
@@ -486,7 +486,7 @@ Required contract:
 
 ## 16. DB-301 to DB-313 — Decision Register
 
-The owner approved the proposed database baseline on 2026-12-25. The approvals below freeze the design direction for physical-schema drafting; they do not waive remaining technical validation or the explicitly deferred retention/permission details.
+The owner approved the proposed database baseline on 2026-12-25. DB-314–DB-319 lifecycle, retention, permission, invitation, backup, and key-rotation policies were subsequently approved on 2026-12-25; their application workflows remain implementation work in later tasks.
 
 | ID | Recommendation | Status |
 |---|---|---|
@@ -497,11 +497,11 @@ The owner approved the proposed database baseline on 2026-12-25. The approvals b
 | DB-305 | UTC epoch milliseconds INTEGER; expiry as ISO date-only TEXT. | APPROVED BASELINE |
 | DB-306 | Remaining shopping quantity is derived; purchased cannot exceed requested; requested may increase but cannot be edited below purchased. | OWNER APPROVED (2026-12-25) |
 | DB-307 | Unique idempotency scope is household + actor + operation type + key; permanent identity for stock-affecting operations; fingerprint protects payload. | APPROVED BASELINE |
-| DB-308 | Persist Owner/Admin/Member/Viewer role enum; enforce membership in Worker; defer exact permission matrix and invitations until Family Sharing contract. | OWNER APPROVED DIRECTION; PERMISSION MATRIX DEFERRED |
-| DB-309 | Archive household/items/lists; preserve stock ledger; account deletion nulls actor references only after policy approval. | OWNER APPROVED ARCHIVE/LEDGER BASELINE; RETENTION & ACCOUNT DELETION DEFERRED |
+| DB-308 | Persist Owner/Admin/Member/Viewer role enum; enforce membership in Worker; use the detailed DB-316 permission matrix. | OWNER APPROVED |
+| DB-309 | Archive household/items/lists; preserve stock ledger; account deletion pseudonymizes retained actor/creator references under DB-314. | OWNER APPROVED |
 | DB-310 | Versioned domain-only JSON; exclude auth and push secrets; restore creates a new household by default; merge/replace are not implicit. | OWNER APPROVED (2026-12-25) |
-| DB-311 | Dedupe notifications by user + event key; retain read/unread; expiry/retention period to be decided. | OWNER APPROVED DEDUPE BASELINE; RETENTION DEFERRED |
-| DB-312 | Encrypt push subscription endpoint/keys at application layer with AES-GCM and a versioned Worker secret; never log plaintext. | OWNER APPROVED SECURITY BASELINE; KEY ROTATION/OPERATIONS TO VALIDATE |
+| DB-311 | Dedupe notifications by user + event key; retain read/unread; apply 90-day retention under DB-315. | OWNER APPROVED |
+| DB-312 | Encrypt push subscription endpoint/keys at application layer with AES-GCM and a versioned Worker secret; never log plaintext; rotate under DB-319. | OWNER APPROVED |
 | DB-313 | Normalize categories and storage locations as household-scoped tables; seed PRD default categories per household. | APPROVED BASELINE |
 
 ## 17. Proposed Migration Sequence
@@ -510,7 +510,7 @@ Two ordered migrations now exist on `task-003/database-schema-draft`: `0001_bett
 
 1. **Better Auth generated schema** — `migrations/0001_better_auth.sql` is generated from the pinned Better Auth 1.7.31 config using `getMigrations(auth.options)`; never hand-maintain provider credential/session schema.
 2. **StockMate domain schema** — `migrations/0002_stockmate_domain.sql` follows the provider migration. It includes household core, reference data, inventory, mutation/idempotency ledger, stock movements, shopping, notifications, push subscriptions, integrity triggers, and transient mutation assertions. Re-number it after the generated Better Auth migration when creating the final ordered set.
-3. **Household seed behavior** — household creation seeds the PRD default categories (Food & Beverage, Kitchen Supplies, Cleaning Supplies, Personal Care, Medicine, Household Supplies, Baby Supplies, Pet Supplies, Electronics, Other) idempotently.
+3. **Household seed behavior** — household creation seeds the PRD default categories (Makanan & Minuman, Perlengkapan Dapur, Perlengkapan Kebersihan, Perawatan Pribadi, Obat-obatan, Perlengkapan Rumah, Perlengkapan Bayi, Perlengkapan Hewan, Elektronik, Lainnya) in one atomic D1 batch.
 4. **Fresh-install validation** — apply the complete ordered migration set to an empty local D1 database and run schema/integrity tests.
 5. **Upgrade validation** — apply each migration sequentially from the previous schema state; verify no data loss and that migration history is immutable.
 6. **Lifecycle/optional tables** — invitations, backup-job metadata, and image metadata are added only after their corresponding product contracts are approved.
@@ -539,23 +539,30 @@ Each migration must be immutable after shared-environment application. No remote
 **Remaining before TASK-003 can be locked**
 1. Review the validated physical schema and approve its final table/field/constraint/index contract.
 2. Confirm the production Better Auth configuration does not add schema-changing plugins/fields beyond the tested baseline; regenerate the provider migration if it does.
-3. Finish CI validation for the expanded owner/mutation/version tests and ordered fresh-install migration sequence. Add migration-upgrade testing once there is a prior released schema to upgrade from.
-4. Obtain owner decisions on account deletion/anonymization, household retention/last-account behavior, and notification event/retention policy before implementing destructive lifecycle or cleanup jobs.
-5. Obtain owner acceptance of the detailed Owner/Admin/Member/Viewer permission matrix and invitation/ownership-transfer lifecycle before Family Sharing backend implementation.
-6. Complete restore/backup validation (malformed, unsupported-version, cross-household, oversized input) and confirm backup retention/deletion policy.
-7. After final schema review and owner decisions, complete ordered migration upgrade tests and obtain explicit owner acceptance before marking TASK-003 DONE / LOCKED.
+3. Keep the latest CI green for ordered fresh-install migrations, D1/workerd integrity and rollback tests; add migration-upgrade testing once there is a prior released schema to upgrade from.
+4. Implement the approved DB-314 account deletion/anonymization and DB-315 notification cleanup workflows in their application tasks.
+5. Implement the approved DB-316 authorization matrix and DB-317 invitation/ownership-transfer lifecycle in the Family Sharing application task.
+6. Integrate the completed backup/restore contracts into the application export/restore endpoints in the relevant application task.
+7. Obtain explicit owner acceptance of the physical schema before marking TASK-003 DONE / LOCKED.
 
-### 18.1 Proposed defaults for the remaining owner policy decisions (not yet approved)
+### 18.1 DB-314 to DB-319 — Owner-approved policy register (2026-12-25)
 
-| ID | Proposed baseline | Status |
+| ID | Approved policy | Implementation boundary |
 |---|---|---|
-| DB-314 — Account deletion | Revoke auth sessions; delete the user's push subscriptions and in-app notifications; mark household memberships as left; pseudonymize actor/creator references in retained household history; preserve stock ledger rows. If the user is the last active Owner, require ownership transfer or explicit household archival before account deletion completes. Household data is not automatically hard-deleted merely because one member deletes an account. | OWNER REVIEW REQUIRED |
-| DB-315 — Notification retention | Retain in-app notifications for 90 days, then purge expired rows in a scheduled cleanup. Unsubscribe or permanent push endpoint failure revokes the subscription immediately. | OWNER REVIEW REQUIRED |
-| DB-316 — Role permissions | Owner: all household actions, member/role management, ownership transfer, archive/restore. Admin: manage inventory, categories, locations, lists, stock movements, and Member/Viewer membership; cannot transfer ownership or archive household. Member: manage inventory/lists, record stock movements and purchase conversions, view household history; cannot manage members or household lifecycle. Viewer: read-only household data/history; may manage own notification preferences and push subscription. | OWNER REVIEW REQUIRED |
-| DB-317 — Invitations | Owner/Admin may invite by email. Invitation token is single-use, stored only as a cryptographic hash, expires after 7 days, and can be accepted only by an authenticated account with a verified matching email. Invitation schema is added only when Family Sharing invitation flow is approved. | OWNER REVIEW REQUIRED |
-| DB-318 — Backup retention | MVP backup is user-initiated versioned JSON export; no server-side backup copy or retention job. Exclude auth/session data and push subscription secrets. Restore always creates a new household by default. | OWNER REVIEW REQUIRED |
-| DB-319 — Push-key rotation | Keep versioned Worker secrets; dual-read active and previous key versions; write only with the active version; re-encrypt existing rows in bounded batches; verify all active subscriptions decrypt before retiring the previous key. If a key is lost, revoke affected subscriptions and require resubscription. | RECOMMENDED RUNBOOK; OWNER REVIEW REQUIRED |
+| DB-314 — Account deletion | Revoke sessions; delete user's push subscriptions and notifications; mark memberships left; pseudonymize actor/creator references; preserve ledger. Last active Owner must transfer ownership or explicitly archive household first. | Implement as an idempotent, resumable Worker lifecycle workflow; never cascade-delete retained household history. |
+| DB-315 — Notification retention | Keep in-app notifications 90 days, then scheduled purge. Unsubscribe or permanent push endpoint failure revokes subscription immediately. | Cleanup job is application work, not yet deployed. |
+| DB-316 — Roles | Owner: full access and household lifecycle. Admin: manage household data and Member/Viewer membership, but not Owner/Admin roles, transfer, or archive. Member: manage inventory/lists/movements and view history. Viewer: read-only household data/history, with own notification/device preferences. | Enforce every capability server-side and household-scoped. |
+| DB-317 — Invitations | Owner/Admin invite by email; single-use hashed token, 7-day expiry; acceptance requires authenticated account and verified matching email. | Add invitation schema with Family Sharing implementation only. |
+| DB-318 — Backup | User-initiated versioned JSON export; no server-side backup copy or retention job; exclude auth/session and push secrets; restore creates a new household. | Preflight, ID/reference remapping, initial Owner assignment, single-batch execution, and D1/workerd rollback integration tests are implemented. |
+| DB-319 — Push-key rotation | Versioned Worker secrets; dual-read active/previous keys; write active only; bounded re-encryption; verify all active rows before retiring old key. Lost key means revoke affected subscriptions and require resubscription. | Runbook and crypto helpers exist; operational job and real secret rotation remain deployment work. |
 
-These proposals are policy defaults for owner review, not implemented behavior. No account deletion, notification purge, invitation, or key-rotation job should be implemented until the relevant decision is accepted.
+### 18.2 Physical schema and validation status
 
-TASK-003 remains **IN_PROGRESS**. The owner-approved DB-301–DB-313 baseline is frozen. Better Auth 1.7.31 schema generation, ordered fresh-install migrations, strict Worker TypeScript checking, and all 17 SQLite/D1/workerd/unit tests pass on the isolated draft branch. It is not merged to `main`. Final owner schema acceptance, backup/restore validation, production auth-config compatibility, and DB-314–DB-319 policy approvals remain open. No production database or Cloudflare resource has been created.
+- Ordered migrations `0001_better_auth.sql` and `0002_stockmate_domain.sql` exist on `task-003/database-schema-draft` and pass fresh local D1 migration execution.
+- Backup preflight rejects malformed JSON, unsupported schema versions, oversized payloads, duplicate IDs, invalid UUIDv7 IDs, cross-household rows, broken references, and prohibited auth/push-secret fields.
+- Restore execution remaps all portable IDs/references, assigns the restoring user as initial Owner, omits source identities and push subscriptions, and applies a bounded import in one D1 batch. D1/workerd failure injection verifies full rollback after a late insert error.
+- Household bootstrap creates a new household, exactly one initial active Owner, and ten Indonesian default categories in one D1 batch; D1/workerd integration tests verify both success and rollback.
+- Better Auth 1.7.31 migration is generated from the pinned `src/auth/schema-config.ts` and tested against local D1. Production auth config is not yet present to compare.
+- No remote D1, production secret, or Cloudflare deployment has been created.
+
+TASK-003 remains **IN_PROGRESS** pending final physical-schema owner acceptance and confirmation that the eventual production Better Auth configuration does not add schema-changing options/plugins.
