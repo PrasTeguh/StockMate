@@ -7,8 +7,8 @@
 
 - **Phase:** 0 — Project Foundation
 - **TASK-001 — PRD Analysis:** DONE / LOCKED (owner approved on 2026-12-25).
-- **TASK-002 — Technical Architecture:** IN_PROGRESS — documentation validation and isolated Better Auth + D1 POC completed; owner acceptance remains blocking.
-- **TASK-003 — Database Planning:** BLOCKED until TASK-002 is reviewed and accepted.
+- **TASK-002 — Technical Architecture:** DONE / LOCKED — owner approved Better Auth + D1 and accepted the POC-confirmed password-reset recovery trade-off on 2026-12-25.
+- **TASK-003 — Database Planning:** IN_PROGRESS — unblocked by explicit TASK-002 owner acceptance; initial database planning document opened.
 - **Application implementation:** Not started.
 - **Production Cloudflare resources/deployment:** Not created.
 
@@ -32,18 +32,18 @@
 - Isolated Better Auth 1.7.31 + local D1/workerd POC passed: type-check, 10/10 tests, and Wrangler route smoke.
 - Password-reset failure injection confirmed the D1 recovery caveat: old password remains, database sessions are revoked, and the reset token is spent.
 - POC source remains isolated on branch `poc/task-002-better-auth-d1`; no POC application code or Cloudflare resource was added to `main`.
-- Owner review/acceptance remains outstanding. TASK-003 remains BLOCKED until explicit architecture acceptance.
+- Owner accepted the architecture and the observed password-reset recovery trade-off on 2026-12-25. TASK-002 is DONE / LOCKED; TASK-003 is unblocked.
  
 ## Next Actions
 
-1. Owner reviews and explicitly accepts or rejects the Better Auth + D1 architecture and the observed password-reset recovery trade-off.
-2. Confirm session expiry/rotation policy and production email provider before implementation.
-3. If accepted, unblock TASK-003 Database Planning; if rejected, revise the authentication architecture first.
+1. Continue TASK-003: define D1 entities, relationships, constraints, indexes, quantity/money representations, idempotency records, and migration strategy.
+2. Resolve session expiry/rotation policy and production email provider before authentication implementation/release.
+3. Define backup/restore conflict semantics, retention, account deletion, and exact household role permissions at the appropriate planning gates.
 4. Keep production resource creation and deployment deferred until their implementation/deployment tasks are approved.
 
 ## Known Open Decisions
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md), Sections 14–18. O-201 local POC is PASS; owner acceptance and production email/bundle review remain pending. Quantity precision, money representation, detailed role permissions, backup/deletion policy, image-storage scope, and final CLI selection remain assigned to their appropriate later tasks.
+See [ARCHITECTURE.md](./ARCHITECTURE.md), Sections 14–20. O-201 local POC is PASS and owner acceptance is complete; production email/bundle review, session policy, and physical-device Web Push remain pending. Quantity precision, money representation, detailed role permissions, backup/deletion policy, image-storage scope, and final CLI selection remain assigned to their appropriate later tasks.
 
 ## Scope Guardrails
 
@@ -63,7 +63,7 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md), Sections 14–18. O-201 local POC is P
 - No remote D1, production Cloudflare resources, real email provider, production deployment, or APK was created.
 - Detailed POC evidence is on the isolated branch in [RESULTS.md](https://github.com/PrasTeguh/StockMate/blob/poc/task-002-better-auth-d1/poc/task-002-better-auth-d1/RESULTS.md).
 
-### Remaining before TASK-002 closes
-1. Owner explicitly reviews and accepts or rejects the architecture, especially the confirmed password-reset failure/recovery behavior.
-2. Confirm session expiry/rotation policy and production email provider.
-3. If accepted, unblock TASK-003 Database Planning. Otherwise revise the auth architecture first.
+### TASK-002 closure
+- Owner accepted Better Auth + D1 and the confirmed password-reset failure/recovery behavior on 2026-12-25.
+- TASK-002 is DONE / LOCKED. Session expiry/rotation policy and production email provider remain implementation decisions; they are not retroactive blockers to the architecture lock.
+- TASK-003 Database Planning is now IN_PROGRESS. See [DATABASE_PLAN.md](./DATABASE_PLAN.md).
