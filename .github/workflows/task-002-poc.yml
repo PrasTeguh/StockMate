@@ -33,7 +33,7 @@ jobs:
           cache: npm
           cache-dependency-path: poc/task-002-better-auth-d1/package.json
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --legacy-peer-deps --no-audit --no-fund
       - name: Type-check
         run: npm run typecheck
       - name: Run local Workers and D1 tests
