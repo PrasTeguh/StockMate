@@ -3,7 +3,7 @@
 **Project:** StockMate  
 **Canonical PRD:** [docs/PRD_STOCKMATE.md](../PRD_STOCKMATE.md)  
 **PRD Baseline:** v3.1 — TASK-001 locked 2026-12-25  
-**Task Status:** IN_PROGRESS — baseline drafted; selected items require proof-of-concept or owner decision  
+**Task Status:** IN_PROGRESS — documentation validation completed; Better Auth Workers+D1 runtime proof-of-concept and owner acceptance remain blocking  
 **Phase:** 0 — Project Foundation  
 **Prepared:** 2026-12-25
 
@@ -65,10 +65,12 @@ The Worker is the only trusted application boundary. The browser never connects 
 
 ### 4.2 Static asset routing
 - Workers Static Assets serves static files.
-- Route /api/* to Worker code before static fallback.
-- SPA fallback applies only to frontend navigation; API paths must never return index.html.
-- Prefer same-origin frontend and API to simplify cookie sessions and reduce CORS exposure.
+- Configure `assets.not_found_handling = "single-page-application"` for frontend navigation fallback and bind assets as `ASSETS`.
+- Configure selective `assets.run_worker_first = ["/api", "/api/*"]` (include the exact `/api` root separately because `"/api/*"` does not match `/api`) so API requests reach Worker code before asset fallback. Keep all API paths handled explicitly by Worker and return JSON 404 for unknown API routes; never delegate unknown `/api/*` paths to SPA fallback.
+- Keep ordinary static assets on the asset-first path for edge delivery; avoid `run_worker_first = true` globally unless Worker-side auth/logging must wrap every asset request.
+- Use same-origin frontend/API to simplify cookie sessions and avoid unnecessary CORS.
 - HTTPS required in deployed environments.
+- Routing configuration is validated against the current Cloudflare documentation; an actual deployed/local Wrangler route test remains part of TASK-004/runtime integration.
 
 ### 4.3 Service Worker policy
 - Cache versioned app-shell files and static assets only.
@@ -121,7 +123,11 @@ Exact schemas, filters, pagination, and payloads are deferred to domain design a
 - Cookie-authenticated mutations require a reviewed CSRF strategy.
 
 ### 6.2 Candidate
-**RECOMMENDED CANDIDATE:** Better Auth with its native D1 adapter, subject to a minimal Workers + D1 proof-of-concept before adoption. The current Better Auth Cloudflare guide documents Workers configuration and Node.js compatibility; Better Auth documents native D1 support. Validate exact package version, runtime compatibility, bundle size, migration behavior, session security, and email flows.
+**RECOMMENDED CANDIDATE (NOT YET ADOPTED):** Better Auth with its native D1 adapter. Better Auth documents native D1 support and a Cloudflare Workers setup. For the selected Worker runtime, explicitly enable `nodejs_compat` in the eventual Wrangler configuration to avoid depending on compatibility-date defaults; configure Better Auth's client-IP header to `cf-connecting-ip` so per-IP rate limiting does not collapse into a shared path bucket. Keep `BETTER_AUTH_SECRET` in Worker secrets, never in source or plaintext vars.
+
+Important D1 caveat: D1 has no interactive transactions. Better Auth uses D1 `batch()` for supported atomic operations, but its current password-reset documentation explicitly describes weaker failure ordering on adapters without interactive transactions: reset token consumption and session revocation may occur before the password write. This does not automatically disqualify Better Auth, but it is a security/recovery trade-off that must be demonstrated and accepted in the proof-of-concept. Do not enable secondary session storage on an eventually consistent/non-atomic store such as Workers KV.
+
+Better Auth's documented defaults include secure cookies on HTTPS, `HttpOnly`, `SameSite=Lax`, CSRF/origin checks, and database-backed sessions; documented default session expiry is 7 days with a 1-day update age. Treat these as starting defaults, not final StockMate policy. Require explicit tests for registration, login, logout/revocation, session expiry/rotation, CSRF and trusted-origin rejection, email verification, password reset, and the D1 reset failure mode. The current docs describe email verification/reset callbacks; a real email delivery provider and `waitUntil` integration still need selection and testing.
 
 If the proof-of-concept fails, select a maintained Workers-compatible authentication library or design a custom session layer only after security review. Do not invent password hashing, token, reset, or verification cryptography.
 
@@ -152,11 +158,11 @@ Cloudflare Access is not proposed as consumer account authentication; it is not 
 ### 7.3 Atomicity, concurrency, idempotency
 - All writes pass through Worker domain services.
 - Use D1 prepared statements and parameter binding.
-- Use D1 batch() for multi-statement changes that must commit/rollback together.
-- Use guarded conditional updates with expected version/revision for contested stock changes; verify affected-row results.
-- Return 409 for stale-version mutation and require refresh/reconciliation.
+- Use D1 `batch()` for multi-statement changes that must commit/roll back together; D1 executes statements in order in one SQLite transaction and rejects explicit transaction-control statements.
+- Do not assume a zero-row `UPDATE` aborts a batch: Cloudflare documents that it succeeds without rolling back. For single-row stock changes, prefer one guarded `UPDATE ... WHERE household_id = ? AND version = ? AND quantity >= ? RETURNING ...` statement; no returned row means stale version, insufficient quantity, or invisible/missing item and maps to a safe conflict response.
 - Every retryable mutation carries an idempotency key scoped to user/household and operation; enforce uniqueness in D1.
-- Shopping purchase conversion atomically updates only purchased quantity, creates corresponding transaction records, and retains unpurchased remainder.
+- Shopping purchase conversion must atomically create/claim the idempotency operation, add only purchased quantity, write its stock transaction, and reduce the shopping remainder. Because zero-row conditions do not abort D1 batches, TASK-003 must design dependent statements to execute only when the guarded conversion/claim row exists (for example via `INSERT ... SELECT ... WHERE` and `EXISTS` predicates), and verify each returned/changed-row result. A duplicate key must produce a replay-safe response without repeating effects.
+- Local SQLite pattern tests were run for guarded version updates, duplicate-key rejection, partial purchase conversion, and rollback on a constraint failure. These tests validate the SQL/relational logic only; they are not a Cloudflare D1 integration test and do not satisfy the D1 runtime proof requirement.
 - Soft-delete/archive items; preserve transaction history.
 - Real-time refresh is not a concurrency-control mechanism.
 
@@ -188,7 +194,7 @@ D1 batch executes ordered prepared statements in one SQLite transaction. Worker 
 
 The PRD requires online cross-device refresh; the transport is not a second source of truth. D1 remains authoritative.
 
-**RECOMMENDED BASELINE:** server-confirmed mutations, refresh after mutation, refresh on foreground/visibility return, refresh on reconnect, and bounded polling while relevant screens are active if needed. Show connection/last-updated state.
+**SELECTED MVP BASELINE:** server-confirmed mutations, refresh after successful mutation, refresh when a page becomes visible/foregrounded, and refresh after reconnect. Use bounded polling only on active shared-data screens if user testing shows that foreground refresh alone leaves cross-device state stale; begin with a conservative 30-second interval and tune from observed UX and request volume. Stop polling while hidden/inactive. Show connection and last-updated state. Do not add Durable Objects/WebSockets to the MVP baseline: they add lifecycle, fan-out, reconnect, and cost complexity without an established need for sub-second updates. Revisit only if measured cross-device latency is unacceptable. This is a documented architecture choice, not a live-load benchmark.
 
 **OPTIONAL CHANNEL:** Evaluate Durable Objects with hibernatable WebSockets as a household-scoped invalidation/fan-out channel:
 - Subscribe only after authentication and household authorization.
@@ -209,8 +215,9 @@ Do not introduce Durable Objects until a prototype demonstrates a material UX be
 - In-app notifications remain usable if Web Push is denied or unsupported.
 
 ### 9.2 Web Push
-- Use browser Push API and active Service Worker.
-- Ask permission after a clear user action and explanation.
+- Use browser Push API and active Service Worker over HTTPS.
+- Ask permission only after a clear user action and explanation; browser permission prompts must be gesture initiated.
+- Support matrix baseline: Android Chrome and Firefox support Web Push; desktop browsers with Push API support can be included after testing. iOS/iPadOS 16.4+ supports Web Push for Home Screen web apps (not ordinary browser tabs); test installed PWA flow and permission from the installed app. Keep in-app notifications as the universal fallback. Treat this as standards/documentation validation, not a completed device QA run.
 - Associate each subscription with authenticated user/device.
 - Treat endpoint and encryption keys as credentials; never log or expose them.
 - Support subscribe, unsubscribe, invalid/expired endpoint cleanup, and multiple devices.
@@ -282,57 +289,57 @@ Do not introduce Durable Objects until a prototype demonstrates a material UX be
 ## 13. Android Distribution
 - Browser PWA is first.
 - APK / Google Play is later.
-- Evaluate Trusted Web Activity (TWA) versus minimal native wrapper.
-- Compare signing, Digital Asset Links, navigation scope, app-shell cache behavior, push/permission behavior, store policy, and maintenance cost.
+- **Recommended route for the later APK milestone: evaluate TWA first**, because the approved initial product is a web-first PWA and no native-only Android capability is currently required by the MVP. TWA reuses the browser-rendered web app; it requires an owned HTTPS domain and verified Digital Asset Links (`/.well-known/assetlinks.json`) tied to the Android package/signing certificate. Bubblewrap is the documented generation path.
+- A minimal native wrapper remains the fallback if StockMate later requires native APIs or TWA/Play policy constraints cannot be met.
+- The route comparison is complete at architecture level; an actual signed APK, Digital Asset Links verification, Play Console policy review, and push/permission test are deferred until the production domain, app identity, signing key, and release scope exist.
 - Do not promise native-only capabilities through PWA.
-- Final packaging route remains OPEN until tested with actual domain and release requirements.
 
 ## 14. Architecture Decision Register
 
 | ID | Topic | Current direction | Status |
 |---|---|---|---|
-| ADR-001 | Hosting/runtime | One Worker + Workers Static Assets | RECOMMENDED; validate routing |
+| ADR-001 | Hosting/runtime | One Worker + Workers Static Assets; selective `/api` Worker-first routing + SPA fallback | DOCUMENTATION-VALIDATED; runtime test pending |
 | ADR-002 | API | Same-origin versioned JSON REST | RECOMMENDED |
 | ADR-003 | Database | D1 source of truth | PRD-CONSTRAINED |
-| ADR-004 | Authentication | Better Auth + native D1 adapter candidate | OPEN; proof-of-concept/security review |
+| ADR-004 | Authentication | Better Auth + native D1 adapter candidate; explicit D1 password-reset caveat | OPEN; runtime proof-of-concept and security acceptance pending |
 | ADR-005 | Tenant boundary | Household-scoped authorization | PRD-CONSTRAINED |
-| ADR-006 | Mutations | D1 batch + guarded update + idempotency/versioning | PRD-CONSTRAINED; SQL validation in TASK-003 |
-| ADR-007 | Real-time | Foreground refresh/polling; optional DO WebSockets | OPEN; prototype/measure |
+| ADR-006 | Mutations | D1 batch + `UPDATE ... RETURNING` guards + idempotency/versioning | DOCUMENTATION-VALIDATED; local SQLite logic tests pass; D1 integration test in TASK-003/implementation |
+| ADR-007 | Real-time | Refresh on mutation/foreground/reconnect; bounded visible-screen polling if needed; no DO/WebSockets in MVP baseline | SELECTED; monitor UX before reconsideration |
 | ADR-008 | Push | Web Push + Service Worker; D1 in-app records | PRD-CONSTRAINED |
 | ADR-009 | Object storage | R2 conditional | OPEN |
 | ADR-010 | Async work | Queues conditional | OPEN |
-| ADR-011 | Android | TWA vs wrapper | OPEN; proof-of-concept |
+| ADR-011 | Android | TWA preferred for later APK; native wrapper fallback | ARCHITECTURE DECISION; signed-device proof deferred until domain/app identity exists |
 | ADR-012 | CLI | Single CLI, inspect repo first | OPEN; TASK-004 |
 
 ## 15. TASK-002 Acceptance Criteria
 
 TASK-002 is not DONE until:
-1. Workers + Static Assets routing is validated with API/static route split.
-2. Authentication candidate is tested in minimal Workers + D1 proof-of-concept or replaced with documented alternative.
-3. Cookie/session security, CSRF, register/login/logout, and revocation are reviewed.
-4. Guarded stock mutation and idempotent purchase-conversion patterns are demonstrated against D1 batch semantics.
-5. Real-time transport is selected based on prototype or documented rationale.
-6. Web Push lifecycle and target-browser support are validated.
-7. TWA/wrapper route is evaluated or explicitly deferred with reason.
-8. Environments, secrets, observability, deployment, and rollback are documented.
-9. Open decisions have owner, dependency, and target task.
-10. Architecture is reviewed and explicitly accepted before TASK-003 is unblocked.
+1. Workers + Static Assets route split is validated against Cloudflare's current routing specification; a local/deployed route smoke test remains pending runtime setup.
+2. Authentication candidate is tested in a minimal Workers + D1 proof-of-concept or replaced with a documented alternative. **NOT YET MET.**
+3. Cookie/session security and CSRF protections are reviewed from current Better Auth documentation; register/login/logout/revocation runtime tests remain part of the auth proof-of-concept. **PARTIALLY MET.**
+4. D1 batch and conditional update semantics are validated against current Cloudflare documentation; local SQLite logic tests pass, but a D1 integration test remains pending. **PARTIALLY MET.**
+5. MVP refresh-first transport is selected with a documented rationale; DO/WebSockets are excluded until measured need. **MET AT ARCHITECTURE LEVEL.**
+6. Web Push lifecycle and Android/iOS support constraints are validated from platform documentation; physical-device QA remains pending. **MET AT DOCUMENTATION LEVEL.**
+7. TWA is preferred over a custom wrapper for the later APK milestone, with signed-app/Digital Asset Links validation explicitly deferred until domain and app identity exist. **MET AT ARCHITECTURE LEVEL.**
+8. Environments, secrets, observability, deployment and rollback guidance are documented. **MET AT DESIGN LEVEL.**
+9. Open decisions have owner, dependency, and target task. **MET; see Section 16.**
+10. Architecture is reviewed and explicitly accepted by the owner before TASK-003 is unblocked. **NOT YET MET.**
 
 ## 16. Open Decisions
 
 | ID | Decision / validation | Owner / task |
 |---|---|---|
-| O-201 | Better Auth Workers/D1 compatibility, bundle, email verification/reset | TASK-002 proof-of-concept |
+| O-201 | Better Auth Workers/D1 compatibility, bundle, register/login/logout, CSRF, session revocation, email verification/reset, and D1 password-reset failure mode | TASK-002 proof-of-concept; BLOCKING |
 | O-202 | Session lifetime, rotation, CSRF, recovery | TASK-002 + owner confirmation |
-| O-203 | Polling/foreground refresh vs Durable Object WebSockets | TASK-002 prototype |
-| O-204 | Web Push browser/platform support matrix | TASK-002 validation |
-| O-205 | TWA vs wrapper packaging route | TASK-002 prototype |
+| O-203 | Refresh-first MVP selected; revisit polling interval or DO/WebSockets only if measured UX requires it | TASK-002 architecture choice; monitor in QA |
+| O-204 | Web Push support matrix documented; physical Android/iOS/browser QA | TASK-901 / device QA |
+| O-205 | TWA preferred; signed APK and Digital Asset Links proof after domain/app identity are available | Android distribution milestone |
 | O-206 | Decimal quantity and money representation | TASK-003 |
 | O-207 | D1 entities, constraints, indexes, migrations | TASK-003 |
 | O-208 | Detailed role permission matrix | Before Family Sharing backend |
 | O-209 | Backup merge/replace, retention, account/data deletion | Before production |
 | O-210 | Whether image storage is required in first usable release | Product-owner scope confirmation |
-| O-211 | Environment and CLI selection | TASK-004 / deployment setup |
+| O-211 | Environment/deployment design documented; choose/install one CLI and validate repository configuration | TASK-004 |
 
 ## 17. References
 - Cloudflare Workers Static Assets: https://developers.cloudflare.com/workers/static-assets/
@@ -348,3 +355,31 @@ TASK-002 is not DONE until:
 - Better Auth D1 support: https://better-auth.com/blog/1-5
 - MDN Push API: https://developer.mozilla.org/en-US/docs/Web/API/Push_API
 - MDN Service Worker guide: https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers
+
+## 18. Validation Checkpoint — 2026-12-25
+
+### Findings incorporated
+- **Workers Static Assets:** Cloudflare documents asset-first default routing, SPA fallback via `not_found_handling = "single-page-application"`, and selective Worker-first routing via `run_worker_first`. The API root and nested API routes must be explicitly covered; unknown API routes must return JSON 404 rather than SPA HTML.
+- **Better Auth + Workers:** Cloudflare-specific setup documents Node.js compatibility, Worker secrets, `CF-Connecting-IP` for IP rate limiting, and `waitUntil` for background tasks. Native D1 adapter support exists. D1 does not support interactive transactions; Better Auth's password-reset documentation identifies a weaker failure sequence for reset-token consumption/session revocation versus password persistence. This is a required POC test and acceptance item, not a hidden implementation detail.
+- **CSRF/session:** Better Auth documents origin validation, Fetch Metadata checks, `SameSite=Lax`, `HttpOnly`, secure cookies on HTTPS, session expiry, and revocation. Custom routes that call `auth.api` directly do not automatically receive all `auth.handler` request checks; any custom cookie-authenticated mutation must validate trusted Origin itself.
+- **D1 concurrency:** Cloudflare documents atomic `UPDATE ... WHERE ... RETURNING` for condition+write and atomic ordered `batch()` for multi-write commit/rollback. A no-match UPDATE does not itself abort a D1 batch; downstream purchase-conversion statements must be gated by the successful idempotency/claim row.
+- **Web Push:** Push API requires an active Service Worker and subscription permission. Apple supports Web Push for Home Screen web apps on iOS/iPadOS 16.4+; this is not equivalent to permission from an ordinary browser tab. In-app notifications remain fallback.
+- **Android:** TWA reuses browser-rendered PWA content and requires Digital Asset Links. TWA is the preferred later APK route, subject to real domain, signing, package identity, Play policy, and device verification.
+
+### Local logic checks
+A local SQLite-only test harness (not a Cloudflare D1 runtime) passed these cases:
+1. Guarded quantity mutation with expected version succeeds.
+2. Repeating the stale expected version returns no row and is rejected.
+3. Partial purchase conversion adds only purchased quantity and leaves the remainder.
+4. Duplicate idempotency key is rejected by a unique constraint.
+5. A multi-write transaction rolls back when a later foreign-key constraint fails.
+
+Observed test result: all five logic checks passed. These tests do not prove Cloudflare-specific D1 binding/runtime behavior.
+
+### Remaining blockers before TASK-002 can be marked DONE
+1. Run and record a minimal Better Auth + Workers + D1 proof-of-concept, including the D1 password-reset partial-failure behavior and all auth lifecycle tests.
+2. Run D1 integration tests for guarded stock updates and shopping conversion using actual D1 `batch()`/`RETURNING` semantics.
+3. Run a Worker/Static Assets route smoke test in the selected local toolchain.
+4. Obtain explicit owner review/acceptance of this architecture.
+
+No application source code, D1 schema, migration, Wrangler configuration, deployment, or Cloudflare resource was created in this validation checkpoint.
