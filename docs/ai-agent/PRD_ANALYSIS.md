@@ -61,7 +61,7 @@ The following scope is derived from the PRD's Phase 2 and Phase 3 roadmap and Fr
 | Responsive UX | Mobile-first layouts and touch-friendly controls | P0 |
 
 **MVP exclusions (later phases):**
-- Cloud account authentication and household collaboration.
+- Household collaboration and role management (authentication is required from the start).
 - Cloud backup and multi-device synchronization.
 - Offline data workflows and offline synchronization queue (not in the current product direction).
 - Premium entitlement and Google Play Billing.
@@ -155,14 +155,14 @@ The PRD does not fully specify the following. These should be resolved before th
 
 | ID | Open question | Why it matters | Proposed default for discussion |
 |---|---|---|---|
-| Q-001 | Is login required for the MVP, or can users start locally without an account? | Determines onboarding, identity, and local data ownership | **APPROVED:** Local-first guest use; login is required only when users opt into Cloud Backup, Multi-device Sync, or Family Sharing. |
+| Q-001 | Is login required for the MVP, or can users start locally without an account? | Determines onboarding, identity, and local data ownership | **APPROVED — OWNER OVERRIDE:** No guest mode. Users must log in before using the application. |
 | Q-002 | What is the intended monetization and entitlement model? The owner says “no Free Plan, all freemium,” which is ambiguous because freemium normally includes a free tier plus paid upgrades. | Determines pricing, feature gates, subscriptions, and entitlement architecture | **PENDING CLARIFICATION:** Confirm whether there is a limited free tier with paid Premium upgrades, or whether every user must pay. The 50-active-item proposal is not approved. |
 | Q-003 | Can one item have multiple expiry dates/batches in MVP? | PRD has one item expiry field but later mentions batch support | **APPROVED:** Single expiry date per item in MVP; batches later. |
 | Q-004 | Which units and decimal precision are supported? | Required for quantity arithmetic and stock consistency | **APPROVED:** User-defined unit label; decimal quantities; no automatic unit conversion initially. |
 | Q-005 | What happens when minimum stock is blank or zero? | Impacts LOW STOCK rule | **APPROVED:** Blank means monitoring disabled; zero is a valid threshold only if explicitly set. |
 | Q-006 | Can users delete items with transaction history? | Risks audit/history integrity | **APPROVED:** Soft-delete/archive item; retain transaction history. |
 | Q-007 | Which currency and locale defaults apply? | Affects price display, dates, numbers, and localization | **APPROVED:** Indonesian locale and IDR default, with formatting layer ready for localization. |
-| Q-008 | What is the MVP expiry reminder behavior? | Expiry appears in product vision, functional requirements, and Premium boundary | Store expiry date in MVP; advanced alerts and batch handling later |
+| Q-008 | What is the MVP expiry reminder behavior? | Expiry appears in product vision, functional requirements, and Premium boundary | **APPROVED:** Expiry date visibility and reminders are included in this development; advanced batch handling remains later. |
 | Q-009 | How should shopping purchase conversion behave for partial purchases? | Prevents incorrect stock increments | **APPROVED:** Convert only purchased quantity; preserve unpurchased list quantity; make conversion idempotent. |
 | Q-010 | What is the distribution path? | Google Play distribution and native capabilities may require a packaging/bridge strategy | **APPROVED DIRECTION:** Launch as a browser-installable PWA first, then package/convert it as an Android APK for Google Play. The specific packaging route (for example TWA or another wrapper) must be validated in TASK-002. |
 | Q-011 | What are the data retention, export format, and privacy/deletion expectations? | Important for online data ownership, backup, and privacy obligations | **APPROVED DIRECTION:** No offline application data store; all user data is stored online and kept current in real time. Use a versioned JSON backup/export contract and define retention/deletion policy before launch. This changes the PRD's offline-first requirement and requires explicit architecture updates. |
@@ -192,7 +192,7 @@ The PRD does not fully specify the following. These should be resolved before th
 4. TASK-004 → TASK-005 AI Agent Documentation Setup.
 5. Phase 1 Figma design tasks should establish tokens/components/screens before corresponding UI implementation.
 6. IndexedDB architecture precedes frontend inventory and transaction modules.
-7. Authentication and household foundations precede cloud household data.
+7. Authentication is foundational from the first usable release; household roles and sharing are layered on top.
 8. Stable data model and APIs precede offline synchronization.
 9. Entitlements precede subscription purchase flows.
 10. Functional modules should be tested incrementally, not only at release.
@@ -217,8 +217,8 @@ The PRD does not fully specify the following. These should be resolved before th
 TASK-002 should produce:
 - Frontend module boundaries and data access flow.
 - Backend/API boundaries and Cloudflare deployment model.
-- Offline-first operating model and synchronization boundary.
-- Local-first guest versus authenticated user lifecycle (Q-001 approved: guest-first; login only for Cloud Backup, Multi-device Sync, or Family Sharing).
+- Online-first, real-time data operating model; no offline application data source.
+- Authentication-first user lifecycle (Q-001 approved: mandatory login; no guest mode).
 - Security, configuration, and environment strategy.
 - Architecture decision record for Pages vs Workers static assets.
 
@@ -228,6 +228,6 @@ TASK-003 should use the approved architecture and the resolved data rules to des
 
 **TASK-001 status: REVIEW — Q-002 clarification required**
 
-The analysis deliverable has been updated with the owner's decisions. Q-001 is changed to mandatory authentication/no guest mode. Q-003 through Q-009 and Q-012 through Q-015 have approved directions; Q-010 has an approved PWA-first then APK/Google Play direction, with packaging technology to be validated. Q-011 changes the original offline-first requirement to online-only, real-time data and must be reflected throughout the product and technical specifications. Q-002 remains unresolved because “no Free Plan, all freemium” needs clarification: freemium ordinarily includes a free tier, so the intended paid/free entitlement model must be confirmed. TASK-001 remains in REVIEW until Q-002 is clarified and the PRD's conflicting offline-first language is reconciled. TASK-001 remains in REVIEW pending those remaining decisions.
+The analysis deliverable has been updated with the owner's decisions. Q-001 is changed to mandatory authentication/no guest mode. Q-003 through Q-009 and Q-012 through Q-015 have approved directions; Q-010 has an approved PWA-first then APK/Google Play direction, with packaging technology to be validated. Q-011 changes the original offline-first requirement to online-only, real-time data and must be reflected throughout the product and technical specifications. Q-002 remains unresolved because “no Free Plan, all freemium” needs clarification: freemium ordinarily includes a free tier, so the intended paid/free entitlement model must be confirmed. TASK-001 remains in REVIEW until Q-002 is clarified and the PRD's conflicting offline-first language is reconciled. TASK-001 remains in REVIEW pending Q-002 clarification and reconciliation of the PRD's offline-first wording with the approved online-only direction.
 
 No application source code, database schema, or deployment configuration was changed as part of TASK-001.
