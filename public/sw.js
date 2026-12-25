@@ -1,5 +1,5 @@
 const CACHE_NAME = "stockmate-shell-v1";
-const APP_SHELL = ["/", "/styles.css", "/manifest.webmanifest", "/src/frontend/app.js", "/src/frontend/router.js", "/src/frontend/components.js", "/src/frontend/theme.js"];
+const APP_SHELL = ["/", "/styles.css", "/manifest.webmanifest", "/js/app.js", "/js/router.js", "/js/components.js", "/js/theme.js"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
