@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { env } from "cloudflare:workers";
 import migration from "../../migrations/0002_stockmate_domain.sql?raw";
+import { restoreBackupToNewHousehold } from "../../src/database/backup-restore";
 const now = 1_798_200_000_000;
 
 function splitMigration(source: string): string[] {
@@ -71,6 +72,60 @@ beforeEach(async () => {
 });
 
 describe("StockMate schema transaction guarantees on workerd D1", () => {
+
+  it("rolls back every restored row when a later insert fails in the same D1 batch", async () => {
+    const sourceHousehold = "018bcfe5-6800-7000-8000-000000000101";
+    const categoryId = "018bcfe5-6800-7000-8000-000000000102";
+    const itemId = "018bcfe5-6800-7000-8000-000000000103";
+    const movementId = "018bcfe5-6800-7000-8000-000000000104";
+    let next = 200;
+    const createId = () => `018bcfe5-6800-7000-8000-${String(next++).padStart(12, "0")}`;
+    const newHouseholdId = "018bcfe5-6800-7000-8000-000000000200";
+    await env.DB.prepare(`
+      CREATE TRIGGER fail_restore_movement
+      BEFORE INSERT ON stock_movements
+      WHEN NEW.note='FAIL_RESTORE'
+      BEGIN SELECT RAISE(ABORT,'forced restore failure'); END
+    `).run();
+    const backup = {
+      schema_version: 1,
+      exported_at: "2026-12-25T10:00:00.000Z",
+      household: { id: sourceHousehold, name: "Rumah restore rollback" },
+      data: {
+        memberships: [],
+        categories: [{ id: categoryId, household_id: sourceHousehold, name: "Makanan", is_default: 0, created_at: now, updated_at: now, archived_at: null }],
+        storage_locations: [],
+        inventory_items: [{
+          id: itemId, household_id: sourceHousehold, name: "Beras", notes: null, barcode: null, image_object_key: null,
+          category_id: categoryId, storage_location_id: null, unit_label: "kg", quantity_units: 100, quantity_scale: 0,
+          minimum_stock_units: null, purchase_price_idr: null, expiry_date: null, version: 1, last_mutation_id: null,
+          created_at: now, updated_at: now, archived_at: null,
+        }],
+        stock_movements: [{
+          id: movementId, household_id: sourceHousehold, inventory_item_id: itemId, actor_user_id: "former-user",
+          operation_id: null, movement_type: "stock_in", quantity_delta_units: 100, quantity_before_units: 0,
+          quantity_after_units: 100, unit_price_idr: null, total_price_idr: null, note: "FAIL_RESTORE", created_at: now,
+        }],
+        shopping_lists: [],
+        shopping_list_items: [],
+      },
+    };
+    try {
+      await expect(restoreBackupToNewHousehold(env.DB, backup, "restore-user", { nowMs: now, createId })).rejects.toThrow(/forced restore failure/);
+    } finally {
+      await env.DB.prepare("DROP TRIGGER IF EXISTS fail_restore_movement").run();
+    }
+    const household = await env.DB.prepare("SELECT COUNT(*) AS count FROM households WHERE id=?")
+      .bind(newHouseholdId).first<{ count: number }>();
+    const memberships = await env.DB.prepare("SELECT COUNT(*) AS count FROM household_memberships WHERE household_id=?")
+      .bind(newHouseholdId).first<{ count: number }>();
+    const categories = await env.DB.prepare("SELECT COUNT(*) AS count FROM categories WHERE household_id=?")
+      .bind(newHouseholdId).first<{ count: number }>();
+    expect(household?.count).toBe(0);
+    expect(memberships?.count).toBe(0);
+    expect(categories?.count).toBe(0);
+  });
+
   it("rolls back inventory and ledger when a later shopping-line guard affects zero rows", async () => {
     const batch = [
       env.DB.prepare(
