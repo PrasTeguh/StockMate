@@ -199,7 +199,7 @@ These are implementation details intentionally not fully specified by the produc
 
 ## 11. Recommendation and Next Steps
 
-**Current task: TASK-002 — Technical Architecture (IN_PROGRESS).** TASK-001 has been explicitly locked by the owner.
+**Current task: TASK-003 — Database Planning (IN_PROGRESS).** TASK-001 is DONE / LOCKED and TASK-002 was explicitly accepted and locked by the owner on 2026-12-25.
 
 TASK-002 should produce:
 - Frontend module boundaries and authenticated API data flow.
@@ -221,4 +221,4 @@ The PRD v3.1 is the approved product-requirements baseline. Q-001–Q-015 are ca
 
 The analysis now uses PRD STOCKMATE v3.1 as its canonical product source. Q-001–Q-015 are reflected above. No application source code, database schema, or deployment configuration was changed as part of TASK-001.
 
-TASK-002 has started. The initial architecture baseline is documented in [ARCHITECTURE.md](./ARCHITECTURE.md). The architecture remains IN_PROGRESS pending technical validation and explicit review. TASK-003 remains blocked until TASK-002 is completed and accepted.
+TASK-002 — Technical Architecture is DONE / LOCKED. The owner approved Better Auth with its native Cloudflare D1 adapter and explicitly accepted the password-reset failure/recovery trade-off demonstrated by the isolated POC. The approved architecture is documented in [ARCHITECTURE.md](./ARCHITECTURE.md). TASK-003 — Database Planning is now IN_PROGRESS; its working baseline is [DATABASE_PLAN.md](./DATABASE_PLAN.md). Session expiry/rotation policy and the production email provider remain implementation decisions to resolve before production authentication release.
