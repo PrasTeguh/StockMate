@@ -1,0 +1,114 @@
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { env } from "cloudflare:workers";
+import { readFile } from "node:fs/promises";
+
+const migration = await readFile(new URL("../../migrations/0001_stockmate_domain.sql", import.meta.url), "utf8");
+const now = 1_798_200_000_000;
+
+beforeAll(async () => {
+  await env.DB.exec(migration);
+});
+
+beforeEach(async () => {
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM mutation_assertions"),
+    env.DB.prepare("DELETE FROM stock_movements"),
+    env.DB.prepare("DELETE FROM shopping_list_items"),
+    env.DB.prepare("DELETE FROM shopping_lists"),
+    env.DB.prepare("DELETE FROM mutation_operations"),
+    env.DB.prepare("DELETE FROM inventory_items"),
+    env.DB.prepare("DELETE FROM categories"),
+    env.DB.prepare("DELETE FROM storage_locations"),
+    env.DB.prepare("DELETE FROM household_memberships"),
+    env.DB.prepare("DELETE FROM households")
+  ]);
+  await env.DB.prepare(
+    "INSERT INTO households(id,name,created_by_user_id,created_at,updated_at) VALUES('h1','Rumah','u1',?,?)"
+  ).bind(now, now).run();
+  await env.DB.prepare(
+    "INSERT INTO household_memberships(id,household_id,user_id,role,status,joined_at,created_at,updated_at) VALUES('m1','h1','u1','owner','active',?,?,?)"
+  ).bind(now, now, now).run();
+  await env.DB.prepare(
+    "INSERT INTO inventory_items(id,household_id,name,unit_label,quantity_units,quantity_scale,version,created_at,updated_at) VALUES('i1','h1','Beras','kg',500,2,1,?,?)"
+  ).bind(now, now).run();
+  await env.DB.prepare(
+    "INSERT INTO mutation_operations(id,household_id,actor_user_id,operation_type,idempotency_key,request_fingerprint,status,created_at) VALUES('op1','h1','u1','purchase.convert','idempotency-0001',?,'claimed',?)"
+  ).bind("a".repeat(64), now).run();
+  await env.DB.prepare(
+    "INSERT INTO shopping_lists(id,household_id,name,created_by_user_id,created_at,updated_at) VALUES('sl1','h1','Belanja','u1',?,?)"
+  ).bind(now, now).run();
+  await env.DB.prepare(
+    "INSERT INTO shopping_list_items(id,household_id,shopping_list_id,inventory_item_id,name_snapshot,unit_label,quantity_scale,requested_units,purchased_units,version,created_at,updated_at) VALUES('sli1','h1','sl1','i1','Beras','kg',2,1000,0,1,?,?)"
+  ).bind(now, now).run();
+});
+
+describe("StockMate schema transaction guarantees on workerd D1", () => {
+  it("rolls back inventory and ledger when a later shopping-line guard affects zero rows", async () => {
+    const batch = [
+      env.DB.prepare(
+        "UPDATE inventory_items SET quantity_units=quantity_units+300,version=version+1 WHERE household_id='h1' AND id='i1' AND version=1 AND quantity_units+300>=0"
+      ),
+      env.DB.prepare(
+        "INSERT INTO mutation_assertions(household_id,operation_id,step_key,affected_rows,created_at) VALUES('h1','op1','inventory-update',changes(),?)"
+      ).bind(now),
+      env.DB.prepare(
+        "INSERT INTO stock_movements(id,household_id,inventory_item_id,operation_id,movement_type,quantity_delta_units,quantity_before_units,quantity_after_units,created_at) VALUES('sm1','h1','i1','op1','purchase',300,500,800,?)"
+      ).bind(now),
+      env.DB.prepare(
+        "UPDATE shopping_list_items SET purchased_units=purchased_units+300,version=version+1 WHERE household_id='h1' AND id='missing-line' AND version=1 AND purchased_units+300<=requested_units"
+      ),
+      env.DB.prepare(
+        "INSERT INTO mutation_assertions(household_id,operation_id,step_key,affected_rows,created_at) VALUES('h1','op1','shopping-line-update',changes(),?)"
+      ).bind(now)
+    ];
+
+    await expect(env.DB.batch(batch)).rejects.toThrow();
+
+    const item = await env.DB.prepare("SELECT quantity_units,version FROM inventory_items WHERE id='i1'")
+      .first<{ quantity_units: number; version: number }>();
+    const movement = await env.DB.prepare("SELECT COUNT(*) AS count FROM stock_movements")
+      .first<{ count: number }>();
+    const assertions = await env.DB.prepare("SELECT COUNT(*) AS count FROM mutation_assertions")
+      .first<{ count: number }>();
+
+    expect(item).toEqual({ quantity_units: 500, version: 1 });
+    expect(movement?.count).toBe(0);
+    expect(assertions?.count).toBe(0);
+  });
+
+  it("rejects a stale version and aborts the batch before any ledger write", async () => {
+    const batch = [
+      env.DB.prepare(
+        "UPDATE inventory_items SET quantity_units=quantity_units+100,version=version+1 WHERE household_id='h1' AND id='i1' AND version=99"
+      ),
+      env.DB.prepare(
+        "INSERT INTO mutation_assertions(household_id,operation_id,step_key,affected_rows,created_at) VALUES('h1','op1','stale-item-update',changes(),?)"
+      ).bind(now),
+      env.DB.prepare(
+        "INSERT INTO stock_movements(id,household_id,inventory_item_id,operation_id,movement_type,quantity_delta_units,quantity_before_units,quantity_after_units,created_at) VALUES('sm2','h1','i1','op1','purchase',100,500,600,?)"
+      ).bind(now)
+    ];
+
+    await expect(env.DB.batch(batch)).rejects.toThrow();
+    const item = await env.DB.prepare("SELECT quantity_units,version FROM inventory_items WHERE id='i1'")
+      .first<{ quantity_units: number; version: number }>();
+    const movement = await env.DB.prepare("SELECT COUNT(*) AS count FROM stock_movements")
+      .first<{ count: number }>();
+
+    expect(item).toEqual({ quantity_units: 500, version: 1 });
+    expect(movement?.count).toBe(0);
+  });
+
+  it("enforces household ownership and monotonic shopping purchase at the D1 layer", async () => {
+    await expect(
+      env.DB.prepare("DELETE FROM household_memberships WHERE id='m1'").run()
+    ).rejects.toThrow();
+
+    await env.DB.prepare(
+      "UPDATE shopping_list_items SET purchased_units=200,version=version+1 WHERE id='sli1'"
+    ).run();
+    await expect(
+      env.DB.prepare("UPDATE shopping_list_items SET purchased_units=100 WHERE id='sli1'").run()
+    ).rejects.toThrow();
+  });
+});
