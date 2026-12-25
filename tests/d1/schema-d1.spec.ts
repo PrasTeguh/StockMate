@@ -53,8 +53,8 @@ beforeEach(async () => {
   await env.DB.prepare(
     "INSERT OR IGNORE INTO household_memberships(id,household_id,user_id,role,status,joined_at,created_at,updated_at) VALUES('m1','h1','u1','owner','active',?,?,?)"
   ).bind(now, now, now).run();
-  await env.DB.prepare("DELETE FROM household_memberships WHERE id<>'m1' AND household_id='h1'").run();
   await env.DB.prepare("UPDATE household_memberships SET role='owner',status='active',household_id='h1' WHERE id='m1'").run();
+  await env.DB.prepare("DELETE FROM household_memberships WHERE id<>'m1' AND household_id='h1'").run();
   await env.DB.prepare("UPDATE household_memberships SET role='owner',status='active',household_id='h1' WHERE id='m1'").run();
   await env.DB.prepare(
     "INSERT INTO inventory_items(id,household_id,name,unit_label,quantity_units,quantity_scale,version,created_at,updated_at) VALUES('i1','h1','Beras','kg',500,2,1,?,?)"
