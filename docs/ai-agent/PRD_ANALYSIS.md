@@ -201,23 +201,15 @@ These are implementation details intentionally not fully specified by the produc
 
 **Current task: TASK-003 — Database Planning (IN_PROGRESS).** TASK-001 is DONE / LOCKED and TASK-002 was explicitly accepted and locked by the owner on 2026-12-25.
 
-TASK-002 should produce:
-- Frontend module boundaries and authenticated API data flow.
-- Cloudflare Workers + Workers Static Assets deployment architecture.
-- Authentication/session and authorization approach.
-- D1 interaction boundaries and operational environment strategy.
-- Real-time refresh and server-authoritative concurrency strategy.
-- Web Push lifecycle and fallback behavior.
-- Android APK packaging decision and validation plan.
-- Security, secrets, observability, and deployment strategy.
+TASK-002 produced the approved architecture in [ARCHITECTURE.md](./ARCHITECTURE.md), and is now DONE / LOCKED.
 
-TASK-003 should then define D1 entities, relationships, constraints, indexes, and migrations based on the approved architecture.
+TASK-003 is underway. Its current planning baseline is [DATABASE_PLAN.md](./DATABASE_PLAN.md), which defines candidate entities, relationships, data-integrity rules, concurrency/idempotency requirements, index candidates, and open data decisions. The physical schema and migrations remain subject to review and validation.
 
 ## 12. Task Status
 
 **TASK-001 status: DONE / LOCKED — owner approved the lock on 2026-12-25.**
 
-The PRD v3.1 is the approved product-requirements baseline. Q-001–Q-015 are captured and aligned. TASK-002 — Technical Architecture is now IN_PROGRESS. This lock confirms the requirements-analysis milestone; it does not freeze future owner-approved PRD revisions.
+The PRD v3.1 is the approved product-requirements baseline. Q-001–Q-015 are captured and aligned. TASK-001 is locked; TASK-002 is now DONE / LOCKED following explicit owner acceptance. This lock confirms the requirements-analysis milestone; it does not freeze future owner-approved PRD revisions.
 
 The analysis now uses PRD STOCKMATE v3.1 as its canonical product source. Q-001–Q-015 are reflected above. No application source code, database schema, or deployment configuration was changed as part of TASK-001.
 
