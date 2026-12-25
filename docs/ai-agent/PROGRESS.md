@@ -42,13 +42,14 @@
 - Specified household-aware foreign keys, soft-archive behavior, stock ledger invariants, optimistic concurrency, idempotency scope, and a migration sequence.
 - Identified that the POC purchase-conversion helper is a happy-path proof, not yet the final production transaction contract: stale-version and later zero-row failure must roll back all stock/list effects. Added the required assertion/rollback design and D1 tests.
 - Owner approved the proposed DB-301–DB-313 baseline on 2026-12-25: 0–6 decimal scale per item; scaled-integer quantity; optional per-unit IDR purchase price; UUIDv7 domain IDs; UTC epoch-ms timestamps; derived shopping remainder with no reduction below purchased quantity; household/actor/operation/key idempotency; Owner/Admin/Member/Viewer role direction; archive with ledger preservation; versioned JSON restore-to-new-household default; notification dedupe; AES-GCM push-secret encryption; normalized household categories/locations.
+- Created isolated branch [task-003/database-schema-draft](https://github.com/PrasTeguh/StockMate/tree/task-003/database-schema-draft) with first domain SQL migration draft and [SCHEMA_REVIEW.md](https://github.com/PrasTeguh/StockMate/blob/task-003/database-schema-draft/docs/ai-agent/SCHEMA_REVIEW.md). Draft is not merged and has not yet been run against D1/workerd.
 - Retention/account deletion, notification retention, detailed role permissions, invitation/ownership-transfer lifecycle, and encryption key rotation operations remain explicitly deferred.
 - No SQL migrations or remote D1 resources have been created; next step is physical schema and local D1 validation.
 
 ## Next Actions
 
-1. Finalize the physical schema from the owner-approved DB-301–DB-313 baseline, including composite household FKs, checks, and indexes.
-2. Draft ordered SQL migrations and run fresh-database/upgrade tests on local D1/workerd.
+1. Review and harden the first domain migration on the isolated schema branch, including composite household FKs, checks, and indexes.
+2. Complete ordered SQL migrations and run fresh-database/upgrade tests on local D1/workerd.
 3. Implement and test abort-on-failed-assertion transaction patterns for stock and shopping conversion, including failure injection and stale/concurrent writes.
 4. Validate push-secret AES-GCM key provisioning/rotation and record the operational runbook.
 5. Resolve session expiry/rotation policy and production email provider before authentication implementation/release.
