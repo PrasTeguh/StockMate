@@ -1,6 +1,6 @@
 # TASK-003 — Physical Schema Draft Review
 
-**Status:** Engineering schema, backup-document and cross-reference validation, local migration execution, and CI pass. DB-314–DB-319 policies are owner-approved (2026-12-25). Restore execution is implemented and awaiting CI verification; final owner schema acceptance and production-auth compatibility confirmation remain open. This branch is intentionally unmerged.
+**Status:** Engineering schema, backup-document and cross-reference validation, local migration execution, and CI pass. DB-314–DB-319 policies are owner-approved (2026-12-25). Restore execution and its D1/workerd rollback test are implemented and passing CI; final owner schema acceptance and production-auth compatibility confirmation remain open. This branch is intentionally unmerged.
 
 ## 1. Ordered migrations
 
@@ -36,7 +36,7 @@
 | Notification retention | POLICY APPROVED; CLEANUP NOT IMPLEMENTED | DB-315; 90-day retention with scheduled purge |
 | Role permission matrix | POLICY APPROVED; AUTHORIZATION SERVICE NOT IMPLEMENTED | DB-316; Worker must enforce server-side |
 | Invitations | POLICY APPROVED; FLOW/SCHEMA DEFERRED | DB-317; add only with Family Sharing invitation implementation |
-| Backup preflight and restore executor | IMPLEMENTED; CI VERIFICATION PENDING | DB-318; validates payload and domain invariants, remaps IDs/references, assigns restoring user as Owner, excludes source identities, and executes one bounded D1 batch with rollback semantics |
+| Backup preflight and restore executor | PASS in local D1/workerd CI | DB-318; validates payload and domain invariants, remaps IDs/references, assigns restoring user as Owner, excludes source identities, and verifies late-insert failure rolls back the complete D1 batch |
 | Push-key rotation | RUNBOOK APPROVED; ROTATION JOB NOT IMPLEMENTED | DB-319; versioned dual-read, active-key writes, bounded re-encryption |
 
 ## 4. Approved owner policy decisions (2026-12-25)
@@ -50,7 +50,7 @@
 
 ## 5. Latest validation
 
-**PASS:** [GitHub Actions run 51791592394](https://github.com/PrasTeguh/StockMate/actions/runs/51791592394)
+**PASS:** [GitHub Actions run 51793203909](https://github.com/PrasTeguh/StockMate/actions/runs/51793203909)
 
 Completed steps:
 1. SQLite schema regression tests.
@@ -58,13 +58,13 @@ Completed steps:
 3. Apply StockMate domain migration to local D1.
 4. Install D1/workerd test dependencies.
 5. Strict Worker TypeScript check.
-6. All 28 Vitest/workerd/unit tests across 7 test files, including global ID uniqueness and backup foreign-reference integrity.
+6. All 32 Vitest/workerd/unit tests across 8 test files, including backup ID/reference integrity, restore remapping/ownership, and a D1 rollback failure-injection test.
 
 This proves the pinned local toolchain and tested schema contracts only. It does not prove remote/production D1 behavior. No remote D1, production Cloudflare resource, production secret, or deployment has been created.
 
 ## 6. Remaining gates before merge and TASK-003 lock
 
-1. Verify the implemented restore/import executor in CI, including rollback behavior against a real local D1/workerd binding. It remaps domain IDs/references, assigns the authenticated restoring user as the new household Owner, excludes source identities, and applies a bounded import in one D1 batch.
+1. Complete final code review of the restore/import executor and its 200-record operational limit before application integration. Local D1/workerd CI now verifies that a late insert failure rolls back the new household, Owner membership, and preceding domain writes.
 2. Confirm production Better Auth configuration matches the pinned tested configuration; regenerate and revalidate migration 0001 if schema-changing plugins/options are introduced.
 3. Implement initial-household-owner and default-category seeding contract when Worker household service is introduced.
 4. Implement approved DB-314–DB-319 policies in their relevant application tasks; this schema task records the policy and required database invariants, not the full application services.
