@@ -29,8 +29,9 @@ export function createAuth(env: PocEnv, ctx: ExecutionContext) {
       requireEmailVerification: true,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
-        console.info("POC sendResetPassword callback invoked");
-        return enqueuePocEmail("reset", user.email, url);
+        const write = enqueuePocEmail("reset", user.email, url);
+        ctx.waitUntil(write);
+        await write;
       },
     },
     emailVerification: {
