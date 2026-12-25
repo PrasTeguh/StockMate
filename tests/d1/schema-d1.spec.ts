@@ -5,22 +5,22 @@ const now = 1_798_200_000_000;
 
 function splitMigration(source: string): string[] {
   const withoutComments = source
-    .split("\\n")
+    .split("\n")
     .filter((line) => !line.trimStart().startsWith("--"))
-    .join("\\n");
+    .join("\n");
   const statements: string[] = [];
   let current = "";
   let inTrigger = false;
 
   for (const char of withoutComments) {
     current += char;
-    if (!inTrigger && /^\\s*CREATE\\s+TRIGGER\\b/i.test(current)) inTrigger = true;
+    if (!inTrigger && /^\s*CREATE\s+TRIGGER\b/i.test(current)) inTrigger = true;
     if (char !== ";") continue;
 
     const candidate = current.trim().slice(0, -1).trim();
-    if (inTrigger && !/\\bEND\\s*$/i.test(candidate)) continue;
+    if (inTrigger && !/\bEND\s*$/i.test(candidate)) continue;
 
-    if (candidate && !/^PRAGMA\\s+foreign_keys\\s*=/i.test(candidate)) {
+    if (candidate && !/^PRAGMA\s+foreign_keys\s*=/i.test(candidate)) {
       statements.push(candidate);
     }
     current = "";
