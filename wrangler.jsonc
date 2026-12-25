@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "stockmate",
   "main": "src/index.ts",
-  "compatibility_date": "2026-12-26",
+  "compatibility_date": "2026-12-25",
   "compatibility_flags": ["nodejs_compat"],
   "d1_databases": [
     {
