@@ -543,4 +543,17 @@ Each migration must be immutable after shared-environment application. No remote
 6. Complete restore/backup validation (malformed, unsupported-version, cross-household, oversized input) and confirm backup retention/deletion policy.
 7. After final schema review and owner decisions, complete ordered migration upgrade tests and obtain explicit owner acceptance before marking TASK-003 DONE / LOCKED.
 
+### 18.1 Proposed defaults for the remaining owner policy decisions (not yet approved)
+
+| ID | Proposed baseline | Status |
+|---|---|---|
+| DB-314 — Account deletion | Revoke auth sessions; delete the user's push subscriptions and in-app notifications; mark household memberships as left; pseudonymize actor/creator references in retained household history; preserve stock ledger rows. If the user is the last active Owner, require ownership transfer or explicit household archival before account deletion completes. Household data is not automatically hard-deleted merely because one member deletes an account. | OWNER REVIEW REQUIRED |
+| DB-315 — Notification retention | Retain in-app notifications for 90 days, then purge expired rows in a scheduled cleanup. Unsubscribe or permanent push endpoint failure revokes the subscription immediately. | OWNER REVIEW REQUIRED |
+| DB-316 — Role permissions | Owner: all household actions, member/role management, ownership transfer, archive/restore. Admin: manage inventory, categories, locations, lists, stock movements, and Member/Viewer membership; cannot transfer ownership or archive household. Member: manage inventory/lists, record stock movements and purchase conversions, view household history; cannot manage members or household lifecycle. Viewer: read-only household data/history; may manage own notification preferences and push subscription. | OWNER REVIEW REQUIRED |
+| DB-317 — Invitations | Owner/Admin may invite by email. Invitation token is single-use, stored only as a cryptographic hash, expires after 7 days, and can be accepted only by an authenticated account with a verified matching email. Invitation schema is added only when Family Sharing invitation flow is approved. | OWNER REVIEW REQUIRED |
+| DB-318 — Backup retention | MVP backup is user-initiated versioned JSON export; no server-side backup copy or retention job. Exclude auth/session data and push subscription secrets. Restore always creates a new household by default. | OWNER REVIEW REQUIRED |
+| DB-319 — Push-key rotation | Keep versioned Worker secrets; dual-read active and previous key versions; write only with the active version; re-encrypt existing rows in bounded batches; verify all active subscriptions decrypt before retiring the previous key. If a key is lost, revoke affected subscriptions and require resubscription. | RECOMMENDED RUNBOOK; OWNER REVIEW REQUIRED |
+
+These proposals are policy defaults for owner review, not implemented behavior. No account deletion, notification purge, invitation, or key-rotation job should be implemented until the relevant decision is accepted.
+
 TASK-003 remains **IN_PROGRESS**. The owner-approved DB-301–DB-313 baseline is frozen, and the first physical domain migration has passed local SQLite and D1/workerd CI validation on an isolated draft branch. It is not merged to `main`. Final schema acceptance, generated Better Auth migration ordering, implementation-level numeric/crypto tests, backup/restore tests, and deferred owner policies remain open. No production database or Cloudflare resource has been created.
