@@ -96,6 +96,13 @@ function toBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
+export function decodeBase64Aes256Key(value: string): Uint8Array {
+  if (!/^[A-Za-z0-9+/]{43}=$/.test(value)) throw new TypeError("AES-256-GCM key must be canonical base64");
+  const bytes = fromBase64(value);
+  if (bytes.byteLength !== 32) throw new RangeError("AES-256-GCM key must decode to 32 bytes");
+  return bytes;
+}
+
 function fromBase64(value: string): Uint8Array {
   const binary = atob(value);
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
@@ -116,7 +123,7 @@ export async function encryptPushSecret(
   const key = await importAesKey(rawKey, cryptoSource);
   const iv = cryptoSource.getRandomValues(new Uint8Array(12));
   const ciphertext = await cryptoSource.subtle.encrypt(
-    { name: "AES-GCM", iv },
+    { name: "AES-GCM", iv, additionalData: new TextEncoder().encode(`1:${keyVersion}`) },
     key,
     new TextEncoder().encode(plaintext),
   );
@@ -138,7 +145,7 @@ export async function decryptPushSecret(
   if (!rawKey) throw new Error(`missing encryption key version: ${envelope.key_version}`);
   const key = await importAesKey(rawKey, cryptoSource);
   const plaintext = await cryptoSource.subtle.decrypt(
-    { name: "AES-GCM", iv: fromBase64(envelope.iv) },
+    { name: "AES-GCM", iv: fromBase64(envelope.iv), additionalData: new TextEncoder().encode(`${envelope.format_version}:${envelope.key_version}`) },
     key,
     fromBase64(envelope.ciphertext),
   );
