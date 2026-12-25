@@ -56,14 +56,6 @@ async function latestOutbox(kind: string, email: string) {
     .first<{ url: string }>();
 }
 
-async function waitForOutbox(kind: string, email: string) {
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    const row = await latestOutbox(kind, email);
-    if (row) return row;
-    await new Promise((resolve) => setTimeout(resolve, 25));
-  }
-  return null;
-}
 
 beforeAll(async () => {
   const auth = createAuth(env, createExecutionContext());
@@ -161,7 +153,6 @@ describe("Better Auth + local Cloudflare D1", () => {
     const resetContext = createExecutionContext();
     const resetAuth = createAuth(env, resetContext, {
       onResetUrl: (targetEmail, url) => {
-        console.info("POC reset hook called", targetEmail === email);
         if (targetEmail === email) capturedResetUrl = url;
       },
     });
@@ -179,11 +170,6 @@ describe("Better Auth + local Cloudflare D1", () => {
       }),
     );
     expect(resetRequest.status).toBe(200);
-    console.info("POC reset response", await resetRequest.clone().text());
-    const resetRows = await env.DB.prepare("SELECT identifier, value FROM verification WHERE identifier LIKE ?")
-      .bind("%" + email + "%")
-      .all();
-    console.info("POC reset verification rows", resetRows.results);
     await waitOnExecutionContext(resetContext);
     for (let attempt = 0; attempt < 20 && !capturedResetUrl; attempt += 1) {
       await new Promise((resolve) => setTimeout(resolve, 25));
