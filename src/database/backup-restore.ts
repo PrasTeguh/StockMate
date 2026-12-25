@@ -1,5 +1,5 @@
 import { validateBackupDocument, type BackupRecord } from "./backup-contracts";
-import { createUuidV7 } from "./value-contracts";
+import { createUuidV7, isUuidV7 } from "./value-contracts";
 
 export const MAX_RESTORE_RECORDS = 200;
 
@@ -54,7 +54,14 @@ export function buildBackupRestorePlan(input: string | unknown, restoringUserId:
   if (total > MAX_RESTORE_RECORDS) throw new RangeError(`restore exceeds the maximum of ${MAX_RESTORE_RECORDS} records per atomic import`);
   const nowMs = options.nowMs ?? Date.now();
   if (!Number.isSafeInteger(nowMs) || nowMs < 0) throw new RangeError("nowMs must be a non-negative safe integer");
-  const makeId = options.createId ?? (() => createUuidV7(nowMs));
+  const createId = options.createId ?? (() => createUuidV7(nowMs));
+  const generatedIds = new Set<string>();
+  const makeId = (): string => {
+    const value = createId();
+    if (!isUuidV7(value) || generatedIds.has(value)) throw new TypeError("restore ID generator must return unique UUIDv7 values");
+    generatedIds.add(value);
+    return value;
+  };
   const householdId = makeId();
   const remap = new Map<string, string>();
   for (const name of ["categories", "storage_locations", "inventory_items", "stock_movements", "shopping_lists", "shopping_list_items"] as const) {
