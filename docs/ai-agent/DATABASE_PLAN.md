@@ -506,15 +506,11 @@ The owner approved the proposed database baseline on 2026-12-25. The approvals b
 
 ## 17. Proposed Migration Sequence (Planning Only)
 
-No migration files are created yet. Proposed ordered migration groups:
+An isolated first domain migration draft exists on `task-003/database-schema-draft` and has passed local validation. The Better Auth provider schema remains generated from the pinned auth configuration when the production auth application is integrated. Final shared migration numbering must place provider-managed schema before dependent domain tables. Proposed ordered migration groups:
 
 1. Better Auth generated schema migration — generated from the pinned Better Auth configuration/version and reviewed; never hand-maintain provider credential/session schema.
-2. Household core: households, household_memberships, membership indexes.
-3. Household reference data: categories and storage_locations, seed default categories through a deterministic migration or household-creation service.
-4. Inventory core: inventory_items, constraints, composite household FKs, active/search/expiry/barcode indexes.
-5. Ledger and operations: mutation_operations, stock_movements, uniqueness and audit indexes.
-6. Shopping: shopping_lists, shopping_list_items, composite FKs and query indexes.
-7. Notifications: notifications, push_subscriptions and indexes after encryption design is approved.
+2. StockMate domain migration (currently drafted as `migrations/0001_stockmate_domain.sql` on the isolated branch): household core, reference data, inventory, mutation/idempotency ledger, stock movements, shopping, notifications, push subscriptions, integrity triggers, and transient mutation assertions. Re-number it after the generated Better Auth migration when creating the final ordered set.
+3. Household creation service seeds the PRD default categories (Food & Beverage, Kitchen Supplies, Cleaning Supplies, Personal Care, Medicine, Household Supplies, Baby Supplies, Pet Supplies, Electronics, Other) idempotently.
 8. Optional invitations, image metadata, or backup-job metadata only after corresponding product scope is confirmed.
 
 Each migration must be immutable after shared-environment application, tested on a fresh local D1 database, and tested as an upgrade from the previous migration state. No remote D1 or production resource is to be created under TASK-003.
@@ -523,23 +519,26 @@ Each migration must be immutable after shared-environment application, tested on
 
 **Completed in this continuation**
 - Recorded owner approval for DB-301–DB-313 baseline and updated the decision register.
-- Created isolated branch `task-003/database-schema-draft` with initial domain migration `migrations/0001_stockmate_domain.sql` and review notes in `docs/ai-agent/SCHEMA_REVIEW.md`. This is a draft only; it is not merged to main and has not yet been executed against D1/workerd.
+- Created isolated branch `task-003/database-schema-draft` with domain migration `migrations/0001_stockmate_domain.sql`, schema review, D1 workerd tests, CI workflow, and database operations runbook. It remains unmerged pending final owner review.
+- CI run [51770471556](https://github.com/PrasTeguh/StockMate/actions/runs/51770471556) passed Python SQLite regression tests, Wrangler local D1 migration execution, and Cloudflare Workers Vitest/workerd D1 integration tests. The tests cover atomic rollback after a later zero-row shopping update, stale-version abort, concurrent same-version writes, integer-only quantity/IDR storage, last-owner protection, and monotonic purchased quantity.
+- Added `mutation_assertions` to turn zero-row guarded writes into CHECK errors inside the same D1 batch; verified the batch rolls back inventory and ledger writes on injected failure.
+- Added `DB_OPERATIONS.md` with transaction sequence, exact numeric handling, UUIDv7 requirements, push-key rotation runbook, household lifecycle guardrails, and PRD category seed.
 
 - Reconciled the logical entity inventory with all PRD inventory fields, stock movement types, shopping rules, expiry, Family Sharing, notifications, and backup requirements.
 - Added a proposed ER model and detailed table/data-field recommendations.
+- Drafted the first physical domain schema with household-composite foreign keys, integer-only checks, soft-archive fields, stock ledger invariants, shopping monotonicity, active-owner guards, and transient mutation assertions.
 - Defined exact quantity, money, ID, timestamp, date, and archive recommendations.
 - Consolidated idempotency into one operation ledger.
 - Identified an important gap between the POC happy-path purchase conversion and the production-grade rollback/concurrency contract; added required tests.
-- Defined proposed migration ordering without provisioning resources or committing SQL migrations.
+- Defined migration ordering and validated the first domain migration against local D1/workerd without provisioning remote resources.
 
 **Remaining before TASK-003 can be locked**
-1. Review the first physical migration for schema correctness, then finalize remaining table definitions, column types, constraints, indexes, and composite household foreign keys.
-2. Validate UUIDv7 generation, quantity bounds/overflow, and all integer money semantics in Worker code/tests.
-3. Finalize account/household retention, deletion, and last-owner behavior before destructive lifecycle implementation.
-4. Define notification event catalogue and retention period before notification cleanup jobs.
-5. Complete the detailed role permission matrix and invitation/ownership-transfer lifecycle before Family Sharing backend implementation.
-6. Validate AES-GCM key provisioning, rotation, access boundaries, and recovery procedure for push subscriptions.
-7. Complete the ordered SQL migration set and run fresh-database, upgrade, failure-injection, stale-version, and concurrency tests against local D1/workerd. The first domain migration is currently only a draft on an isolated branch.
-8. Review the final physical schema and obtain explicit owner acceptance before marking TASK-003 DONE / LOCKED.
+1. Review the validated physical schema and approve its final table/field/constraint/index contract.
+2. Add the generated Better Auth provider migration when the production auth configuration is finalized, then assign final ordered migration numbers and test fresh/upgrade paths.
+3. Add Worker implementation tests for UUIDv7 generation, canonical decimal parsing, safe-integer overflow, and AES-GCM envelope/key rotation; the database runbook now records these contracts.
+4. Obtain owner decisions on account deletion/anonymization, household retention/last-account behavior, and notification event/retention policy before implementing destructive lifecycle or cleanup jobs.
+5. Obtain owner acceptance of the detailed Owner/Admin/Member/Viewer permission matrix and invitation/ownership-transfer lifecycle before Family Sharing backend implementation.
+6. Complete restore/backup validation (malformed, unsupported-version, cross-household, oversized input) and confirm backup retention/deletion policy.
+7. After final schema review and owner decisions, complete ordered migration upgrade tests and obtain explicit owner acceptance before marking TASK-003 DONE / LOCKED.
 
-TASK-003 remains **IN_PROGRESS**. The owner-approved baseline is frozen for schema drafting. No production database or Cloudflare resource has been created; local migration drafts and validation are the next execution stage.
+TASK-003 remains **IN_PROGRESS**. The owner-approved DB-301–DB-313 baseline is frozen, and the first physical domain migration has passed local SQLite and D1/workerd CI validation on an isolated draft branch. It is not merged to `main`. Final schema acceptance, generated Better Auth migration ordering, implementation-level numeric/crypto tests, backup/restore tests, and deferred owner policies remain open. No production database or Cloudflare resource has been created.
