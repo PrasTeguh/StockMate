@@ -1,0 +1,33 @@
+name: TASK-003 Database Schema Validation
+
+on:
+  push:
+    branches:
+      - task-003/database-schema-draft
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "migrations/**"
+      - "tests/database/**"
+      - "wrangler.jsonc"
+      - ".github/workflows/task-003-database.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  schema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run SQLite integrity tests
+        run: python -m unittest discover -s tests/database -p "test_*.py" -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate migration with local D1 (Wrangler)
+        run: npx --yes wrangler@4.20.0 d1 execute stockmate-db --local --persist-to .wrangler/state --file migrations/0001_stockmate_domain.sql
