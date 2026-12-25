@@ -20,12 +20,12 @@ If the operation-claim statement conflicts, the batch must abort before side eff
 
 ### Verified locally
 
-GitHub Actions run [51770471556](https://github.com/PrasTeguh/StockMate/actions/runs/51770471556) passed:
+GitHub Actions run [51773098765](https://github.com/PrasTeguh/StockMate/actions/runs/51773098765) passed:
 - SQLite schema regression suite.
 - Wrangler local D1 migration execution.
 - Cloudflare Workers Vitest/workerd D1 tests for rollback after a later zero-row shopping update, stale item version, concurrent same-version writes, integer-only quantity/IDR fields, last-owner protection, and monotonic purchased quantity.
 
-These results validate the tested local toolchain only; they do not prove remote/production D1 behavior.
+Current CI also applies the generated Better Auth 1.7.31 migration before the StockMate domain migration, runs strict Worker TypeScript checking, and passes 17 Vitest/workerd/unit tests. These results validate the tested local toolchain only; they do not prove remote/production D1 behavior.
 
 ## 2. Exact quantity and money handling
 
