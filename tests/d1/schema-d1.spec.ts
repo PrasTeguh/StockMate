@@ -40,7 +40,7 @@ beforeAll(async () => {
       env.DB.prepare("UPDATE household_memberships SET status='suspended' WHERE id='m1'").run()
     ).rejects.toThrow();
     await env.DB.prepare(
-      "INSERT INTO households(id,name,created_by_user_id,created_at,updated_at) VALUES('h2','Lain','u2',?,?)"
+      "INSERT OR IGNORE INTO households(id,name,created_by_user_id,created_at,updated_at) VALUES('h2','Lain','u2',?,?)"
     ).bind(now, now).run();
     await expect(
       env.DB.prepare("UPDATE household_memberships SET household_id='h2' WHERE id='m1'").run()
@@ -101,6 +101,7 @@ beforeEach(async () => {
     "INSERT OR IGNORE INTO household_memberships(id,household_id,user_id,role,status,joined_at,created_at,updated_at) VALUES('m1','h1','u1','owner','active',?,?,?)"
   ).bind(now, now, now).run();
   await env.DB.prepare("DELETE FROM household_memberships WHERE id<>'m1' AND household_id='h1'").run();
+  await env.DB.prepare("UPDATE household_memberships SET role='owner',status='active',household_id='h1' WHERE id='m1'").run();
   await env.DB.prepare(
     "INSERT INTO inventory_items(id,household_id,name,unit_label,quantity_units,quantity_scale,version,created_at,updated_at) VALUES('i1','h1','Beras','kg',500,2,1,?,?)"
   ).bind(now, now).run();
