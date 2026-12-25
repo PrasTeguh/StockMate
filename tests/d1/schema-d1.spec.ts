@@ -89,8 +89,8 @@ beforeEach(async () => {
     env.DB.prepare("DELETE FROM stock_movements"),
     env.DB.prepare("DELETE FROM shopping_list_items"),
     env.DB.prepare("DELETE FROM shopping_lists"),
-    env.DB.prepare("DELETE FROM mutation_operations"),
     env.DB.prepare("DELETE FROM inventory_items"),
+    env.DB.prepare("DELETE FROM mutation_operations"),
     env.DB.prepare("DELETE FROM categories"),
     env.DB.prepare("DELETE FROM storage_locations")
   ]);
