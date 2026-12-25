@@ -97,7 +97,7 @@ describe("StockMate schema transaction guarantees on workerd D1", () => {
     await env.DB.prepare(`
       CREATE TRIGGER fail_default_category_seed
       BEFORE INSERT ON categories
-      WHEN NEW.name='Medicine'
+      WHEN NEW.name='Obat-obatan'
       BEGIN SELECT RAISE(ABORT,'forced category seed failure'); END
     `).run();
     try {
