@@ -1,23 +1,35 @@
-name: TASK-003 Database Schema Validation
+name: StockMate CI
 
 on:
   push:
     branches:
-      - task-003/database-schema-draft
+      - main
+      - "task-**"
+      - "fix/**"
   pull_request:
     branches:
       - main
     paths:
+      - ".github/workflows/**"
+      - ".editorconfig"
+      - ".gitignore"
+      - ".github/pull_request_template.md"
+      - "README.md"
+      - "docs/**"
       - "migrations/**"
-      - "tests/database/**"
+      - "src/**"
+      - "tests/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - "vitest.config.ts"
       - "wrangler.jsonc"
-      - ".github/workflows/task-003-database.yml"
 
 permissions:
   contents: read
 
 jobs:
-  schema:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,11 +41,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Apply generated Better Auth schema to local D1
+      - name: Apply Better Auth schema to local D1
         run: npx --yes wrangler@4.20.0 d1 execute stockmate-db --local --persist-to .wrangler/state --file migrations/0001_better_auth.sql
       - name: Apply StockMate domain schema to local D1
         run: npx --yes wrangler@4.20.0 d1 execute stockmate-db --local --persist-to .wrangler/state --file migrations/0002_stockmate_domain.sql
-      - name: Install D1 workerd test dependencies
+      - name: Install dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
       - name: Type-check Worker contracts
         run: npm run typecheck
