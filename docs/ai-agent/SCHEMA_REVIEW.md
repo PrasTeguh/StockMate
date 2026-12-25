@@ -24,11 +24,11 @@
 1. Ensure household creation inserts exactly one initial active Owner atomically.
 2. Confirm the operation contract for repeated movements to the same item; current unique index permits one movement per item per operation.
 3. Validate composite FKs, partial indexes, triggers, date checks, and BLOB behavior on pinned Wrangler/workerd.
-4. Prove rollback when a later statement fails; zero-row UPDATE is not an abort signal in D1 batch.
+4. Use the transient `mutation_assertions` table in the same D1 batch: after each conditional UPDATE, insert `changes()`; CHECK(affected_rows=1) aborts on zero rows. Delete assertions at the end of the successful batch. Tests verify rollback after a later zero-row update, including after a stock movement insert.
 5. Define account deletion/anonymization and household retention before destructive lifecycle code.
 6. Validate safe-integer bounds against expected product quantity/price magnitudes.
 7. Define default category seed data and archived-name reuse.
 8. Generate Better Auth schema from the pinned configuration; do not hand-invent provider DDL.
 9. Review the initial-owner creation transaction and test the last-owner triggers against transfer, suspension, and deletion cases.
 
-**Validation status:** SQL has not yet been executed against local D1/workerd. No remote D1 or Cloudflare resource has been created.
+**Validation status:** SQLite regression tests and Wrangler local D1 migration validation passed in GitHub Actions run 51769350756. Transaction assertion/rollback tests are being added for the next CI run. No remote D1 or Cloudflare resource has been created.
