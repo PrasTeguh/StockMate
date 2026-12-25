@@ -9,7 +9,7 @@ export interface PocEnv {
 export function createAuth(
   env: PocEnv,
   ctx: ExecutionContext,
-  testHooks?: { onResetUrl?: (email: string, url: string) => void },
+  testHooks?: { onResetToken?: (email: string, token: string) => void },
 ) {
   const enqueuePocEmail = async (kind: string, email: string, url: string): Promise<void> => {
     // Test-only outbox. Return a void promise so Better Auth can pass it to waitUntil.
@@ -32,10 +32,9 @@ export function createAuth(
       autoSignIn: false,
       requireEmailVerification: true,
       revokeSessionsOnPasswordReset: true,
-      sendResetPassword: async ({ user, url }) => {
-        console.info("POC reset callback invoked");
-        if (testHooks?.onResetUrl) {
-          testHooks.onResetUrl(user.email, url);
+      sendResetPassword: async ({ user, url, token }) => {
+        if (testHooks?.onResetToken) {
+          testHooks.onResetToken(user.email, token);
           return;
         }
         const write = enqueuePocEmail("reset", user.email, url);
