@@ -1,6 +1,6 @@
 # TASK-003 — Physical Schema Draft Review
 
-**Status:** Engineering schema and local validation pass. DB-314–DB-319 policy defaults are owner-approved (2026-12-25). Backup/restore validation, final owner schema acceptance, production-auth compatibility confirmation, and branch synchronization remain open. This branch is intentionally unmerged.
+**Status:** Engineering schema, backup-document validation, local migration execution, and CI pass. DB-314–DB-319 policies are owner-approved (2026-12-25). Final owner schema acceptance and production-auth compatibility confirmation remain open. This branch is intentionally unmerged.
 
 ## 1. Ordered migrations
 
@@ -50,7 +50,7 @@
 
 ## 5. Latest validation
 
-**PASS:** [GitHub Actions run 51773098765](https://github.com/PrasTeguh/StockMate/actions/runs/51773098765)
+**PASS:** [GitHub Actions run 51785364961](https://github.com/PrasTeguh/StockMate/actions/runs/51785364961)
 
 Completed steps:
 1. SQLite schema regression tests.
@@ -58,16 +58,16 @@ Completed steps:
 3. Apply StockMate domain migration to local D1.
 4. Install D1/workerd test dependencies.
 5. Strict Worker TypeScript check.
-6. All 17 Vitest/workerd/unit tests.
+6. All 25 Vitest/workerd/unit tests across 6 test files, including backup format, size, household isolation, duplicate ID, and sensitive-field rejection.
 
 This proves the pinned local toolchain and tested schema contracts only. It does not prove remote/production D1 behavior. No remote D1, production Cloudflare resource, production secret, or deployment has been created.
 
 ## 6. Remaining gates before merge and TASK-003 lock
 
-1. Complete backup/restore format validation and tests, including malformed, unsupported-version, cross-household, and oversized inputs. Restore must create a new household by default and exclude Better Auth credentials/sessions/reset tokens and push secrets.
+1. Implement full restore/import execution, including complete foreign-reference validation and atomic or staged import. The current parser validates format, malformed/unsupported version, size, UUID, duplicate IDs, household isolation, and prohibited auth/push-secret fields; it is not a restore executor.
 2. Confirm production Better Auth configuration matches the pinned tested configuration; regenerate and revalidate migration 0001 if schema-changing plugins/options are introduced.
 3. Implement initial-household-owner and default-category seeding contract when Worker household service is introduced.
 4. Implement approved DB-314–DB-319 policies in their relevant application tasks; this schema task records the policy and required database invariants, not the full application services.
-5. Synchronize this draft branch with current `main`, rerun CI on the resulting head, and obtain explicit owner acceptance of the physical schema before merging.
+5. Obtain explicit owner acceptance of the physical schema before marking the PR ready or merging. Branch is synchronized with current `main` (0 commits behind).
 
-**TASK-003 remains IN_PROGRESS.** The schema and local CI validation are passing, and DB-314–DB-319 are now owner-approved. Backup/restore validation, branch synchronization, production-auth compatibility, and final owner acceptance remain open.
+**TASK-003 remains IN_PROGRESS.** The schema and local CI validation are passing, and DB-314–DB-319 are owner-approved. Full restore/import execution, production-auth compatibility confirmation, and final owner acceptance remain open.
