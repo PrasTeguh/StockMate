@@ -391,3 +391,26 @@ Observed test result: all five logic checks passed. These tests do not prove Clo
 4. Obtain explicit owner review/acceptance of this architecture.
 
 No application source code, D1 schema, migration, Wrangler configuration, deployment, or Cloudflare resource was created in this validation checkpoint.
+ 
+## 19. Isolated Better Auth + D1 POC — 2026-12-25
+
+An isolated proof-of-concept harness has been added on branch `poc/task-002-better-auth-d1` under `poc/task-002-better-auth-d1/`. It is intentionally not part of `main`.
+
+### Scope implemented in the branch
+- Better Auth pinned to 1.7.31, using the native D1 binding and the Workers Node.js compatibility flag.
+- Local-only D1 binding with a placeholder database ID; Vitest is configured with Cloudflare's current `@cloudflare/vitest-plugin` and remote bindings disabled.
+- Auth test coverage authored for registration, verification email callback, login, session read, logout/revocation, rejection of an untrusted Origin, and the D1 password-reset partial-failure scenario.
+- Stock D1 integration test coverage authored for guarded `UPDATE ... RETURNING`, stale-version rejection, concurrent same-version updates, partial shopping conversion, replay/idempotency, and invalid purchase quantity.
+- Worker routing coverage authored for JSON 404 on unknown API routes and SPA asset fallback.
+- A branch-scoped GitHub Actions workflow was added to install dependencies, type-check, and run local Workers/D1 tests. It has no deployment step or remote binding.
+
+### Execution status and limits
+- The POC source/config/test harness is committed to the isolated branch.
+- Package installation and test execution have **not yet completed in this environment**. The local npm registry metadata request timed out, so there is no verified Vitest, TypeScript, Better Auth, or Miniflare execution result to report.
+- The stock conversion SQL was independently exercised against local SQLite in-memory to check the partial purchase and duplicate-idempotency path. This is a SQL logic check only; it is not Cloudflare D1/workerd verification.
+- The branch workflow has been added, but no GitHub Actions run has been observed yet. Do not treat the workflow file as a passing CI result.
+- The test email outbox deliberately persists verification/reset URLs in the local test database. It is a test-only adapter and is prohibited for production use.
+- The password-reset test uses a SQLite trigger to force credential persistence failure. Its expected assertions are based on Better Auth's documented behavior for adapters without interactive transactions; they still require execution against the actual pinned package and local D1 runtime.
+
+### Acceptance gate
+TASK-002 remains IN_PROGRESS. The authentication candidate cannot be accepted until the branch test suite and type-check pass, the D1 reset-failure behavior is observed, and the owner reviews the architecture. If the tests expose incompatibility or a security trade-off unacceptable to the owner, Better Auth must be rejected or reconfigured before TASK-003 is unblocked.
