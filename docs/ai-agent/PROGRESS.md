@@ -7,7 +7,7 @@
 
 - **Phase:** 0 — Project Foundation
 - **TASK-001 — PRD Analysis:** DONE / LOCKED (owner approved on 2026-12-25).
-- **TASK-002 — Technical Architecture:** IN_PROGRESS — documentation validation and isolated POC harness committed; runtime test execution and owner acceptance remain blocking.
+- **TASK-002 — Technical Architecture:** IN_PROGRESS — documentation validation and isolated POC passed locally; owner acceptance remains blocking.
 - **TASK-003 — Database Planning:** BLOCKED until TASK-002 is reviewed and accepted.
 - **Application implementation:** Not started.
 - **Production Cloudflare resources/deployment:** Not created.
@@ -62,13 +62,16 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md), Sections 14–18. O-201 (Better Auth r
 - Auth tests authored: sign-up, email verification, sign-in, session read, logout, untrusted Origin rejection, and simulated password-write failure during password reset.
 - D1 tests authored: guarded version update, stale-version conflict, concurrent expected-version writes, partial shopping purchase conversion, duplicate idempotency replay, and over-purchase rejection.
 - Routing tests authored: unknown API JSON 404 and SPA deep-link asset fallback.
-- Added branch-scoped GitHub Actions workflow for npm install, type-check, and tests. No Actions run has been observed yet.
-- npm registry metadata request timed out in the current execution environment; dependencies could not be installed and Vitest/type-check have not been executed. The authored tests are not marked PASS.
-- A local Python SQLite check of the exact purchase-conversion SQL confirmed purchased quantity is added once, the unpurchased remainder is preserved, and duplicate idempotency replay has no additional effect. This is not a D1 integration result.
+- Added branch-scoped GitHub Actions workflow for npm install, type-check, local Workers/D1 tests, and Wrangler route smoke.
+- GitHub Actions run [51752108461](https://github.com/PrasTeguh/StockMate/actions/runs/51752108461) passed: TypeScript check PASS, 10/10 tests PASS, Wrangler local route smoke PASS.
+- Local D1/workerd integration tests passed for guarded updates, concurrency, partial purchase conversion, idempotency replay, and invalid quantity.
+- Better Auth 1.7.31 tests passed for sign-up, email verification, sign-in, session read, logout/revocation, untrusted-Origin rejection, and password-reset failure injection.
+- Password-reset failure behavior confirmed: old password remains usable, database-backed sessions are revoked, and reset token cannot be replayed after credential persistence fails.
+- This is local D1/workerd validation only; no remote D1, production Cloudflare resource, real email provider, or production deployment was used.
+- Detailed results are recorded in [POC RESULTS](../../poc/task-002-better-auth-d1/RESULTS.md).
 
 ### Next Actions
-1. Obtain a passing GitHub Actions run or execute the POC locally with npm connectivity.
-2. Fix any package, TypeScript, Workers runtime, or D1 integration failures exposed by the test run.
-3. Record the observed password-reset failure ordering from the pinned Better Auth version.
-4. Run the local Wrangler route smoke test and confirm API/SPA routing.
-5. Present the architecture and test evidence for owner acceptance. TASK-003 remains BLOCKED until then.
+1. Review and explicitly accept or reject the Better Auth + D1 architecture and the observed password-reset recovery trade-off.
+2. Decide session expiry/rotation policy and the production email provider before implementation.
+3. If accepted, unblock TASK-003 Database Planning. If rejected, revise the authentication architecture first.
+4. Keep production resource creation and deployment deferred until the implementation/deployment tasks are approved.
