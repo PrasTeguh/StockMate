@@ -4,7 +4,7 @@
 **Canonical PRD Source:** [`docs/PRD_STOCKMATE.md`](../PRD_STOCKMATE.md)  
 **PRD Version:** 3.1 — Revised  
 **PRD Status:** Approved product requirements baseline; TASK-001 lock remains pending explicit owner confirmation  
-**Task Status:** REVIEW — PRD alignment complete; awaiting explicit TASK-001 lock  
+**Task Status:** DONE / LOCKED — owner explicitly approved TASK-001 lock on 2026-12-25  
 **Phase:** 0 — Project Foundation  
 **Prepared:** 2026-12-25
 
@@ -215,9 +215,9 @@ TASK-003 should then define D1 entities, relationships, constraints, indexes, an
 
 ## 12. Task Status
 
-**TASK-001 status: REVIEW — PRD alignment complete; awaiting explicit owner lock.**
+**TASK-001 status: DONE / LOCKED — owner approved the lock on 2026-12-25.**
 
-The PRD status identifies an approved product-requirements baseline, while TASK-001 remains in REVIEW until the owner explicitly locks the task. Approval of this documentation revision does not itself lock TASK-001 or authorize TASK-002 to begin.
+The PRD v3.1 is the approved product-requirements baseline. Q-001–Q-015 are captured and aligned. TASK-002 — Technical Architecture is now IN_PROGRESS. This lock confirms the requirements-analysis milestone; it does not freeze future owner-approved PRD revisions.
 
 The analysis now uses PRD STOCKMATE v3.1 as its canonical product source. Q-001–Q-015 are reflected above. No application source code, database schema, or deployment configuration was changed as part of TASK-001.
 
