@@ -8,14 +8,12 @@ export interface PocEnv {
 
 export function createAuth(env: PocEnv, ctx: ExecutionContext) {
   const enqueuePocEmail = (kind: string, email: string, url: string) => {
-    // Test-only outbox. Never use this table or expose these URLs in a real environment.
-    ctx.waitUntil(
-      env.DB.prepare(
-        "INSERT INTO poc_email_outbox (kind, email, url) VALUES (?, ?, ?)",
-      )
-        .bind(kind, email, url)
-        .run(),
-    );
+    // Test-only outbox. Return the promise so Better Auth can pass it to waitUntil.
+    return env.DB.prepare(
+      "INSERT INTO poc_email_outbox (kind, email, url) VALUES (?, ?, ?)",
+    )
+      .bind(kind, email, url)
+      .run();
   };
 
   return betterAuth({
@@ -31,13 +29,13 @@ export function createAuth(env: PocEnv, ctx: ExecutionContext) {
       requireEmailVerification: true,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
-        enqueuePocEmail("reset", user.email, url);
+        return enqueuePocEmail("reset", user.email, url);
       },
     },
     emailVerification: {
       sendOnSignUp: true,
       sendVerificationEmail: async ({ user, url }) => {
-        enqueuePocEmail("verify", user.email, url);
+        return enqueuePocEmail("verify", user.email, url);
       },
     },
     advanced: {
