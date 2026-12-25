@@ -56,6 +56,15 @@ async function latestOutbox(kind: string, email: string) {
     .first<{ url: string }>();
 }
 
+async function waitForOutbox(kind: string, email: string) {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const row = await latestOutbox(kind, email);
+    if (row) return row;
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  return null;
+}
+
 beforeAll(async () => {
   const auth = createAuth(env, createExecutionContext());
   const { runMigrations } = await getMigrations(auth.options);
@@ -153,7 +162,7 @@ describe("Better Auth + local Cloudflare D1", () => {
       body: { email, redirectTo: origin + "/reset-password" },
     });
     expect(requestReset.status).toBe(200);
-    const resetEmail = await latestOutbox("reset", email);
+    const resetEmail = await waitForOutbox("reset", email);
     expect(resetEmail?.url).toBeTruthy();
     const resetUrl = new URL(resetEmail!.url);
     const token = resetUrl.searchParams.get("token");
