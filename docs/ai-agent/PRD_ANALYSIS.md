@@ -155,7 +155,7 @@ The PRD does not fully specify the following. These should be resolved before th
 
 | ID | Open question | Why it matters | Proposed default for discussion |
 |---|---|---|---|
-| Q-001 | Is login required for the MVP, or can users start locally without an account? | Determines onboarding, identity, and local data ownership | Local-first guest use; account only when cloud features are introduced |
+| Q-001 | Is login required for the MVP, or can users start locally without an account? | Determines onboarding, identity, and local data ownership | **APPROVED:** Local-first guest use; login is required only when users opt into Cloud Backup, Multi-device Sync, or Family Sharing. |
 | Q-002 | What exactly counts toward the 50 active-item Free limit? | Impacts item lifecycle and entitlement checks | Count non-archived active items; define archive behavior |
 | Q-003 | Can one item have multiple expiry dates/batches in MVP? | PRD has one item expiry field but later mentions batch support | Single expiry date per item in MVP; batches later |
 | Q-004 | Which units and decimal precision are supported? | Required for quantity arithmetic and stock consistency | User-defined unit label; decimal quantities; no automatic unit conversion initially |
@@ -218,7 +218,7 @@ TASK-002 should produce:
 - Frontend module boundaries and data access flow.
 - Backend/API boundaries and Cloudflare deployment model.
 - Offline-first operating model and synchronization boundary.
-- Local-first guest versus authenticated user lifecycle (after Q-001 decision).
+- Local-first guest versus authenticated user lifecycle (Q-001 approved: guest-first; login only for Cloud Backup, Multi-device Sync, or Family Sharing).
 - Security, configuration, and environment strategy.
 - Architecture decision record for Pages vs Workers static assets.
 
@@ -228,6 +228,6 @@ TASK-003 should use the approved architecture and the resolved data rules to des
 
 **TASK-001 status: REVIEW**
 
-The analysis deliverable is complete against the PRD text. The task remains in REVIEW because product decisions Q-001 through Q-015 are not specified in the PRD and should be confirmed or explicitly accepted as defaults before dependent architecture decisions are locked.
+The analysis deliverable is complete against the PRD text. Q-001 is resolved and approved by the product owner: users can start as guests with local data; login is required only for Cloud Backup, Multi-device Sync, or Family Sharing. Q-002 through Q-015 remain open and must be resolved or explicitly accepted as defaults before the dependent implementation decisions are locked. TASK-001 remains in REVIEW pending those remaining decisions.
 
 No application source code, database schema, or deployment configuration was changed as part of TASK-001.
