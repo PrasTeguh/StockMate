@@ -3,7 +3,7 @@
 **Project:** StockMate  
 **Canonical PRD:** [docs/PRD_STOCKMATE.md](../PRD_STOCKMATE.md) v3.1  
 **Architecture:** [ARCHITECTURE.md](./ARCHITECTURE.md) — TASK-002 DONE / LOCKED  
-**Task Status:** IN_PROGRESS — owner-approved baseline; first physical schema migration drafted on an isolated branch; D1/workerd validation pending  
+**Task Status:** IN_PROGRESS — owner-approved baseline; first physical domain migration and local SQLite/D1/workerd validation passed on an isolated draft branch; final owner review and deferred policies remain  
 **Phase:** 0 — Project Foundation  
 **Prepared:** 2026-12-25
 
@@ -504,16 +504,18 @@ The owner approved the proposed database baseline on 2026-12-25. The approvals b
 | DB-312 | Encrypt push subscription endpoint/keys at application layer with AES-GCM and a versioned Worker secret; never log plaintext. | OWNER APPROVED SECURITY BASELINE; KEY ROTATION/OPERATIONS TO VALIDATE |
 | DB-313 | Normalize categories and storage locations as household-scoped tables; seed PRD default categories per household. | APPROVED BASELINE |
 
-## 17. Proposed Migration Sequence (Planning Only)
+## 17. Proposed Migration Sequence
 
-An isolated first domain migration draft exists on `task-003/database-schema-draft` and has passed local validation. The Better Auth provider schema remains generated from the pinned auth configuration when the production auth application is integrated. Final shared migration numbering must place provider-managed schema before dependent domain tables. Proposed ordered migration groups:
+An isolated first domain migration draft exists on `task-003/database-schema-draft` and has passed local validation. The Better Auth provider schema remains generated from the pinned Better Auth configuration when the production auth application is integrated. Final shared migration numbering must place provider-managed schema before dependent domain tables.
 
-1. Better Auth generated schema migration — generated from the pinned Better Auth configuration/version and reviewed; never hand-maintain provider credential/session schema.
-2. StockMate domain migration (currently drafted as `migrations/0001_stockmate_domain.sql` on the isolated branch): household core, reference data, inventory, mutation/idempotency ledger, stock movements, shopping, notifications, push subscriptions, integrity triggers, and transient mutation assertions. Re-number it after the generated Better Auth migration when creating the final ordered set.
-3. Household creation service seeds the PRD default categories (Food & Beverage, Kitchen Supplies, Cleaning Supplies, Personal Care, Medicine, Household Supplies, Baby Supplies, Pet Supplies, Electronics, Other) idempotently.
-8. Optional invitations, image metadata, or backup-job metadata only after corresponding product scope is confirmed.
+1. **Better Auth generated schema** — generate from the exact pinned Better Auth configuration/version; never hand-maintain provider credential/session schema.
+2. **StockMate domain schema** — currently drafted as `migrations/0001_stockmate_domain.sql` on the isolated branch. It includes household core, reference data, inventory, mutation/idempotency ledger, stock movements, shopping, notifications, push subscriptions, integrity triggers, and transient mutation assertions. Re-number it after the generated Better Auth migration when creating the final ordered set.
+3. **Household seed behavior** — household creation seeds the PRD default categories (Food & Beverage, Kitchen Supplies, Cleaning Supplies, Personal Care, Medicine, Household Supplies, Baby Supplies, Pet Supplies, Electronics, Other) idempotently.
+4. **Fresh-install validation** — apply the complete ordered migration set to an empty local D1 database and run schema/integrity tests.
+5. **Upgrade validation** — apply each migration sequentially from the previous schema state; verify no data loss and that migration history is immutable.
+6. **Lifecycle/optional tables** — invitations, backup-job metadata, and image metadata are added only after their corresponding product contracts are approved.
 
-Each migration must be immutable after shared-environment application, tested on a fresh local D1 database, and tested as an upgrade from the previous migration state. No remote D1 or production resource is to be created under TASK-003.
+Each migration must be immutable after shared-environment application. No remote D1 or production resource is to be created under TASK-003.
 
 ## 18. Current Completion and Remaining Owner Decisions
 
