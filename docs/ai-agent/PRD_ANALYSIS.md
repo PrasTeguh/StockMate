@@ -199,7 +199,7 @@ These are implementation details intentionally not fully specified by the produc
 
 ## 11. Recommendation and Next Steps
 
-**Recommended next task: TASK-002 — Technical Architecture**, after the owner explicitly locks TASK-001.
+**Current task: TASK-002 — Technical Architecture (IN_PROGRESS).** TASK-001 has been explicitly locked by the owner.
 
 TASK-002 should produce:
 - Frontend module boundaries and authenticated API data flow.
@@ -221,4 +221,4 @@ The PRD v3.1 is the approved product-requirements baseline. Q-001–Q-015 are ca
 
 The analysis now uses PRD STOCKMATE v3.1 as its canonical product source. Q-001–Q-015 are reflected above. No application source code, database schema, or deployment configuration was changed as part of TASK-001.
 
-TASK-002 has not started. Do not treat this analysis update as an implicit approval to begin implementation; proceed after the owner explicitly locks TASK-001.
+TASK-002 has started. The initial architecture baseline is documented in [ARCHITECTURE.md](./ARCHITECTURE.md). The architecture remains IN_PROGRESS pending technical validation and explicit review. TASK-003 remains blocked until TASK-002 is completed and accepted.
