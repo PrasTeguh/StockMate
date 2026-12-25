@@ -58,11 +58,13 @@ Derived from the locked PRD v3.1, Q-001–Q-015, and accepted TASK-002 architect
 | stock_movements | Immutable stock-in, stock-out, adjustment and purchase ledger | Household + item |
 | shopping_lists | Shopping list container | Household |
 | shopping_list_items | Requested, purchased and remaining quantities | Household + list |
-| mutation_idempotency | Replay protection for retryable domain mutations | User + household |
-| shopping_purchase_operations | Durable record of a purchase conversion request/result | Household + list item |
+| mutation_operations | Durable idempotency claim, request fingerprint, and replay result for every retryable domain mutation | User + household |
+| categories | Household-scoped default and user-created item categories | Household |
+| storage_locations | Household-scoped user-defined storage locations | Household |
 | notifications | In-app notification inbox | User + optional household |
 | push_subscriptions | Per-device Web Push subscription lifecycle | User |
-| backup metadata (conditional) | Optional record of generated/restored backup jobs if asynchronous/history is needed | User + household |
+| household_invitations (conditional) | Invitation lifecycle if Family Sharing includes email invitations; defer until invitation flow is defined | Household |
+| backup metadata (conditional) | Not needed for synchronous download/upload; add only if backup jobs or stored snapshots are introduced | User + household |
 
 This inventory is provisional. Whether some idempotency records can be unified, and whether backup metadata is needed at all, will be settled before physical schema approval.
 
@@ -112,11 +114,13 @@ Role names are approved directionally; exact allowed actions and owner-transfer 
 
 Candidate fields:
 - `id`, `household_id`.
-- `name`, optional description/category/location metadata as confirmed by PRD field definitions.
+- `name`, optional `notes`, `barcode`, `image_object_key`, `category_id`, and `storage_location_id` as described in the PRD. `image_object_key` is nullable and does not itself authorize R2 provisioning.
 - `unit_label` — user-defined label; no implicit conversion.
-- `quantity_units` — integer quantity in the item's scaled unit representation.
-- `quantity_scale` — decimal scale for converting displayed decimal quantity to integer units.
-- `minimum_stock_units` — nullable integer using the same item scale; NULL means monitoring disabled, zero is valid.
+- `quantity_units` — non-negative integer quantity in the item's scaled unit representation.
+- `quantity_scale` — decimal scale exponent, proposed range 0–6, converting displayed decimal quantity to integer units.
+- API quantity inputs/outputs should be canonical decimal strings to avoid JavaScript floating-point drift; Worker domain code parses and validates them before binding safe integers.
+- `minimum_stock_units` — nullable non-negative integer using the same item scale; NULL means monitoring disabled, zero is valid.
+- `purchase_price_minor` and `currency_code` — optional current unit purchase price snapshot, proposed IDR by default; semantics and rounding require owner confirmation.
 - `expiry_date` — nullable date-only ISO value (YYYY-MM-DD), not a UTC instant.
 - `version` — integer incremented on every successful balance-affecting or concurrency-relevant update.
 - `created_at`, `updated_at`, `archived_at`.
@@ -132,7 +136,7 @@ Candidate fields:
 - `quantity_delta_units` — signed integer in the item's scale.
 - `quantity_before_units`, `quantity_after_units` — integer snapshots for auditability.
 - `source_type`, `source_id` — optional origin reference (for example purchase operation).
-- `idempotency_key` or a reference to a durable idempotency operation.
+- `operation_id` — reference to the durable `mutation_operations` row that produced this movement.
 - `created_at`.
 
 Stock movements are append-only in normal application flows. Corrections should create compensating movements rather than rewrite historical rows. Foreign-key/delete behavior must preserve ledger history when an item is archived.
@@ -141,31 +145,28 @@ Stock movements are append-only in normal application flows. Corrections should 
 
 Candidate list fields:
 - `shopping_lists`: `id`, `household_id`, `name`, `status`, `created_by_user_id`, `created_at`, `updated_at`, optional `archived_at`.
-- `shopping_list_items`: `id`, `household_id`, `shopping_list_id`, optional `inventory_item_id`, `name`, `unit_label`, `requested_units`, `purchased_units`, `remaining_units`, `quantity_scale`, `version`, `created_at`, `updated_at`.
+- `shopping_list_items`: `id`, `household_id`, `shopping_list_id`, optional `inventory_item_id`, `name_snapshot`, `unit_label`, optional `category_id`, `requested_units`, `purchased_units`, `quantity_scale`, `version`, `created_at`, `updated_at`. Derive remaining quantity as `requested_units - purchased_units`; do not persist a redundant remainder balance.
 
 For a valid active line: purchased quantity cannot be negative, remaining quantity cannot be negative, and requested quantity must reconcile with purchased plus remaining quantity under the chosen line-item semantics. Exact behavior for edits after partial purchase must be specified.
 
 ### 6.6 shopping_purchase_operations
 
 Candidate fields:
-- `id`, `household_id`, `shopping_list_item_id`, `actor_user_id`.
-- `idempotency_key` — unique within the intended user/household operation scope.
-- `purchased_units` — exact integer amount converted in this operation.
-- `resulting_remaining_units`.
-- `created_at`.
+- Purchase conversion is represented by a `mutation_operations` row with `operation_type = 'shopping_purchase'`; the operation result records the shopping line, purchased units, resulting remainder, and target inventory item.
+- `stock_movements.operation_id` links the ledger entry to the purchase operation.
 
-A purchase conversion must atomically claim the idempotency key, validate the item/list version and remaining quantity, increase inventory balance, append the stock movement, persist the conversion result, and reduce the shopping remainder. Dependent writes must be gated on successful claim/guard conditions; a zero-row D1 UPDATE does not automatically abort a D1 batch. A replay returns the prior result without applying stock effects again.
+A purchase conversion must atomically claim the idempotency key, validate the item/list versions and remaining quantity, increase inventory balance, append the stock movement, persist the conversion result, and reduce the shopping remainder. Dependent writes must be gated on successful claim/guard conditions; a zero-row D1 UPDATE does not automatically abort a D1 batch. A replay returns the prior result without applying stock effects again.
 
-### 6.7 mutation_idempotency
+### 6.7 mutation_operations
 
 Candidate fields:
 - `id`, `household_id`, `actor_user_id`.
 - `operation_type`, `idempotency_key`.
 - `request_fingerprint` to reject reuse of a key with a different payload.
-- `result_reference` or compact response metadata.
-- `created_at`, optional `expires_at`.
+- `status` (`claimed`, `completed`) and compact `result_json`.
+- `created_at`, `completed_at`.
 
-Uniqueness scope, retention period, and whether purchase conversion uses this table or a dedicated operation table remain to be decided. Expiry must never permit a delayed retry to duplicate an irreversible stock effect.
+Recommended uniqueness: (`household_id`, `actor_user_id`, `operation_type`, `idempotency_key`). Keep stock-affecting operation keys permanently (or retain a permanent unique tombstone) so a delayed retry can never repeat an irreversible effect. Same key + same fingerprint returns the stored result; same key + different fingerprint returns 409.
 
 ### 6.8 notifications
 
@@ -266,3 +267,278 @@ Indexes must be verified against actual query patterns and EXPLAIN QUERY PLAN; a
 3. Produce an ER diagram and detailed data dictionary.
 4. Draft SQL migrations and D1 integration tests only after the physical model is stable.
 5. Do not begin application feature implementation or provision production resources under this planning task.
+
+
+## 13. Recommended ER Model
+
+The following is the proposed logical model, not yet an owner-approved physical schema. Better Auth identity tables are provider-managed and are not recreated by StockMate migrations.
+
+```mermaid
+erDiagram
+    AUTH_USER ||--o{ HOUSEHOLD_MEMBERSHIP : joins
+    HOUSEHOLD ||--o{ HOUSEHOLD_MEMBERSHIP : has
+    HOUSEHOLD ||--o{ CATEGORY : defines
+    HOUSEHOLD ||--o{ STORAGE_LOCATION : defines
+    HOUSEHOLD ||--o{ INVENTORY_ITEM : owns
+    CATEGORY o|--o{ INVENTORY_ITEM : classifies
+    STORAGE_LOCATION o|--o{ INVENTORY_ITEM : stores
+    INVENTORY_ITEM ||--o{ STOCK_MOVEMENT : records
+    HOUSEHOLD ||--o{ SHOPPING_LIST : owns
+    SHOPPING_LIST ||--o{ SHOPPING_LIST_ITEM : contains
+    INVENTORY_ITEM o|--o{ SHOPPING_LIST_ITEM : may_link
+    MUTATION_OPERATION ||--o{ STOCK_MOVEMENT : causes
+    HOUSEHOLD ||--o{ MUTATION_OPERATION : scopes
+    AUTH_USER ||--o{ MUTATION_OPERATION : initiates
+    AUTH_USER ||--o{ NOTIFICATION : receives
+    HOUSEHOLD o|--o{ NOTIFICATION : contextualizes
+    AUTH_USER ||--o{ PUSH_SUBSCRIPTION : owns
+```
+
+`AUTH_USER` is a logical reference to the Better Auth user table. Exact provider table names and migration ordering must be generated/verified from the selected Better Auth version; StockMate must not own credentials or sessions.
+
+## 14. Data Dictionary and Physical Design Recommendations
+
+### 14.1 Shared conventions
+
+| Concern | Recommendation | Rationale |
+|---|---|---|
+| Primary IDs | UUIDv7 text IDs generated in Worker domain services | Time-sortable, globally unique, no central sequence dependency |
+| Better Auth IDs | Preserve provider-generated text IDs | Avoid coupling domain migrations to assumptions about provider ID format |
+| Timestamps | INTEGER UTC epoch milliseconds | Numeric ordering and consistent Worker serialization |
+| Expiry date | TEXT `YYYY-MM-DD` | Calendar date, not a timezone instant |
+| Boolean | INTEGER constrained to 0/1 | Native SQLite representation |
+| Quantity | Scaled INTEGER with per-record scale exponent | Exact arithmetic without REAL |
+| API quantity | Canonical decimal string | Avoid IEEE-754 conversion errors in JSON/JS |
+| Money | INTEGER IDR rupiah amount, nullable | IDR default has no fractional minor unit; never use REAL |
+| JSON payload | TEXT validated at API boundary | Flexible metadata only, not a substitute for relational keys |
+| Soft delete | Nullable `archived_at` | Preserve audit and history |
+| Mutable aggregate | INTEGER `version`, starts at 1 | Optimistic concurrency |
+| Foreign keys | Explicit, with household-aware composite keys | Prevent cross-household references |
+
+### 14.2 Household and membership
+
+**households**
+- `id TEXT PRIMARY KEY`.
+- `name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 100)`.
+- `created_by_user_id TEXT NOT NULL` references Better Auth user.
+- `created_at INTEGER NOT NULL`, `updated_at INTEGER NOT NULL`, `archived_at INTEGER NULL`.
+- `version INTEGER NOT NULL DEFAULT 1 CHECK(version >= 1)`.
+
+**household_memberships**
+- `id TEXT PRIMARY KEY`, `household_id TEXT NOT NULL`, `user_id TEXT NOT NULL`.
+- `role TEXT NOT NULL CHECK(role IN ('owner','admin','member','viewer'))`.
+- `status TEXT NOT NULL CHECK(status IN ('active','suspended','left'))`.
+- `joined_at INTEGER NULL`, `created_at INTEGER NOT NULL`, `updated_at INTEGER NOT NULL`.
+- UNIQUE (`household_id`, `user_id`); indexes on (`user_id`, `status`) and (`household_id`, `status`).
+- Require at least one active owner through a Worker service invariant and a guarded ownership-transfer operation. A simple row CHECK cannot enforce a cross-row last-owner rule.
+- Invitation tokens do not belong in this table. If invitation is in scope, use a separate invitation table storing only a token hash.
+
+### 14.3 Categories and storage locations
+
+**categories**
+- `id`, `household_id`, `name`, `is_default`, `created_at`, `updated_at`, `archived_at`.
+- Seed the ten PRD default categories per new household; user-created categories are household-scoped.
+- UNIQUE (`household_id`, normalized `name`) for active categories. Enforce normalization consistently in Worker code and a unique index strategy.
+- Do not permit archive/delete of a category while active inventory items reference it; require reassignment or explicit nulling.
+
+**storage_locations**
+- `id`, `household_id`, `name`, `created_at`, `updated_at`, `archived_at`.
+- User-defined labels such as pantry, refrigerator, freezer, or bathroom.
+- UNIQUE active name per household; archive rather than destructive delete while referenced.
+
+### 14.4 Inventory items
+
+**inventory_items**
+- Identity/scope: `id`, `household_id`.
+- Core: `name`, `category_id NULL`, `image_object_key NULL`, `barcode NULL`, `notes NULL`, `storage_location_id NULL`.
+- Unit/balance: `unit_label`, `quantity_units`, `quantity_scale`, `minimum_stock_units NULL`.
+- Price: `purchase_price_idr NULL` (proposed current unit purchase price in whole rupiah; owner confirmation required).
+- Expiry: `expiry_date TEXT NULL` in ISO date-only form.
+- Concurrency: `version INTEGER NOT NULL DEFAULT 1`, `last_mutation_id TEXT NULL`.
+- Lifecycle: `created_at`, `updated_at`, `archived_at`.
+- CHECK quantity and minimum are non-negative; scale is within approved range; version is positive; name and unit label are non-empty.
+- Composite FK (`household_id`, `category_id`) and (`household_id`, `storage_location_id`) must reference the same household. Use UNIQUE (`household_id`, `id`) parent keys to support composite foreign keys.
+- Partial unique index on (`household_id`, `barcode`) WHERE barcode IS NOT NULL AND archived_at IS NULL, subject to barcode duplicate policy.
+- Expiry index on (`household_id`, `expiry_date`) for active rows.
+- Active inventory list index on (`household_id`, `archived_at`, `name`).
+
+**Quantity arithmetic recommendation (DB-301/302):**
+- Use per-item `quantity_scale` as a decimal exponent from 0 through 6; `quantity_units` is the displayed quantity multiplied by 10^scale.
+- Examples: 2 kg at scale 0 = 2; 1.275 kg at scale 3 = 1275; 0.000125 kg at scale 6 = 125.
+- The selected scale is immutable after first stock movement. A change requires a controlled rescale of item balance, minimum stock, shopping lines and ledger history, so defer scale changes rather than silently reinterpret old rows.
+- Use a conservative safe-integer ceiling of 9,007,199,254,740,991 for values passed through JavaScript number bindings. API quantities remain decimal strings and are parsed with exact decimal arithmetic before D1 binding.
+- No conversion between different unit labels. A linked shopping line must match the inventory item's unit label and scale.
+
+### 14.5 Stock movement ledger
+
+**stock_movements**
+- `id`, `household_id`, `inventory_item_id`, `actor_user_id NULL`.
+- `operation_id NULL` for system/import actions; otherwise references `mutation_operations`.
+- `movement_type CHECK IN ('stock_in','stock_out','purchase','adjustment','waste','return')`.
+- `quantity_delta_units` signed non-zero INTEGER; `quantity_before_units`, `quantity_after_units` non-negative INTEGER snapshots.
+- CHECK: `quantity_after_units = quantity_before_units + quantity_delta_units`.
+- `note NULL`, optional `unit_price_idr NULL`, `total_price_idr NULL`, `created_at`.
+- Composite FK (`household_id`, `inventory_item_id`) prevents cross-household movement.
+- Unique (`operation_id`, `inventory_item_id`) where operation_id is not null, to prevent one operation writing duplicate movements for the same item.
+- Append-only in application flows. Correct mistakes using compensating movements; do not edit historical quantity deltas.
+
+Movement direction:
+- stock_in, purchase, return: positive delta.
+- stock_out, waste: negative delta.
+- adjustment: signed delta; resulting balance must remain non-negative.
+- Every successful balance mutation and ledger insert must commit together.
+
+### 14.6 Shopping lists
+
+**shopping_lists**
+- `id`, `household_id`, `name`, `status CHECK IN ('active','completed','archived')`.
+- `created_by_user_id`, `created_at`, `updated_at`, `completed_at NULL`, `archived_at NULL`, `version`.
+- Keep completed lists for shopping history; do not hard-delete on completion.
+
+**shopping_list_items**
+- `id`, `household_id`, `shopping_list_id`, `inventory_item_id NULL`.
+- `name_snapshot`, `unit_label`, `quantity_scale`, `category_id NULL`.
+- `requested_units`, `purchased_units DEFAULT 0`, `version`, `created_at`, `updated_at`, `archived_at NULL`.
+- CHECK requested > 0, purchased >= 0, purchased <= requested; remaining = requested - purchased is derived, not separately stored.
+- If inventory_item_id is present, enforce same household and matching unit label/scale in Worker domain validation.
+- For a manual line with no inventory item, the first successful purchase conversion creates an inventory item using the line's name/unit/category snapshot and links it. Subsequent partial purchases update that linked item. This is the recommended interpretation of PRD purchase conversion and requires owner confirmation if the intended UX differs.
+- Editing requested quantity below already purchased quantity is rejected. Increasing requested quantity after partial purchase is allowed, subject to optimistic version checks.
+
+### 14.7 Idempotent mutation operations
+
+**mutation_operations**
+- `id`, `household_id`, `actor_user_id`, `operation_type`, `idempotency_key`.
+- `request_fingerprint` — stable hash of canonical operation payload.
+- `status CHECK IN ('claimed','completed')`.
+- `result_json NULL`, `created_at`, `completed_at NULL`.
+- UNIQUE (`household_id`, `actor_user_id`, `operation_type`, `idempotency_key`).
+- A retry with same key/fingerprint returns stored result. Same key with different fingerprint is a 409 conflict.
+- Never expire stock-changing idempotency identity in a way that permits a delayed retry to reapply stock. Keep a permanent minimal record or tombstone.
+
+### 14.8 Notifications and Web Push
+
+**notifications**
+- `id`, `user_id`, `household_id NULL`, `event_key`, `notification_type`, `title`, `body`, `payload_json NULL`, `read_at NULL`, `created_at`, `expires_at NULL`.
+- UNIQUE (`user_id`, `event_key`) for deduplication.
+- Index (`user_id`, `read_at`, `created_at DESC`).
+- Store only minimal payload; clients fetch protected domain details through API.
+
+**push_subscriptions**
+- `id`, `user_id`, `endpoint_hash`, `endpoint_ciphertext`, `keys_ciphertext`, `encryption_key_version`.
+- `device_label NULL`, `created_at`, `updated_at`, `last_success_at NULL`, `last_failure_at NULL`, `revoked_at NULL`.
+- UNIQUE (`endpoint_hash`) or active-only unique index, after confirming endpoint ownership semantics.
+- Proposed application-layer AES-GCM encryption for endpoint and key material using a versioned Worker secret; never log plaintext. If application-layer encryption is not adopted, document reliance on platform at-rest encryption and strict Worker-only access.
+
+### 14.9 Backup and restore
+
+- No backup metadata table is needed for synchronous JSON export/download and user-uploaded restore in MVP.
+- Backup contains one household's domain data, `schema_version`, `exported_at`, locale/currency metadata, and entity arrays.
+- Exclude Better Auth credentials, sessions, verification/reset tokens, push subscription secrets, and server secrets.
+- Restore must validate the full document before writes, enforce household ownership, and never overwrite auth identity.
+- The owner must select whether restore creates a new household, merges into an existing household, or replaces existing data. Recommended safe default: restore as a new household; destructive replace is not implicit.
+- Define a maximum upload size and a tested D1 statement/transaction strategy before implementation.
+
+## 15. Transaction and Concurrency Contracts
+
+### 15.1 Stock movement
+
+1. Authenticate user and verify active household membership/permission.
+2. Validate item is active and belongs to household.
+3. Parse decimal string into exact scaled integer; reject scale mismatch, overflow, zero delta, or negative resulting balance.
+4. Claim idempotency operation with request fingerprint.
+5. Guarded item update checks household, item ID, expected version and resulting quantity >= 0; increment version and set last_mutation_id.
+6. Insert stock movement from the successful guarded update result/marker, including before/after snapshots.
+7. Ensure an unsuccessful guard aborts the whole logical operation; do not allow a zero-row update to leave a committed idempotency claim or partial ledger.
+8. Mark operation completed with replayable result in the same D1 atomic unit.
+9. Return new item balance/version.
+
+### 15.2 Shopping purchase conversion
+
+The POC demonstrated the intended happy path and duplicate-key protection. The final domain design must harden the SQL contract further: the current isolated POC helper does not yet guard the inventory balance update with expected item version/quantity, and it does not prove that a later zero-row shopping-line update rolls back an earlier stock write. Do not copy that helper unchanged into production.
+
+Required contract:
+1. Claim a unique operation key and canonical request fingerprint.
+2. Validate shopping line, household, list status, expected line version, remaining quantity, and item/unit compatibility.
+3. If line has no inventory item, create/link one exactly once as part of the operation.
+4. Guard inventory update using expected item version and non-negative balance; stamp `last_mutation_id`.
+5. Append exactly one purchase stock movement with before/after values.
+6. Guard shopping line purchased quantity/version update and recompute remaining quantity.
+7. Update list completion state if all non-archived lines have zero remainder.
+8. Mark operation completed and persist exact response.
+9. Any failed guard must roll back all preceding statements. Because D1 batch does not roll back on zero affected rows, the final implementation must use a proven abort-on-failed-assertion technique (for example a CHECK-constrained assertion row or carefully designed trigger) and verify rollback behavior in local D1/workerd tests.
+10. Same key/same fingerprint returns prior result; same key/different fingerprint conflicts; different key with stale versions conflicts without partial stock/list effects.
+
+### 15.3 Required D1 test cases
+
+- Stock in/out/adjustment/waste/return with exact decimal scales.
+- Reject negative resulting balance.
+- Reject stale item version and verify no ledger row.
+- Concurrent same-version stock updates: exactly one succeeds.
+- Cross-household item/category/location/list references rejected.
+- Purchase conversion for linked and unlinked shopping lines.
+- Partial purchase leaves exact remainder; multiple partial purchases reconcile.
+- Duplicate same-key replay does not add stock twice.
+- Same key with different request fingerprint conflicts.
+- Stale shopping-line version and stale inventory version both roll back the entire conversion.
+- Inject failure after inventory update and after stock movement insert; all effects roll back.
+- Item/category/location archive preserves historical references.
+- Account/household deletion behavior preserves or anonymizes ledger history according to approved retention policy.
+- Restore rejects malformed, unsupported-version, cross-household and oversized payloads before applying changes.
+
+## 16. DB-301 to DB-313 — Recommended Decision Register
+
+These are engineering recommendations, not owner-approved product changes. Items marked **OWNER INPUT** require explicit confirmation before the physical schema/migrations are locked.
+
+| ID | Recommendation | Status |
+|---|---|---|
+| DB-301 | Allow 0–6 decimal places per item; choose scale when item is created and freeze after first movement. | OWNER INPUT: precision/maximum quantity |
+| DB-302 | Store quantities as scaled INTEGER; API uses canonical decimal strings; no floating-point stock arithmetic. | RECOMMENDED |
+| DB-303 | Store optional current unit purchase price in whole IDR rupiah; snapshot optional unit/total price on purchase movements. | OWNER INPUT: confirm price means per-unit and whether price is required |
+| DB-304 | UUIDv7 text IDs for StockMate domain rows; Better Auth IDs remain provider-generated. | RECOMMENDED |
+| DB-305 | UTC epoch milliseconds INTEGER; expiry as ISO date-only TEXT. | RECOMMENDED |
+| DB-306 | Remaining shopping quantity is derived; purchased cannot exceed requested; requested may increase but cannot be edited below purchased. | OWNER INPUT: confirm edit semantics |
+| DB-307 | Unique idempotency scope is household + actor + operation type + key; permanent identity for stock-affecting operations; fingerprint protects payload. | RECOMMENDED |
+| DB-308 | Persist Owner/Admin/Member/Viewer role enum; enforce membership in Worker; defer exact permission matrix and invitations until Family Sharing contract. | OWNER INPUT: role actions/ownership transfer before Family Sharing |
+| DB-309 | Archive household/items/lists; preserve stock ledger; account deletion nulls actor references only after policy approval. | OWNER INPUT: retention, deletion, sole-owner handling |
+| DB-310 | Versioned domain-only JSON; exclude auth and push secrets; recommended restore-to-new-household default. | OWNER INPUT: new/merge/replace semantics |
+| DB-311 | Dedupe notifications by user + event key; retain read/unread; expiry/retention period to be decided. | OWNER INPUT: retention and event types |
+| DB-312 | Store push subscription endpoint/keys encrypted at application layer with versioned key, or document platform-at-rest-only alternative. | SECURITY REVIEW: key management approach |
+| DB-313 | Normalize categories and storage locations as household-scoped tables; seed PRD default categories per household. | RECOMMENDED |
+
+## 17. Proposed Migration Sequence (Planning Only)
+
+No migration files are created yet. Proposed ordered migration groups:
+
+1. Better Auth generated schema migration — generated from the pinned Better Auth configuration/version and reviewed; never hand-maintain provider credential/session schema.
+2. Household core: households, household_memberships, membership indexes.
+3. Household reference data: categories and storage_locations, seed default categories through a deterministic migration or household-creation service.
+4. Inventory core: inventory_items, constraints, composite household FKs, active/search/expiry/barcode indexes.
+5. Ledger and operations: mutation_operations, stock_movements, uniqueness and audit indexes.
+6. Shopping: shopping_lists, shopping_list_items, composite FKs and query indexes.
+7. Notifications: notifications, push_subscriptions and indexes after encryption design is approved.
+8. Optional invitations, image metadata, or backup-job metadata only after corresponding product scope is confirmed.
+
+Each migration must be immutable after shared-environment application, tested on a fresh local D1 database, and tested as an upgrade from the previous migration state. No remote D1 or production resource is to be created under TASK-003.
+
+## 18. Current Completion and Remaining Owner Decisions
+
+**Completed in this continuation**
+- Reconciled the logical entity inventory with all PRD inventory fields, stock movement types, shopping rules, expiry, Family Sharing, notifications, and backup requirements.
+- Added a proposed ER model and detailed table/data-field recommendations.
+- Defined exact quantity, money, ID, timestamp, date, and archive recommendations.
+- Consolidated idempotency into one operation ledger.
+- Identified an important gap between the POC happy-path purchase conversion and the production-grade rollback/concurrency contract; added required tests.
+- Defined proposed migration ordering without provisioning resources or committing SQL migrations.
+
+**Still required before TASK-003 can be locked**
+1. Owner confirmation of DB-301 quantity precision/range.
+2. Owner confirmation of DB-303 purchase-price meaning and optionality.
+3. Owner confirmation of DB-306 shopping-line edit semantics.
+4. Owner confirmation of DB-309 account/household retention and deletion behavior.
+5. Owner confirmation of DB-310 restore semantics.
+6. Owner confirmation of DB-311 notification retention.
+7. Security decision for DB-312 push-subscription encryption.
+8. Detailed role permission matrix before Family Sharing backend.
+9. Final physical schema review, SQL migrations, and D1/workerd integration tests after the owner-dependent semantics are settled.
+
+TASK-003 remains **IN_PROGRESS**. No production database, migration, or Cloudflare resource has been created.
