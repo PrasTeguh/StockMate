@@ -1,0 +1,40 @@
+name: TASK-002 Better Auth D1 POC
+
+on:
+  push:
+    branches:
+      - poc/task-002-better-auth-d1
+    paths:
+      - "poc/task-002-better-auth-d1/**"
+      - ".github/workflows/task-002-poc.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "poc/task-002-better-auth-d1/**"
+      - ".github/workflows/task-002-poc.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  local-poc-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: poc/task-002-better-auth-d1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: poc/task-002-better-auth-d1/package.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Type-check
+        run: npm run typecheck
+      - name: Run local Workers and D1 tests
+        run: npm test
