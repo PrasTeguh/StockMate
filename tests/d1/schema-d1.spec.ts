@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { env } from "cloudflare:workers";
-import migration from "../../migrations/0001_stockmate_domain.sql?raw";
+import migration from "../../migrations/0002_stockmate_domain.sql?raw";
 const now = 1_798_200_000_000;
 
 function splitMigration(source: string): string[] {
