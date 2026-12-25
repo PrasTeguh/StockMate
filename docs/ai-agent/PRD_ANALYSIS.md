@@ -3,7 +3,7 @@
 **Project:** StockMate  
 **Canonical PRD Source:** [`docs/PRD_STOCKMATE.md`](../PRD_STOCKMATE.md)  
 **PRD Version:** 3.1 — Revised  
-**PRD Status:** Final source for product requirements, subject to future owner-approved revisions  
+**PRD Status:** Approved product requirements baseline; TASK-001 lock remains pending explicit owner confirmation  
 **Task Status:** REVIEW — PRD alignment complete; awaiting explicit TASK-001 lock  
 **Phase:** 0 — Project Foundation  
 **Prepared:** 2026-12-25
@@ -14,7 +14,7 @@ StockMate is a mobile-first household inventory management application. The init
 
 All product features are available free of charge, without feature tiers or product usage limits. Subscriptions, paywalls, paid entitlements, and Google Play Billing are outside the current scope.
 
-The approved technical direction is HTML5, CSS3, Vanilla JavaScript ES Modules, Cloudflare Workers with Workers Static Assets, and Cloudflare D1. Cloudflare R2 and Queues are conditional services, used only when justified. The PRD v3.1 is the canonical source for product requirements; this analysis translates it into implementation scope, dependencies, risks, and decisions for subsequent tasks.
+The recommended technical direction is HTML5, CSS3, Vanilla JavaScript ES Modules, Cloudflare Workers with Workers Static Assets, and Cloudflare D1. Cloudflare R2 and Queues are conditional services, used only when justified. The Cloudflare deployment, routing, and service choices remain subject to validation in TASK-002; Q-015 records a recommended direction, not a completed architecture approval. The PRD v3.1 is the canonical source for product requirements; this analysis translates it into implementation scope, dependencies, risks, and decisions for subsequent tasks.
 
 ## 2. Product Requirements
 
@@ -66,7 +66,7 @@ The approved technical direction is HTML5, CSS3, Vanilla JavaScript ES Modules, 
 All later capabilities remain free. “Deferred” means sequenced later, not gated behind a paid tier.
 
 ### 3.3 Roadmap sequencing clarification
-The PRD organizes frontend foundation and UI modules before backend foundation/modules. This is workable for design and presentation-layer progress, but online feature integration must respect dependencies:
+The PRD organizes frontend foundation and UI modules before backend foundation/modules. The PRD now explicitly clarifies that this is a presentation/UI development sequence, not a requirement to complete production online integration before backend dependencies exist. This is workable for design and presentation-layer progress, but online feature integration must respect dependencies:
 1. TASK-002 defines the architecture and API/data-flow contracts.
 2. TASK-003 defines the D1 data model and migration plan.
 3. Backend authentication, API foundation, and persistence must be available before end-to-end online feature integration.
@@ -114,7 +114,7 @@ This sequencing clarification does not change product scope; it prevents the roa
 - Cloudflare Workers for API and server-side logic.
 - Cloudflare Workers Static Assets for PWA distribution.
 - Cloudflare D1 as the authoritative application database.
-- Cloudflare R2 only if image/object storage is required.
+- Cloudflare R2 only if image/object storage is required; TASK-505 Image Storage is conditional and must be activated only if image upload/storage is confirmed for the MVP.
 - Cloudflare Queues only if background processing requires them.
 
 ### Architecture constraints
@@ -124,6 +124,7 @@ This sequencing clarification does not change product scope; it prevents the roa
 - Service Worker may cache app shell/static assets only.
 - Server-authoritative writes, atomic database operations, idempotency, and concurrency/version controls are required.
 - Real-time refresh alone does not guarantee conflict-free writes; backend controls and concurrency tests remain mandatory.
+- API rate limiting is a security/operational safeguard and must not become a product usage quota, feature restriction, or paid-tier gate.
 - Household/role authorization and data isolation must be enforced server-side.
 - Android APK packaging route (TWA or another wrapper) is to be evaluated in TASK-002; PWA remains the initial distribution.
 
@@ -215,6 +216,8 @@ TASK-003 should then define D1 entities, relationships, constraints, indexes, an
 ## 12. Task Status
 
 **TASK-001 status: REVIEW — PRD alignment complete; awaiting explicit owner lock.**
+
+The PRD status identifies an approved product-requirements baseline, while TASK-001 remains in REVIEW until the owner explicitly locks the task. Approval of this documentation revision does not itself lock TASK-001 or authorize TASK-002 to begin.
 
 The analysis now uses PRD STOCKMATE v3.1 as its canonical product source. Q-001–Q-015 are reflected above. No application source code, database schema, or deployment configuration was changed as part of TASK-001.
 
