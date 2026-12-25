@@ -3,7 +3,7 @@
 **Project:** StockMate  
 **Canonical PRD:** [docs/PRD_STOCKMATE.md](../PRD_STOCKMATE.md) v3.1  
 **Architecture:** [ARCHITECTURE.md](./ARCHITECTURE.md) — TASK-002 DONE / LOCKED  
-**Task Status:** IN_PROGRESS — owner-approved database design baseline; physical schema, ordered migrations, and local D1/workerd validation in progress  
+**Task Status:** IN_PROGRESS — owner-approved baseline; first physical schema migration drafted on an isolated branch; D1/workerd validation pending  
 **Phase:** 0 — Project Foundation  
 **Prepared:** 2026-12-25
 
@@ -522,6 +522,9 @@ Each migration must be immutable after shared-environment application, tested on
 ## 18. Current Completion and Remaining Owner Decisions
 
 **Completed in this continuation**
+- Recorded owner approval for DB-301–DB-313 baseline and updated the decision register.
+- Created isolated branch `task-003/database-schema-draft` with initial domain migration `migrations/0001_stockmate_domain.sql` and review notes in `docs/ai-agent/SCHEMA_REVIEW.md`. This is a draft only; it is not merged to main and has not yet been executed against D1/workerd.
+
 - Reconciled the logical entity inventory with all PRD inventory fields, stock movement types, shopping rules, expiry, Family Sharing, notifications, and backup requirements.
 - Added a proposed ER model and detailed table/data-field recommendations.
 - Defined exact quantity, money, ID, timestamp, date, and archive recommendations.
@@ -530,13 +533,13 @@ Each migration must be immutable after shared-environment application, tested on
 - Defined proposed migration ordering without provisioning resources or committing SQL migrations.
 
 **Remaining before TASK-003 can be locked**
-1. Finalize physical table definitions, column types, constraints, indexes, and composite household foreign keys.
+1. Review the first physical migration for schema correctness, then finalize remaining table definitions, column types, constraints, indexes, and composite household foreign keys.
 2. Validate UUIDv7 generation, quantity bounds/overflow, and all integer money semantics in Worker code/tests.
 3. Finalize account/household retention, deletion, and last-owner behavior before destructive lifecycle implementation.
 4. Define notification event catalogue and retention period before notification cleanup jobs.
 5. Complete the detailed role permission matrix and invitation/ownership-transfer lifecycle before Family Sharing backend implementation.
 6. Validate AES-GCM key provisioning, rotation, access boundaries, and recovery procedure for push subscriptions.
-7. Draft ordered SQL migrations and run fresh-database, upgrade, failure-injection, stale-version, and concurrency tests against local D1/workerd.
+7. Complete the ordered SQL migration set and run fresh-database, upgrade, failure-injection, stale-version, and concurrency tests against local D1/workerd. The first domain migration is currently only a draft on an isolated branch.
 8. Review the final physical schema and obtain explicit owner acceptance before marking TASK-003 DONE / LOCKED.
 
 TASK-003 remains **IN_PROGRESS**. The owner-approved baseline is frozen for schema drafting. No production database or Cloudflare resource has been created; local migration drafts and validation are the next execution stage.
