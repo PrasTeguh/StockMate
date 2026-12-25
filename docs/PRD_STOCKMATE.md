@@ -3,7 +3,7 @@
 
 **PRD Version:** 3.1  
 **Revision Note:** Supersedes conflicting Offline First, Guest, Freemium, and local-data requirements based on owner decisions Q-001–Q-015.  
-**Status:** Revised Draft — Aligned with Owner Decisions Q-001–Q-015  
+**Status:** Approved Product Requirements Baseline — v3.1 (Q-001–Q-015 incorporated; TASK-001 lock pending explicit owner confirmation)  
 **Product Category:** Household Inventory Management  
 **Target Market:** Indonesia & Global  
 **Platform:** Browser-based PWA first; Android APK / Google Play distribution later  
@@ -513,6 +513,7 @@ Fungsi:
 - Tidak ada subscription, entitlement berbayar, paywall, atau Google Play Billing dalam ruang lingkup pengembangan saat ini.
 - Perubahan model monetisasi pada masa depan memerlukan keputusan eksplisit pemilik produk dan revisi PRD.
 - Harga hipotesis pada dokumen sebelumnya tidak disetujui dan tidak menjadi requirement.
+- Ketentuan tanpa batasan penggunaan adalah kebijakan produk, bukan penghapusan kontrol keamanan/operasional. Rate limiting pada API tetap diperbolehkan untuk melindungi layanan dari penyalahgunaan atau lonjakan trafik, selama tidak digunakan sebagai kuota produk atau pembatasan fitur/penggunaan bagi pengguna normal.
 
 ## 5.2 Authentication & Online Data
 
@@ -771,11 +772,13 @@ Menyiapkan fondasi proyek sebelum UI dan coding dimulai.
 - Membuat checkpoint protocol.
 
 ### Deliverables
-- Approved Architecture.
-- Database Blueprint.
-- Repository Structure.
-- AI Agent Documentation.
-- Initial Development Roadmap.
+Deliverables berikut merupakan keluaran kolektif PHASE 0 dan tidak seluruhnya menjadi keluaran TASK-001:
+- Approved Architecture (TASK-002).
+- Database Blueprint (TASK-003).
+- Repository Structure (TASK-004).
+- AI Agent Documentation (TASK-005).
+- Initial Development Roadmap (disusun dan dipelihara sepanjang PHASE 0).
+- PRD Analysis and owner-decision alignment (TASK-001).
 
 ### Acceptance Criteria
 Fondasi proyek terdokumentasi dan dapat digunakan sebagai acuan semua fase berikutnya.
@@ -998,7 +1001,10 @@ Membangun antarmuka fitur inti yang berkomunikasi dengan backend online; tidak a
 Frontend MVP yang berfungsi melalui API online dan membutuhkan autentikasi serta koneksi internet untuk data aplikasi.
 
 ### Acceptance Criteria
-Pengguna yang telah login dapat mengelola inventaris, transaksi stok, dan daftar belanja melalui API; data tersimpan di server dan tetap konsisten saat aplikasi ditutup atau dibuka kembali.
+Antarmuka dan alur frontend MVP dapat diuji menggunakan API yang tersedia, API contracts terdokumentasi, atau controlled mocks. Mock hanya untuk pengembangan/pengujian UI dan bukan sumber data produksi. Integrasi online end-to-end untuk setiap fitur baru dinyatakan selesai setelah API backend, autentikasi, otorisasi, dan persistensi terkait tersedia; data produksi tetap tersimpan dan dikelola oleh server.
+
+### Dependency & Sequencing Clarification
+Walaupun fase frontend ditempatkan sebelum fase backend dalam roadmap, urutan tersebut tidak berarti integrasi online end-to-end harus selesai lebih dahulu daripada backend. TASK-002 harus mendefinisikan API/data-flow contracts dan TASK-003 menyiapkan model data. UI dapat dikembangkan paralel menggunakan contracts atau controlled mocks. Integrasi produksi, pengujian konsistensi, dan pengujian konkurensi hanya dilakukan setelah backend dan API terkait tersedia.
 
 ---
 
@@ -1029,7 +1035,8 @@ Membangun backend dan infrastruktur Cloudflare.
 - Response Standard.
 - Error Handling.
 - Logging.
-- Rate Limiting.
+- Rate Limiting untuk perlindungan keamanan dan stabilitas layanan.
+- Rate limiting tidak boleh diterapkan sebagai kuota produk, batas pemakaian fitur, atau feature gating; seluruh fitur tetap tersedia tanpa batasan tier produk.
 
 **TASK-404 — Authentication**
 - User Registration.
@@ -1091,11 +1098,10 @@ Menghubungkan fitur frontend dengan backend.
 - Restore with authorization and integrity checks.
 - Define backup retention and account-data deletion behavior.
 
-**TASK-505 — Image Storage**
-- Upload Image.
-- Retrieve Image.
-- Delete Image.
-- Image Validation.
+**TASK-505 — Image Storage (Conditional)**
+- Implementasikan hanya jika upload/penyimpanan gambar ditetapkan sebagai kebutuhan MVP pada desain arsitektur dan data.
+- Jika diperlukan: Upload Image, Retrieve Image, Delete Image, dan Image Validation.
+- Jika tidak diperlukan untuk MVP, dokumentasikan keputusan penundaan; penggunaan Cloudflare R2 tetap opsional dan tidak menjadi prasyarat backend inti.
 
 **TASK-506 — Notifications**
 - Low Stock Notifications.
@@ -1103,7 +1109,7 @@ Menghubungkan fitur frontend dengan backend.
 - Reminder Settings.
 
 ### Deliverables
-Backend feature modules dan integrasi frontend-backend, termasuk JSON backup/restore serta notifikasi in-app dan Web Push.
+Backend feature modules dan integrasi frontend-backend, termasuk JSON backup/restore serta notifikasi in-app dan Web Push. Image storage hanya menjadi deliverable apabila TASK-505 diaktifkan berdasarkan keputusan arsitektur; Cloudflare R2 tidak wajib untuk backend inti.
 
 ### Acceptance Criteria
 Data tersimpan online dan backend menjaga konsistensi melalui operasi atomik, idempotency, serta kontrol konkurensi. Notifikasi in-app dan Web Push tersedia sesuai dukungan platform.
