@@ -506,10 +506,10 @@ The owner approved the proposed database baseline on 2026-12-25. The approvals b
 
 ## 17. Proposed Migration Sequence
 
-An isolated first domain migration draft exists on `task-003/database-schema-draft` and has passed local validation. The Better Auth provider schema remains generated from the pinned Better Auth configuration when the production auth application is integrated. Final shared migration numbering must place provider-managed schema before dependent domain tables.
+Two ordered migrations now exist on `task-003/database-schema-draft`: `0001_better_auth.sql`, generated from pinned Better Auth 1.7.31 using `getMigrations(auth.options)` and verified in D1/workerd, followed by `0002_stockmate_domain.sql`. The auth schema config is isolated in `src/auth/schema-config.ts`; regenerate the provider migration if production auth configuration or Better Auth version changes.
 
-1. **Better Auth generated schema** — generate from the exact pinned Better Auth configuration/version; never hand-maintain provider credential/session schema.
-2. **StockMate domain schema** — currently drafted as `migrations/0001_stockmate_domain.sql` on the isolated branch. It includes household core, reference data, inventory, mutation/idempotency ledger, stock movements, shopping, notifications, push subscriptions, integrity triggers, and transient mutation assertions. Re-number it after the generated Better Auth migration when creating the final ordered set.
+1. **Better Auth generated schema** — `migrations/0001_better_auth.sql` is generated from the pinned Better Auth 1.7.31 config using `getMigrations(auth.options)`; never hand-maintain provider credential/session schema.
+2. **StockMate domain schema** — `migrations/0002_stockmate_domain.sql` follows the provider migration. It includes household core, reference data, inventory, mutation/idempotency ledger, stock movements, shopping, notifications, push subscriptions, integrity triggers, and transient mutation assertions. Re-number it after the generated Better Auth migration when creating the final ordered set.
 3. **Household seed behavior** — household creation seeds the PRD default categories (Food & Beverage, Kitchen Supplies, Cleaning Supplies, Personal Care, Medicine, Household Supplies, Baby Supplies, Pet Supplies, Electronics, Other) idempotently.
 4. **Fresh-install validation** — apply the complete ordered migration set to an empty local D1 database and run schema/integrity tests.
 5. **Upgrade validation** — apply each migration sequentially from the previous schema state; verify no data loss and that migration history is immutable.
@@ -521,10 +521,12 @@ Each migration must be immutable after shared-environment application. No remote
 
 **Completed in this continuation**
 - Recorded owner approval for DB-301–DB-313 baseline and updated the decision register.
-- Created isolated branch `task-003/database-schema-draft` with domain migration `migrations/0001_stockmate_domain.sql`, schema review, D1 workerd tests, CI workflow, and database operations runbook. It remains unmerged pending final owner review.
+- Created isolated branch `task-003/database-schema-draft` with generated Better Auth migration `0001_better_auth.sql`, domain migration `0002_stockmate_domain.sql`, schema review, D1 workerd tests, CI workflow, Worker numeric/UUID/encryption helpers, and database operations runbook. It remains unmerged pending final owner review.
 - CI run [51770646562](https://github.com/PrasTeguh/StockMate/actions/runs/51770646562) passed Python SQLite regression tests, Wrangler local D1 migration execution, and Cloudflare Workers Vitest/workerd D1 integration tests. The tests cover atomic rollback after a later zero-row shopping update, stale-version abort, concurrent same-version writes, integer-only quantity/IDR storage, last-owner protection, and monotonic purchased quantity.
 - Added `mutation_assertions` to turn zero-row guarded writes into CHECK errors inside the same D1 batch; verified the batch rolls back inventory and ledger writes on injected failure.
 - Added `DB_OPERATIONS.md` with transaction sequence, exact numeric handling, UUIDv7 requirements, push-key rotation runbook, household lifecycle guardrails, and PRD category seed.
+- Added Worker contracts for exact decimal-string parsing, safe IDR integer handling, UUIDv7 generation, AES-256-GCM envelope encryption/decryption, base64 key decoding, and active-key rotation; unit tests passed in CI.
+- Generated and validated the Better Auth 1.7.31 core D1 schema (`user`, `session`, `account`, `verification`) from the approved auth configuration; migration order is now provider schema then domain schema.
 
 - Reconciled the logical entity inventory with all PRD inventory fields, stock movement types, shopping rules, expiry, Family Sharing, notifications, and backup requirements.
 - Added a proposed ER model and detailed table/data-field recommendations.
@@ -536,8 +538,8 @@ Each migration must be immutable after shared-environment application. No remote
 
 **Remaining before TASK-003 can be locked**
 1. Review the validated physical schema and approve its final table/field/constraint/index contract.
-2. Add the generated Better Auth provider migration when the production auth configuration is finalized, then assign final ordered migration numbers and test fresh/upgrade paths.
-3. Add Worker implementation tests for UUIDv7 generation, canonical decimal parsing, safe-integer overflow, and AES-GCM envelope/key rotation; the database runbook now records these contracts.
+2. Confirm the production Better Auth configuration does not add schema-changing plugins/fields beyond the tested baseline; regenerate the provider migration if it does.
+3. Finish CI validation for the expanded owner/mutation/version tests and ordered fresh-install migration sequence. Add migration-upgrade testing once there is a prior released schema to upgrade from.
 4. Obtain owner decisions on account deletion/anonymization, household retention/last-account behavior, and notification event/retention policy before implementing destructive lifecycle or cleanup jobs.
 5. Obtain owner acceptance of the detailed Owner/Admin/Member/Viewer permission matrix and invitation/ownership-transfer lifecycle before Family Sharing backend implementation.
 6. Complete restore/backup validation (malformed, unsupported-version, cross-household, oversized input) and confirm backup retention/deletion policy.
@@ -556,4 +558,4 @@ Each migration must be immutable after shared-environment application. No remote
 
 These proposals are policy defaults for owner review, not implemented behavior. No account deletion, notification purge, invitation, or key-rotation job should be implemented until the relevant decision is accepted.
 
-TASK-003 remains **IN_PROGRESS**. The owner-approved DB-301–DB-313 baseline is frozen, and the first physical domain migration has passed local SQLite and D1/workerd CI validation on an isolated draft branch. It is not merged to `main`. Final schema acceptance, generated Better Auth migration ordering, implementation-level numeric/crypto tests, backup/restore tests, and deferred owner policies remain open. No production database or Cloudflare resource has been created.
+TASK-003 remains **IN_PROGRESS**. The owner-approved DB-301–DB-313 baseline is frozen. Better Auth 1.7.31 schema generation and Worker numeric/UUID/crypto unit tests have passed; the ordered migration and expanded D1 test suite are being validated on the isolated draft branch. It is not merged to `main`. Final schema acceptance, backup/restore validation, production auth-config compatibility, and deferred owner policies remain open. No production database or Cloudflare resource has been created.
