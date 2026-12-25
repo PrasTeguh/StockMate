@@ -3,7 +3,7 @@
 **Project:** StockMate  
 **Canonical PRD:** [docs/PRD_STOCKMATE.md](../PRD_STOCKMATE.md) v3.1  
 **Architecture:** [ARCHITECTURE.md](./ARCHITECTURE.md) — TASK-002 DONE / LOCKED  
-**Task Status:** IN_PROGRESS — owner-approved baseline; first physical domain migration and local SQLite/D1/workerd validation passed on an isolated draft branch; final owner review and deferred policies remain  
+**Task Status:** IN_PROGRESS — owner-approved DB-301–DB-313 baseline; generated Better Auth/domain migrations, Worker numeric/UUID/crypto contracts, strict typecheck, and local SQLite/D1/workerd validation pass on an isolated draft branch; final owner review, backup/restore validation, and deferred policies remain  
 **Phase:** 0 — Project Foundation  
 **Prepared:** 2026-12-25
 
@@ -522,7 +522,7 @@ Each migration must be immutable after shared-environment application. No remote
 **Completed in this continuation**
 - Recorded owner approval for DB-301–DB-313 baseline and updated the decision register.
 - Created isolated branch `task-003/database-schema-draft` with generated Better Auth migration `0001_better_auth.sql`, domain migration `0002_stockmate_domain.sql`, schema review, D1 workerd tests, CI workflow, Worker numeric/UUID/encryption helpers, and database operations runbook. It remains unmerged pending final owner review.
-- CI run [51770646562](https://github.com/PrasTeguh/StockMate/actions/runs/51770646562) passed Python SQLite regression tests, Wrangler local D1 migration execution, and Cloudflare Workers Vitest/workerd D1 integration tests. The tests cover atomic rollback after a later zero-row shopping update, stale-version abort, concurrent same-version writes, integer-only quantity/IDR storage, last-owner protection, and monotonic purchased quantity.
+- CI run [51773098765](https://github.com/PrasTeguh/StockMate/actions/runs/51773098765) passed SQLite regression tests, generated Better Auth 1.7.31 schema, ordered local Wrangler migrations (0001 Better Auth → 0002 StockMate domain), strict Worker TypeScript checking, and 17 Vitest/workerd/unit tests. D1 tests cover atomic rollback after a later zero-row shopping update, stale-version abort, one-winner concurrent same-version writes, integer-only quantity/IDR storage, last-owner demotion/suspension/move protection, last-mutation FK, system ledger events, movement sign, and optimistic shopping versions.
 - Added `mutation_assertions` to turn zero-row guarded writes into CHECK errors inside the same D1 batch; verified the batch rolls back inventory and ledger writes on injected failure.
 - Added `DB_OPERATIONS.md` with transaction sequence, exact numeric handling, UUIDv7 requirements, push-key rotation runbook, household lifecycle guardrails, and PRD category seed.
 - Added Worker contracts for exact decimal-string parsing, safe IDR integer handling, UUIDv7 generation, AES-256-GCM envelope encryption/decryption, base64 key decoding, and active-key rotation; unit tests passed in CI.
@@ -558,4 +558,4 @@ Each migration must be immutable after shared-environment application. No remote
 
 These proposals are policy defaults for owner review, not implemented behavior. No account deletion, notification purge, invitation, or key-rotation job should be implemented until the relevant decision is accepted.
 
-TASK-003 remains **IN_PROGRESS**. The owner-approved DB-301–DB-313 baseline is frozen. Better Auth 1.7.31 schema generation and Worker numeric/UUID/crypto unit tests have passed; the ordered migration and expanded D1 test suite are being validated on the isolated draft branch. It is not merged to `main`. Final schema acceptance, backup/restore validation, production auth-config compatibility, and deferred owner policies remain open. No production database or Cloudflare resource has been created.
+TASK-003 remains **IN_PROGRESS**. The owner-approved DB-301–DB-313 baseline is frozen. Better Auth 1.7.31 schema generation, ordered fresh-install migrations, strict Worker TypeScript checking, and all 17 SQLite/D1/workerd/unit tests pass on the isolated draft branch. It is not merged to `main`. Final owner schema acceptance, backup/restore validation, production auth-config compatibility, and DB-314–DB-319 policy approvals remain open. No production database or Cloudflare resource has been created.
