@@ -60,15 +60,7 @@ beforeAll(async () => {
   const auth = createAuth(env, createExecutionContext());
   const { runMigrations } = await getMigrations(auth.options);
   await runMigrations();
-  await env.DB.exec(`
-    CREATE TABLE IF NOT EXISTS poc_email_outbox (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      kind TEXT NOT NULL,
-      email TEXT NOT NULL,
-      url TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-    );
-  `);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS poc_email_outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, email TEXT NOT NULL, url TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
 });
 
 describe("Better Auth + local Cloudflare D1", () => {
@@ -159,20 +151,13 @@ describe("Better Auth + local Cloudflare D1", () => {
     const token = resetUrl.searchParams.get("token");
     expect(token).toBeTruthy();
 
-    await env.DB.exec(`
-      CREATE TRIGGER IF NOT EXISTS poc_fail_credential_password_update
-      BEFORE UPDATE OF password ON account
-      WHEN NEW.providerId = 'credential'
-      BEGIN
-        SELECT RAISE(ABORT, 'POC simulated password persistence failure');
-      END;
-    `);
+    await env.DB.prepare("CREATE TRIGGER IF NOT EXISTS poc_fail_credential_password_update BEFORE UPDATE OF password ON account WHEN NEW.providerId = 'credential' BEGIN SELECT RAISE(ABORT, 'POC simulated password persistence failure'); END").run();
 
     const failedReset = await dispatch("/api/auth/reset-password", {
       method: "POST",
       body: { newPassword: "StockMate-New-Poc-Password-2026!", token },
     });
-    await env.DB.exec("DROP TRIGGER IF EXISTS poc_fail_credential_password_update");
+    await env.DB.prepare("DROP TRIGGER IF EXISTS poc_fail_credential_password_update").run();
     expect(failedReset.status).toBeGreaterThanOrEqual(400);
 
     const oldSessionAfterFailure = await dispatch("/api/auth/get-session", {
