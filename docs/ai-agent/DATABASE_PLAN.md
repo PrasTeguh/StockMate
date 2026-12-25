@@ -522,7 +522,7 @@ Each migration must be immutable after shared-environment application. No remote
 **Completed in this continuation**
 - Recorded owner approval for DB-301–DB-313 baseline and updated the decision register.
 - Created isolated branch `task-003/database-schema-draft` with domain migration `migrations/0001_stockmate_domain.sql`, schema review, D1 workerd tests, CI workflow, and database operations runbook. It remains unmerged pending final owner review.
-- CI run [51770471556](https://github.com/PrasTeguh/StockMate/actions/runs/51770471556) passed Python SQLite regression tests, Wrangler local D1 migration execution, and Cloudflare Workers Vitest/workerd D1 integration tests. The tests cover atomic rollback after a later zero-row shopping update, stale-version abort, concurrent same-version writes, integer-only quantity/IDR storage, last-owner protection, and monotonic purchased quantity.
+- CI run [51770646562](https://github.com/PrasTeguh/StockMate/actions/runs/51770646562) passed Python SQLite regression tests, Wrangler local D1 migration execution, and Cloudflare Workers Vitest/workerd D1 integration tests. The tests cover atomic rollback after a later zero-row shopping update, stale-version abort, concurrent same-version writes, integer-only quantity/IDR storage, last-owner protection, and monotonic purchased quantity.
 - Added `mutation_assertions` to turn zero-row guarded writes into CHECK errors inside the same D1 batch; verified the batch rolls back inventory and ledger writes on injected failure.
 - Added `DB_OPERATIONS.md` with transaction sequence, exact numeric handling, UUIDv7 requirements, push-key rotation runbook, household lifecycle guardrails, and PRD category seed.
 
