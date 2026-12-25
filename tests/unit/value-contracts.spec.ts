@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   createUuidV7,
+  decodeBase64Aes256Key,
   decryptPushSecret,
   encryptPushSecret,
   formatUnitsToDecimalString,
@@ -57,6 +58,7 @@ describe("AES-256-GCM push-secret envelope and rotation", () => {
     const v1 = crypto.getRandomValues(new Uint8Array(32));
     const v2 = crypto.getRandomValues(new Uint8Array(32));
     const keyring = { v1, v2 };
+    expect(decodeBase64Aes256Key(btoa(String.fromCharCode(...v1)))).toEqual(v1);
     const original = await encryptPushSecret("https://push.example/secret", v1, "v1");
     expect(original.key_version).toBe("v1");
     expect(await decryptPushSecret(original, keyring)).toBe("https://push.example/secret");
@@ -74,5 +76,7 @@ describe("AES-256-GCM push-secret envelope and rotation", () => {
     await expect(encryptPushSecret("secret", new Uint8Array(16), "v1")).rejects.toThrow(/32 bytes/);
     const tampered = { ...envelope, ciphertext: envelope.ciphertext.slice(0, -4) + "AAAA" };
     await expect(decryptPushSecret(tampered, { v1: key })).rejects.toThrow();
+    await expect(decryptPushSecret({ ...envelope, key_version: "v2" }, { v2: key })).rejects.toThrow();
+    expect(() => decodeBase64Aes256Key("not-a-key")).toThrow();
   });
 });
