@@ -6,7 +6,11 @@ export interface PocEnv {
   BETTER_AUTH_SECRET: string;
 }
 
-export function createAuth(env: PocEnv, ctx: ExecutionContext) {
+export function createAuth(
+  env: PocEnv,
+  ctx: ExecutionContext,
+  testHooks?: { onResetUrl?: (email: string, url: string) => void },
+) {
   const enqueuePocEmail = async (kind: string, email: string, url: string): Promise<void> => {
     // Test-only outbox. Return a void promise so Better Auth can pass it to waitUntil.
     await env.DB.prepare(
@@ -29,10 +33,13 @@ export function createAuth(env: PocEnv, ctx: ExecutionContext) {
       requireEmailVerification: true,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
+        if (testHooks?.onResetUrl) {
+          testHooks.onResetUrl(user.email, url);
+          return;
+        }
         const write = enqueuePocEmail("reset", user.email, url);
         ctx.waitUntil(write);
         await write;
-        console.info("POC reset outbox insert completed");
       },
     },
     emailVerification: {
