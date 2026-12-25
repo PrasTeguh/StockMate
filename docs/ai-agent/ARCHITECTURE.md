@@ -276,8 +276,11 @@ Do not introduce Durable Objects until a prototype demonstrates a material UX be
 - Explicit build output and static asset routing.
 - Use one CLI consistently; do not introduce both cf and Wrangler without a documented reason.
 - Repository inspection found no checked-in Wrangler config or README at this TASK-002 start; CLI selection must be reconfirmed when TASK-004 inspects repository setup.
-- CI checks and reviewed deployment steps before production.
-- Plan backward-compatible migrations separately from Worker rollback.
+- CI checks and reviewed deployment steps before production; deploy to preview/staging first, run route/auth/data smoke tests, then promote the same reviewed build to production.
+- Keep Worker code and static assets in the same versioned deployment unit; smoke-test `/`, a deep-link navigation, a static asset, a known API route, and an unknown `/api/*` route after deployment.
+- Roll back Worker code/assets to the last known-good deployment when application smoke tests fail. Confirm the rollback remains compatible with the currently applied D1 schema before executing it.
+- Database migrations use expand-and-contract: deploy backward-compatible additive schema first, then application code, backfill/verify, and only later remove obsolete schema in a separate release. Do not treat a Worker rollback as a database rollback; never edit an already-applied migration in place. If a destructive migration or data corruption occurs, stop writes and use a reviewed D1 restore/recovery procedure or a forward-fix migration.
+- Keep a release record linking Worker version, migration version, and smoke-test outcome. Define rollback authority and incident communication before production.
 
 ### 12.3 Observability
 - Structured logs with request ID, route, status, duration, and safe error category.
@@ -353,7 +356,12 @@ TASK-002 is not DONE until:
 - Workers Logs: https://developers.cloudflare.com/workers/observability/logs/workers-logs/
 - Better Auth Cloudflare guide: https://better-auth.com/docs/guides/cloudflare
 - Better Auth D1 support: https://better-auth.com/blog/1-5
+- Better Auth security reference: https://better-auth.com/docs/reference/security
+- Better Auth email/password and reset flow: https://better-auth.com/docs/authentication/email-password
+- Cloudflare D1 conditional atomic updates: https://developers.cloudflare.com/d1/best-practices/query-d1/
 - MDN Push API: https://developer.mozilla.org/en-US/docs/Web/API/Push_API
+- Apple Web Push for web apps: https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers
+- Chrome Trusted Web Activity overview: https://developer.chrome.com/docs/android/trusted-web-activity
 - MDN Service Worker guide: https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers
 
 ## 18. Validation Checkpoint — 2026-12-25
