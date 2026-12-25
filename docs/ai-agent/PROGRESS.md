@@ -43,7 +43,7 @@
 - Identified that the POC purchase-conversion helper is a happy-path proof, not yet the final production transaction contract: stale-version and later zero-row failure must roll back all stock/list effects. Added the required assertion/rollback design and D1 tests.
 - Owner approved the proposed DB-301–DB-313 baseline on 2026-12-25: 0–6 decimal scale per item; scaled-integer quantity; optional per-unit IDR purchase price; UUIDv7 domain IDs; UTC epoch-ms timestamps; derived shopping remainder with no reduction below purchased quantity; household/actor/operation/key idempotency; Owner/Admin/Member/Viewer role direction; archive with ledger preservation; versioned JSON restore-to-new-household default; notification dedupe; AES-GCM push-secret encryption; normalized household categories/locations.
 - Created isolated branch [task-003/database-schema-draft](https://github.com/PrasTeguh/StockMate/tree/task-003/database-schema-draft) with generated Better Auth migration `0001_better_auth.sql`, StockMate domain migration `0002_stockmate_domain.sql`, schema review, local D1/workerd tests, and CI workflow. It remains unmerged pending final owner review.
-- CI run [51772392331](https://github.com/PrasTeguh/StockMate/actions/runs/51772392331) passed Better Auth 1.7.31 generated-schema tests and Worker numeric/UUID/AES-GCM unit tests (14 tests total). Run [51772546220](https://github.com/PrasTeguh/StockMate/actions/runs/51772546220) is validating the complete ordered migrations and expanded D1 tests.
+- CI run [51773098765](https://github.com/PrasTeguh/StockMate/actions/runs/51773098765) passed the complete ordered Better Auth 1.7.31 + StockMate domain migrations, SQLite regression tests, strict Worker TypeScript check, and all 17 Vitest/workerd/unit tests.
 - D1 tests verify rollback after a later zero-row shopping-line update, stale-version abort, one-winner concurrent same-version writes, integer-only quantity/IDR storage, last-active-owner protection, and monotonic purchased quantity.
 - Added Worker-side exact decimal-string parsing, safe whole-IDR parsing, UUIDv7 generation, AES-256-GCM versioned envelopes, key decoding, and key rotation helpers with unit tests. Added [DB_OPERATIONS.md](https://github.com/PrasTeguh/StockMate/blob/task-003/database-schema-draft/docs/ai-agent/DB_OPERATIONS.md) with the atomic batch assertion contract, numeric/security contracts, household guardrails, and default category seed.
 - Proposed DB-314–DB-319 defaults are now documented in DATABASE_PLAN.md for owner review: account deletion/anonymization, 90-day notification retention, role permission matrix, verified-email invitations with 7-day expiry, manual-only backup retention, and versioned push-key rotation. These remain unapproved and unimplemented.
@@ -52,8 +52,8 @@
 ## Next Actions
 
 1. Obtain final owner review of the validated physical schema and decide whether any fields/constraints need changes.
-2. Complete the full ordered Better Auth/domain migration CI run and expanded D1 owner/mutation/version tests.
-3. Confirm production auth configuration remains compatible with the pinned schema; regenerate the provider migration if schema-changing options/plugins are added.
+2. Complete backup/restore format and validation after confirming retained-history attribution semantics.
+3. Confirm production auth configuration remains compatible with the pinned Better Auth schema; regenerate the provider migration if schema-changing options/plugins are added.
 4. Obtain owner decisions on DB-314–DB-319: account/household retention, notification retention, role permissions, invitations, backup retention, and push-key rotation policy.
 5. Complete backup/restore validation and final physical-schema review, then close TASK-003 only after explicit owner acceptance.
 6. Resolve session expiry/rotation policy and production email provider before authentication implementation/release.
