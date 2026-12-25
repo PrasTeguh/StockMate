@@ -105,6 +105,7 @@ export function validateBackupDocument(
   }
   if (!isRecord(document.data)) throw new TypeError("data must be an object");
 
+  assertNoSensitiveFields(document);
   const allowedRoot = new Set(["schema_version", "exported_at", "household", "data"]);
   if (Object.keys(document).some((key) => !allowedRoot.has(key))) {
     throw new TypeError("backup contains unsupported root fields");
@@ -117,7 +118,6 @@ export function validateBackupDocument(
   for (const name of COLLECTIONS) {
     assertCollection(document.data[name], name, document.household.id);
   }
-  assertNoSensitiveFields(document);
 
   return document as unknown as StockMateBackupV1;
 }
