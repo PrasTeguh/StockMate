@@ -1,7 +1,7 @@
 # StockMate — Project Progress
 
 **Last Updated:** 2026-12-26  
-**Canonical PRD:** [PRD_STOCKMATE.md](../PRD_STOCKMATE.md) v3.1
+**Canonical PRD:** [PRD_STOCKMATE.md](../PRD_STOCKMATE.md) v3.2 — approved and merged to `main` via PR #3.
 
 ## Current Status
 
@@ -15,7 +15,7 @@
 
 ## Completed in This Checkpoint
 
-- Locked the approved PRD v3.1 baseline and recorded the owner approval.
+- PRD v3.2 was explicitly approved by the owner and squash-merged to `main` via PR #3 (`ac7ad2d895c82c371c2e634a59dc08f8bd308c72`); it adds the official Figma source of truth and aligns UI/form requirements with approved product decisions.
 - Updated PRD Analysis to mark TASK-001 DONE / LOCKED.
 - Completed and locked TASK-002 technical architecture; see [ARCHITECTURE.md](./ARCHITECTURE.md).
 - Isolated Better Auth 1.7.31 + local D1/workerd POC passed type-check, 10/10 tests, and Wrangler route smoke.
@@ -37,7 +37,7 @@
 - Corrected the local D1 script to execute the two ordered checked-in SQL migrations explicitly because the repository has no Wrangler migration journal.
 - PR #2 was explicitly accepted by the owner, marked Ready for Review, and squash-merged to `main`. TASK-004 is now DONE / LOCKED.
 
-## Next Actions
+## PRD v3.2 Approval Record — 2026-12-26\n\n- Added the owner's official Figma file as the canonical visual reference: https://www.figma.com/design/H1tZg4D5ylhHbzq4TSqqg5/StockMate?node-id=0-1&t=rCSGJfLTVd85BD5u-1\n- Clarified the boundary: Figma is the visual/interaction source of truth; the approved PRD and architecture remain authoritative for product behavior and technical constraints.\n- Aligned UI scope with mandatory login, online-first behavior, no guest mode or paid tiers, versioned JSON export/restore, one expiry date per item in MVP, and the approved feature roadmap.\n- Added form requirements and data mapping for item create/edit, stock movements, shopping purchase conversion, authentication, and notifications.\n- PR #3 passed StockMate CI on its head commit and was squash-merged after explicit owner approval. Merge commit: `ac7ad2d895c82c371c2e634a59dc08f8bd308c72`.\n\n## Next Actions
 
 1. Begin TASK-005 according to the approved project plan; application UI and application implementation have not started.
 2. Keep production resource creation and deployment deferred until their implementation/deployment tasks are approved.
