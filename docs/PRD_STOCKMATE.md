@@ -3,7 +3,7 @@
 
 **PRD Version:** 3.1  
 **Revision Note:** Supersedes conflicting Offline First, Guest, Freemium, and local-data requirements based on owner decisions Q-001–Q-015.  
-**Status:** Approved Product Requirements Baseline — v3.1 (Q-001–Q-015 incorporated; TASK-001 lock pending explicit owner confirmation)  
+**Status:** Approved Product Requirements Baseline — v3.1 (Q-001–Q-015 incorporated; TASK-001 locked on 2026-12-25)  
 **Product Category:** Household Inventory Management  
 **Target Market:** Indonesia & Global  
 **Platform:** Browser-based PWA first; Android APK / Google Play distribution later  
