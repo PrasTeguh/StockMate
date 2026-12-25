@@ -8,7 +8,7 @@
 - **Phase:** 0 — Project Foundation
 - **TASK-001 — PRD Analysis:** DONE / LOCKED (owner approved on 2026-12-25).
 - **TASK-002 — Technical Architecture:** DONE / LOCKED — owner approved Better Auth + D1 and accepted the POC-confirmed password-reset recovery trade-off on 2026-12-25.
-- **TASK-003 — Database Planning:** IN_PROGRESS — owner approved DB-301–DB-313 baseline on 2026-12-25; physical schema, migration drafts, and local D1/workerd validation remain.
+- **TASK-003 — Database Planning:** IN_PROGRESS — owner approved DB-301–DB-313; generated Better Auth and domain migrations, Worker numeric/UUID/crypto contracts, and local D1/workerd tests are on an isolated branch; policy and backup/restore sign-off remain.
 - **Application implementation:** Not started.
 - **Production Cloudflare resources/deployment:** Not created.
 
@@ -42,20 +42,20 @@
 - Specified household-aware foreign keys, soft-archive behavior, stock ledger invariants, optimistic concurrency, idempotency scope, and a migration sequence.
 - Identified that the POC purchase-conversion helper is a happy-path proof, not yet the final production transaction contract: stale-version and later zero-row failure must roll back all stock/list effects. Added the required assertion/rollback design and D1 tests.
 - Owner approved the proposed DB-301–DB-313 baseline on 2026-12-25: 0–6 decimal scale per item; scaled-integer quantity; optional per-unit IDR purchase price; UUIDv7 domain IDs; UTC epoch-ms timestamps; derived shopping remainder with no reduction below purchased quantity; household/actor/operation/key idempotency; Owner/Admin/Member/Viewer role direction; archive with ledger preservation; versioned JSON restore-to-new-household default; notification dedupe; AES-GCM push-secret encryption; normalized household categories/locations.
-- Created isolated branch [task-003/database-schema-draft](https://github.com/PrasTeguh/StockMate/tree/task-003/database-schema-draft) with the domain SQL migration, schema review, local D1/workerd tests, and CI workflow. It remains unmerged pending final owner review.
-- CI run [51770646562](https://github.com/PrasTeguh/StockMate/actions/runs/51770646562) passed SQLite regression tests, Wrangler local D1 migration execution, and Cloudflare Workers Vitest/workerd D1 integration tests.
+- Created isolated branch [task-003/database-schema-draft](https://github.com/PrasTeguh/StockMate/tree/task-003/database-schema-draft) with generated Better Auth migration `0001_better_auth.sql`, StockMate domain migration `0002_stockmate_domain.sql`, schema review, local D1/workerd tests, and CI workflow. It remains unmerged pending final owner review.
+- CI run [51772392331](https://github.com/PrasTeguh/StockMate/actions/runs/51772392331) passed Better Auth 1.7.31 generated-schema tests and Worker numeric/UUID/AES-GCM unit tests (14 tests total). Run [51772546220](https://github.com/PrasTeguh/StockMate/actions/runs/51772546220) is validating the complete ordered migrations and expanded D1 tests.
 - D1 tests verify rollback after a later zero-row shopping-line update, stale-version abort, one-winner concurrent same-version writes, integer-only quantity/IDR storage, last-active-owner protection, and monotonic purchased quantity.
-- Added [DB_OPERATIONS.md](https://github.com/PrasTeguh/StockMate/blob/task-003/database-schema-draft/docs/ai-agent/DB_OPERATIONS.md) with the atomic batch assertion contract, exact quantity/money handling, UUIDv7 requirements, push-key rotation runbook, and default category seed.
+- Added Worker-side exact decimal-string parsing, safe whole-IDR parsing, UUIDv7 generation, AES-256-GCM versioned envelopes, key decoding, and key rotation helpers with unit tests. Added [DB_OPERATIONS.md](https://github.com/PrasTeguh/StockMate/blob/task-003/database-schema-draft/docs/ai-agent/DB_OPERATIONS.md) with the atomic batch assertion contract, numeric/security contracts, household guardrails, and default category seed.
 - Proposed DB-314–DB-319 defaults are now documented in DATABASE_PLAN.md for owner review: account deletion/anonymization, 90-day notification retention, role permission matrix, verified-email invitations with 7-day expiry, manual-only backup retention, and versioned push-key rotation. These remain unapproved and unimplemented.
-- The first domain SQL migration exists only on the isolated TASK-003 branch and is validated locally; no migration has been merged to main and no remote D1 resources have been created.
+- Both ordered migrations exist only on the isolated TASK-003 branch. The Better Auth schema has been generated from the pinned configuration and tested locally; the expanded end-to-end ordered migration run is pending. No migration has been merged to main and no remote D1 resources have been created.
 
 ## Next Actions
 
 1. Obtain final owner review of the validated physical schema and decide whether any fields/constraints need changes.
-2. Generate the Better Auth provider schema from the finalized production auth configuration and finalize ordered migration numbering/upgrade tests.
-3. Add Worker-level UUIDv7, decimal parsing/overflow, and AES-GCM key rotation implementation tests when domain services are introduced.
-4. Obtain owner decisions on account/household retention, notification retention, detailed role permissions, and invitation/ownership-transfer policy before implementing those lifecycle features.
-5. Complete backup/restore validation and policy, then close TASK-003 only after final owner acceptance.
+2. Complete the full ordered Better Auth/domain migration CI run and expanded D1 owner/mutation/version tests.
+3. Confirm production auth configuration remains compatible with the pinned schema; regenerate the provider migration if schema-changing options/plugins are added.
+4. Obtain owner decisions on DB-314–DB-319: account/household retention, notification retention, role permissions, invitations, backup retention, and push-key rotation policy.
+5. Complete backup/restore validation and final physical-schema review, then close TASK-003 only after explicit owner acceptance.
 6. Resolve session expiry/rotation policy and production email provider before authentication implementation/release.
 7. Keep production resource creation and deployment deferred until their implementation/deployment tasks are approved.
 
