@@ -7,7 +7,7 @@
 
 - **Phase:** 0 — Project Foundation
 - **TASK-001 — PRD Analysis:** DONE / LOCKED (owner approved on 2026-12-25).
-- **TASK-002 — Technical Architecture:** IN_PROGRESS — documentation validation checkpoint committed; runtime proof-of-concept and owner acceptance remain blocking.
+- **TASK-002 — Technical Architecture:** IN_PROGRESS — documentation validation and isolated POC harness committed; runtime test execution and owner acceptance remain blocking.
 - **TASK-003 — Database Planning:** BLOCKED until TASK-002 is reviewed and accepted.
 - **Application implementation:** Not started.
 - **Production Cloudflare resources/deployment:** Not created.
@@ -52,3 +52,23 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md), Sections 14–18. O-201 (Better Auth r
 - No Cloudflare resources have been provisioned.
 - TASK-002 is a technical design and validation task, not the start of application coding.
 - All product features remain free; security rate limits are not product usage caps.
+
+ 
+## Isolated POC Checkpoint — 2026-12-25
+
+- Created branch: `poc/task-002-better-auth-d1`.
+- Added isolated harness under `poc/task-002-better-auth-d1/`; no POC application files are intended for `main`.
+- Added Better Auth 1.7.31 + native D1 configuration, Workers Vitest plugin setup, local placeholder D1 binding, and test-only email outbox.
+- Auth tests authored: sign-up, email verification, sign-in, session read, logout, untrusted Origin rejection, and simulated password-write failure during password reset.
+- D1 tests authored: guarded version update, stale-version conflict, concurrent expected-version writes, partial shopping purchase conversion, duplicate idempotency replay, and over-purchase rejection.
+- Routing tests authored: unknown API JSON 404 and SPA deep-link asset fallback.
+- Added branch-scoped GitHub Actions workflow for npm install, type-check, and tests. No Actions run has been observed yet.
+- npm registry metadata request timed out in the current execution environment; dependencies could not be installed and Vitest/type-check have not been executed. The authored tests are not marked PASS.
+- A local Python SQLite check of the exact purchase-conversion SQL confirmed purchased quantity is added once, the unpurchased remainder is preserved, and duplicate idempotency replay has no additional effect. This is not a D1 integration result.
+
+### Next Actions
+1. Obtain a passing GitHub Actions run or execute the POC locally with npm connectivity.
+2. Fix any package, TypeScript, Workers runtime, or D1 integration failures exposed by the test run.
+3. Record the observed password-reset failure ordering from the pinned Better Auth version.
+4. Run the local Wrangler route smoke test and confirm API/SPA routing.
+5. Present the architecture and test evidence for owner acceptance. TASK-003 remains BLOCKED until then.
