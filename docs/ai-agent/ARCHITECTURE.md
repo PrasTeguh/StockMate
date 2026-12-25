@@ -3,13 +3,13 @@
 **Project:** StockMate  
 **Canonical PRD:** [docs/PRD_STOCKMATE.md](../PRD_STOCKMATE.md)  
 **PRD Baseline:** v3.1 — TASK-001 locked 2026-12-25  
-**Task Status:** IN_PROGRESS — documentation validation completed; Better Auth Workers+D1 runtime proof-of-concept and owner acceptance remain blocking  
+**Task Status:** DONE / LOCKED — owner accepted the architecture and Better Auth + D1 password-reset recovery trade-off on 2026-12-25  
 **Phase:** 0 — Project Foundation  
 **Prepared:** 2026-12-25
 
 ## 1. Purpose and Status
 
-This document translates the locked PRD v3.1 and Q-001–Q-015 into a proposed implementation architecture. It is the working design for TASK-002, not authorization to begin application implementation or deployment.
+This document translates the locked PRD v3.1 and Q-001–Q-015 into the approved implementation architecture. The owner accepted the architecture, including Better Auth + D1 and the password-reset failure/recovery trade-off demonstrated by the isolated POC, on 2026-12-25. This architecture lock does not by itself authorize production resource creation or deployment.
 
 - **PRD-CONSTRAINED:** required by the approved PRD.
 - **RECOMMENDED:** proposed direction, subject to the listed validation.
@@ -123,7 +123,7 @@ Exact schemas, filters, pagination, and payloads are deferred to domain design a
 - Cookie-authenticated mutations require a reviewed CSRF strategy.
 
 ### 6.2 Candidate
-**RECOMMENDED CANDIDATE (NOT YET ADOPTED):** Better Auth with its native D1 adapter. Better Auth documents native D1 support and a Cloudflare Workers setup. For the selected Worker runtime, explicitly enable `nodejs_compat` in the eventual Wrangler configuration to avoid depending on compatibility-date defaults; configure Better Auth's client-IP header to `cf-connecting-ip` so per-IP rate limiting does not collapse into a shared path bucket. Keep `BETTER_AUTH_SECRET` in Worker secrets, never in source or plaintext vars.
+**SELECTED — OWNER APPROVED (2026-12-25):** Better Auth with its native D1 adapter. Better Auth documents native D1 support and a Cloudflare Workers setup. For the selected Worker runtime, explicitly enable `nodejs_compat` in the eventual Wrangler configuration to avoid depending on compatibility-date defaults; configure Better Auth's client-IP header to `cf-connecting-ip` so per-IP rate limiting does not collapse into a shared path bucket. Keep `BETTER_AUTH_SECRET` in Worker secrets, never in source or plaintext vars.
 
 Important D1 caveat: D1 has no interactive transactions. Better Auth uses D1 `batch()` for supported atomic operations, but its current password-reset documentation explicitly describes weaker failure ordering on adapters without interactive transactions: reset token consumption and session revocation may occur before the password write. This does not automatically disqualify Better Auth, but it is a security/recovery trade-off that must be demonstrated and accepted in the proof-of-concept. Do not enable secondary session storage on an eventually consistent/non-atomic store such as Workers KV.
 
@@ -411,5 +411,18 @@ The proof-of-concept is isolated on branch `poc/task-002-better-auth-d1`; no app
 
 ### Limits and owner decision
 - This does not validate remote/production D1, production email delivery, production bundle size, rate-limit tuning, session expiry/rotation policy, or physical-device Web Push.
-- Better Auth + D1 remains the preferred candidate, not yet adopted. Owner must explicitly accept the reset-failure recovery trade-off and confirm remaining session/email policy before TASK-003 is unblocked.
+- Owner explicitly accepted Better Auth + D1 and the observed reset-failure recovery trade-off on 2026-12-25. The POC result is accepted as an architecture risk/behavior, not as proof of production email or remote D1 behavior.
 - Detailed evidence: [POC RESULTS](https://github.com/PrasTeguh/StockMate/blob/poc/task-002-better-auth-d1/poc/task-002-better-auth-d1/RESULTS.md) on the POC branch. Source code remains isolated from `main`.
+
+
+## 20. Owner Acceptance and Architecture Lock — 2026-12-25
+
+The owner explicitly approved TASK-002 and selected Better Auth with its native Cloudflare D1 adapter, including acceptance of the password-reset failure/recovery behavior demonstrated by the isolated POC:
+
+- If credential password persistence fails after reset-token consumption and session revocation, the old password remains usable, existing database-backed sessions are revoked, and the reset token cannot be replayed; the user must request a fresh reset link.
+- This behavior is an acknowledged recovery trade-off for the selected D1-backed authentication path. It must be documented in user-facing recovery guidance and covered by regression tests.
+- The local POC is evidence for the tested local Workers/workerd + D1 path only. Remote/production D1, production email delivery, production bundle/security review, and physical-device Web Push remain unverified.
+- Session expiry/rotation policy and the production email provider remain open implementation decisions. They do not block the architecture lock, but must be decided and tested before production authentication is released.
+- POC source remains isolated on `poc/task-002-better-auth-d1`; no POC application source was merged into `main`.
+
+**TASK-002: DONE / LOCKED.** TASK-003 — Database Planning is unblocked. This acceptance authorizes database planning, not application implementation, production resource provisioning, or deployment.
