@@ -32,6 +32,7 @@ export function createAuth(env: PocEnv, ctx: ExecutionContext) {
         const write = enqueuePocEmail("reset", user.email, url);
         ctx.waitUntil(write);
         await write;
+        console.info("POC reset outbox insert completed");
       },
     },
     emailVerification: {
