@@ -1,6 +1,6 @@
 # TASK-003 — Physical Schema Draft Review
 
-**Status:** Engineering schema, backup-document and cross-reference validation, local migration execution, and CI pass. DB-314–DB-319 policies are owner-approved (2026-12-25). Full restore execution, final owner schema acceptance, and production-auth compatibility confirmation remain open. This branch is intentionally unmerged.
+**Status:** Engineering schema, backup-document and cross-reference validation, local migration execution, and CI pass. DB-314–DB-319 policies are owner-approved (2026-12-25). Restore execution is implemented and awaiting CI verification; final owner schema acceptance and production-auth compatibility confirmation remain open. This branch is intentionally unmerged.
 
 ## 1. Ordered migrations
 
@@ -36,7 +36,7 @@
 | Notification retention | POLICY APPROVED; CLEANUP NOT IMPLEMENTED | DB-315; 90-day retention with scheduled purge |
 | Role permission matrix | POLICY APPROVED; AUTHORIZATION SERVICE NOT IMPLEMENTED | DB-316; Worker must enforce server-side |
 | Invitations | POLICY APPROVED; FLOW/SCHEMA DEFERRED | DB-317; add only with Family Sharing invitation implementation |
-| Backup/restore parser and tests | NOT IMPLEMENTED | DB-318; malformed, unsupported-version, cross-household, and oversized input tests are a completion gate |
+| Backup preflight and restore executor | IMPLEMENTED; CI VERIFICATION PENDING | DB-318; validates payload and domain invariants, remaps IDs/references, assigns restoring user as Owner, excludes source identities, and executes one bounded D1 batch with rollback semantics |
 | Push-key rotation | RUNBOOK APPROVED; ROTATION JOB NOT IMPLEMENTED | DB-319; versioned dual-read, active-key writes, bounded re-encryption |
 
 ## 4. Approved owner policy decisions (2026-12-25)
@@ -64,10 +64,10 @@ This proves the pinned local toolchain and tested schema contracts only. It does
 
 ## 6. Remaining gates before merge and TASK-003 lock
 
-1. Implement full restore/import execution: remap all domain IDs/references, assign the authenticated restoring user as the new household Owner, and apply writes atomically or through a resumable staging design. Preflight validation now checks cross-record references, but it is not a restore executor.
+1. Verify the implemented restore/import executor in CI, including rollback behavior against a real local D1/workerd binding. It remaps domain IDs/references, assigns the authenticated restoring user as the new household Owner, excludes source identities, and applies a bounded import in one D1 batch.
 2. Confirm production Better Auth configuration matches the pinned tested configuration; regenerate and revalidate migration 0001 if schema-changing plugins/options are introduced.
 3. Implement initial-household-owner and default-category seeding contract when Worker household service is introduced.
 4. Implement approved DB-314–DB-319 policies in their relevant application tasks; this schema task records the policy and required database invariants, not the full application services.
 5. Obtain explicit owner acceptance of the physical schema before marking the PR ready or merging. Branch is synchronized with current `main` (0 commits behind).
 
-**TASK-003 remains IN_PROGRESS.** The schema and local CI validation are passing, and DB-314–DB-319 are owner-approved. Full restore/import execution, production-auth compatibility confirmation, and final owner acceptance remain open.
+**TASK-003 remains IN_PROGRESS.** DB-314–DB-319 are owner-approved. Backup restore execution is implemented with a 200-record atomic-batch cap and dedicated unit tests; the latest CI run must pass before this implementation is considered verified. Production-auth compatibility confirmation and final owner acceptance remain open.
