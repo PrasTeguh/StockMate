@@ -117,10 +117,10 @@ Admin cannot grant or modify Owner/Admin roles. Only Owner can transfer ownershi
 
 ## 11. Household creation and default category seed
 
-Household creation must insert the household and exactly one initial active Owner in the same transaction. Seed these household-scoped categories atomically and idempotently:
+`createHouseholdWithOwner` in `src/database/household-creation.ts` inserts the household, exactly one initial active Owner, and the following ten household-scoped default categories in a single D1 batch:
 Food & Beverage; Kitchen Supplies; Cleaning Supplies; Personal Care; Medicine; Household Supplies; Baby Supplies; Pet Supplies; Electronics; Other.
 
-Users may add custom categories; do not hard-delete a category referenced by inventory history.
+Users may add custom categories; do not hard-delete a category referenced by inventory history. The helper and its one-batch plan are unit-tested; application routing/auth integration remains part of the Worker service layer.
 
 ## 12. Production boundaries
 
