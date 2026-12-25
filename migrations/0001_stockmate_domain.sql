@@ -69,6 +69,20 @@ CREATE TABLE mutation_operations (
 );
 CREATE INDEX idx_mutation_operations_created ON mutation_operations(household_id,created_at);
 
+
+-- Worker uses this transient assertion ledger inside one D1 batch.
+-- After each conditional UPDATE, insert changes() into affected_rows.
+-- CHECK(affected_rows=1) turns a zero-row optimistic write into a SQL error,
+-- causing the D1 batch transaction to roll back. Delete assertion rows at batch end.
+CREATE TABLE mutation_assertions (
+ household_id TEXT NOT NULL, operation_id TEXT NOT NULL,
+ step_key TEXT NOT NULL CHECK(length(step_key) BETWEEN 1 AND 80),
+ affected_rows INTEGER NOT NULL CHECK(affected_rows=1),
+ created_at INTEGER NOT NULL,
+ PRIMARY KEY(household_id,operation_id,step_key),
+ FOREIGN KEY(household_id,operation_id) REFERENCES mutation_operations(household_id,id) ON DELETE RESTRICT
+);
+
 CREATE TABLE stock_movements (
  id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL, inventory_item_id TEXT NOT NULL,
  actor_user_id TEXT, operation_id TEXT NOT NULL,
