@@ -1,6 +1,6 @@
 # TASK-003 — Physical Schema Draft Review
 
-**Status:** Engineering schema, backup-document validation, local migration execution, and CI pass. DB-314–DB-319 policies are owner-approved (2026-12-25). Final owner schema acceptance and production-auth compatibility confirmation remain open. This branch is intentionally unmerged.
+**Status:** Engineering schema, backup-document and cross-reference validation, local migration execution, and CI pass. DB-314–DB-319 policies are owner-approved (2026-12-25). Full restore execution, final owner schema acceptance, and production-auth compatibility confirmation remain open. This branch is intentionally unmerged.
 
 ## 1. Ordered migrations
 
@@ -50,7 +50,7 @@
 
 ## 5. Latest validation
 
-**PASS:** [GitHub Actions run 51785364961](https://github.com/PrasTeguh/StockMate/actions/runs/51785364961)
+**PASS:** [GitHub Actions run 51791592394](https://github.com/PrasTeguh/StockMate/actions/runs/51791592394)
 
 Completed steps:
 1. SQLite schema regression tests.
@@ -58,13 +58,13 @@ Completed steps:
 3. Apply StockMate domain migration to local D1.
 4. Install D1/workerd test dependencies.
 5. Strict Worker TypeScript check.
-6. All 25 Vitest/workerd/unit tests across 6 test files, including backup format, size, household isolation, duplicate ID, and sensitive-field rejection.
+6. All 28 Vitest/workerd/unit tests across 7 test files, including global ID uniqueness and backup foreign-reference integrity.
 
 This proves the pinned local toolchain and tested schema contracts only. It does not prove remote/production D1 behavior. No remote D1, production Cloudflare resource, production secret, or deployment has been created.
 
 ## 6. Remaining gates before merge and TASK-003 lock
 
-1. Implement full restore/import execution, including complete foreign-reference validation and atomic or staged import. The current parser validates format, malformed/unsupported version, size, UUID, duplicate IDs, household isolation, and prohibited auth/push-secret fields; it is not a restore executor.
+1. Implement full restore/import execution: remap all domain IDs/references, assign the authenticated restoring user as the new household Owner, and apply writes atomically or through a resumable staging design. Preflight validation now checks cross-record references, but it is not a restore executor.
 2. Confirm production Better Auth configuration matches the pinned tested configuration; regenerate and revalidate migration 0001 if schema-changing plugins/options are introduced.
 3. Implement initial-household-owner and default-category seeding contract when Worker household service is introduced.
 4. Implement approved DB-314–DB-319 policies in their relevant application tasks; this schema task records the policy and required database invariants, not the full application services.
