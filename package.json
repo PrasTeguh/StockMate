@@ -4,7 +4,9 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
-    "test:d1": "vitest run"
+    "test:d1": "vitest run tests/d1",
+    "test:unit": "vitest run tests/unit",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.0.0",
