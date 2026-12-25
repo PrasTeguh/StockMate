@@ -8,7 +8,7 @@
 - **Phase:** 0 — Project Foundation
 - **TASK-001 — PRD Analysis:** DONE / LOCKED (owner approved on 2026-12-25).
 - **TASK-002 — Technical Architecture:** DONE / LOCKED — owner approved Better Auth + D1 and accepted the POC-confirmed password-reset recovery trade-off on 2026-12-25.
-- **TASK-003 — Database Planning:** IN_PROGRESS — PRD-mapped logical model, ER diagram, data dictionary, integrity/concurrency contracts, recommended decisions, and migration sequence drafted; owner decisions and D1 validation remain.
+- **TASK-003 — Database Planning:** IN_PROGRESS — owner approved DB-301–DB-313 baseline on 2026-12-25; physical schema, migration drafts, and local D1/workerd validation remain.
 - **Application implementation:** Not started.
 - **Production Cloudflare resources/deployment:** Not created.
 
@@ -41,20 +41,22 @@
 - Documented exact-data recommendations: scaled integer quantities, decimal-string API values, IDR integer money, UUIDv7 domain IDs, UTC epoch-millisecond timestamps, and date-only expiry values.
 - Specified household-aware foreign keys, soft-archive behavior, stock ledger invariants, optimistic concurrency, idempotency scope, and a migration sequence.
 - Identified that the POC purchase-conversion helper is a happy-path proof, not yet the final production transaction contract: stale-version and later zero-row failure must roll back all stock/list effects. Added the required assertion/rollback design and D1 tests.
-- No SQL migrations or remote D1 resources have been created; owner-dependent product semantics are intentionally not frozen.
+- Owner approved the proposed DB-301–DB-313 baseline on 2026-12-25: 0–6 decimal scale per item; scaled-integer quantity; optional per-unit IDR purchase price; UUIDv7 domain IDs; UTC epoch-ms timestamps; derived shopping remainder with no reduction below purchased quantity; household/actor/operation/key idempotency; Owner/Admin/Member/Viewer role direction; archive with ledger preservation; versioned JSON restore-to-new-household default; notification dedupe; AES-GCM push-secret encryption; normalized household categories/locations.
+- Retention/account deletion, notification retention, detailed role permissions, invitation/ownership-transfer lifecycle, and encryption key rotation operations remain explicitly deferred.
+- No SQL migrations or remote D1 resources have been created; next step is physical schema and local D1 validation.
 
 ## Next Actions
 
-1. Obtain owner decisions for DB-301 quantity precision/range, DB-303 purchase-price semantics, and DB-306 shopping-line edits.
-2. Obtain owner decisions for DB-309 deletion/retention, DB-310 restore semantics, and DB-311 notification retention.
-3. Complete DB-312 push-subscription encryption review and define the detailed role matrix before Family Sharing backend work.
-4. After those decisions, finalize the physical schema, create ordered SQL migrations, and run local D1/workerd integration tests including failure injection and concurrency.
+1. Finalize the physical schema from the owner-approved DB-301–DB-313 baseline, including composite household FKs, checks, and indexes.
+2. Draft ordered SQL migrations and run fresh-database/upgrade tests on local D1/workerd.
+3. Implement and test abort-on-failed-assertion transaction patterns for stock and shopping conversion, including failure injection and stale/concurrent writes.
+4. Validate push-secret AES-GCM key provisioning/rotation and record the operational runbook.
 5. Resolve session expiry/rotation policy and production email provider before authentication implementation/release.
 6. Keep production resource creation and deployment deferred until their implementation/deployment tasks are approved.
 
 ## Known Open Decisions
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md), Sections 14–20, and [DATABASE_PLAN.md](./DATABASE_PLAN.md), Sections 13–18. O-201 local POC is PASS and owner acceptance is complete; production email/bundle review, session policy, and physical-device Web Push remain pending. DB-301–DB-313 are now documented with recommended defaults and explicit owner/security decisions.
+See [ARCHITECTURE.md](./ARCHITECTURE.md), Sections 14–20, and [DATABASE_PLAN.md](./DATABASE_PLAN.md), Sections 13–18. O-201 local POC is PASS and owner acceptance is complete; production email/bundle review, session policy, and physical-device Web Push remain pending. DB-301–DB-313 baseline is owner-approved; retention, permission details, and key-operations validation remain open.
 
 ## Scope Guardrails
 
