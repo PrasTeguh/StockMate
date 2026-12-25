@@ -46,7 +46,7 @@
 - CI run [51770646562](https://github.com/PrasTeguh/StockMate/actions/runs/51770646562) passed SQLite regression tests, Wrangler local D1 migration execution, and Cloudflare Workers Vitest/workerd D1 integration tests.
 - D1 tests verify rollback after a later zero-row shopping-line update, stale-version abort, one-winner concurrent same-version writes, integer-only quantity/IDR storage, last-active-owner protection, and monotonic purchased quantity.
 - Added [DB_OPERATIONS.md](https://github.com/PrasTeguh/StockMate/blob/task-003/database-schema-draft/docs/ai-agent/DB_OPERATIONS.md) with the atomic batch assertion contract, exact quantity/money handling, UUIDv7 requirements, push-key rotation runbook, and default category seed.
-- Retention/account deletion, notification retention, detailed role permissions, invitation/ownership-transfer lifecycle, and encryption key rotation operations remain explicitly deferred.
+- Proposed DB-314–DB-319 defaults are now documented in DATABASE_PLAN.md for owner review: account deletion/anonymization, 90-day notification retention, role permission matrix, verified-email invitations with 7-day expiry, manual-only backup retention, and versioned push-key rotation. These remain unapproved and unimplemented.
 - The first domain SQL migration exists only on the isolated TASK-003 branch and is validated locally; no migration has been merged to main and no remote D1 resources have been created.
 
 ## Next Actions
