@@ -15,19 +15,20 @@ function splitMigration(source: string): string[] {
   for (const char of withoutComments) {
     current += char;
     if (!inTrigger && /^\\s*CREATE\\s+TRIGGER\\b/i.test(current)) inTrigger = true;
-    if (char === ";") {
-      const statement = current.trim().slice(0, -1).trim();
-      if (statement) {
-        if (!/^PRAGMA\\s+foreign_keys\\s*=/i.test(statement)) statements.push(statement);
-      }
-      if (!inTrigger || /\\bEND\\s*$/i.test(statement)) inTrigger = false;
-      current = "";
+    if (char !== ";") continue;
+
+    const candidate = current.trim().slice(0, -1).trim();
+    if (inTrigger && !/\\bEND\\s*$/i.test(candidate)) continue;
+
+    if (candidate && !/^PRAGMA\\s+foreign_keys\\s*=/i.test(candidate)) {
+      statements.push(candidate);
     }
+    current = "";
+    inTrigger = false;
   }
   if (current.trim()) throw new Error("Unterminated SQL migration statement");
   return statements;
 }
-
 beforeAll(async () => {
   const statements = splitMigration(migration);
   await env.DB.batch(statements.map((statement) => env.DB.prepare(statement)));
