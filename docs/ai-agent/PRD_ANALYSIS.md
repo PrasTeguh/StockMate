@@ -72,31 +72,9 @@ The following scope is derived from the PRD's Phase 2 and Phase 3 roadmap and Fr
 
 These exclusions are sequencing decisions, not removals from the product vision.
 
-## 4. Free and Premium Feature Boundary
+## 4. Product Availability and Monetization
 
-### Free plan — initial product baseline
-- Basic dashboard.
-- Inventory CRUD and stock monitoring.
-- Stock In / Stock Out and transaction history.
-- Categories and storage locations.
-- Minimum stock.
-- Shopping list.
-- Purchase price.
-- Offline mode and local storage.
-- Local backup and export.
-- Proposed initial limit: 50 active items, one household, one primary device.
-
-### Premium plan — later monetization phase
-- Unlimited inventory.
-- Full analytics and advanced dashboard.
-- Smart replenishment.
-- Advanced expiry management.
-- Family sharing and roles.
-- Cloud backup and multi-device sync.
-- Barcode scanning.
-- Advanced reports and notifications.
-
-Pricing in the PRD (Rp0, Rp9,900/month, Rp99,000/year) is explicitly a hypothesis and must not be treated as approved commercial pricing.
+**OWNER DECISION — APPROVED:** All application features are freely available to users without feature-tier restrictions or usage limits. There is no Free/Premium split, no 50-item cap, and no paid subscription or billing requirement in the current product scope. Any future monetization proposal requires a separate explicit product decision. Indicative pricing in the source PRD is not approved and must not be implemented.
 
 ## 5. Business Rules Identified
 
@@ -143,8 +121,8 @@ Pricing in the PRD (Rp0, Rp9,900/month, Rp99,000/year) is explicitly a hypothesi
 ### Architecture constraints
 - Frontend must not access the cloud database directly.
 - Cloud communication must go through validated APIs.
-- Core workflows must work offline.
-- Offline changes must eventually support queued synchronization.
+- Application data operations require an authenticated online connection and must reflect server state in real time.
+- Service Worker caching may support static app-shell assets only; it must not imply offline inventory/data functionality.
 - Secrets and environment configuration must not be hardcoded.
 - No paid dependency or service without approval.
 - Source code must be modular and documented.
@@ -156,7 +134,7 @@ The PRD does not fully specify the following. These should be resolved before th
 | ID | Open question | Why it matters | Proposed default for discussion |
 |---|---|---|---|
 | Q-001 | Is login required for the MVP, or can users start locally without an account? | Determines onboarding, identity, and local data ownership | **APPROVED — OWNER OVERRIDE:** No guest mode. Users must log in before using the application. |
-| Q-002 | What is the intended monetization and entitlement model? The owner says “no Free Plan, all freemium,” which is ambiguous because freemium normally includes a free tier plus paid upgrades. | Determines pricing, feature gates, subscriptions, and entitlement architecture | **PENDING CLARIFICATION:** Confirm whether there is a limited free tier with paid Premium upgrades, or whether every user must pay. The 50-active-item proposal is not approved. |
+| Q-002 | What is the intended monetization and entitlement model? | Determines pricing, feature gates, subscriptions, and entitlement architecture | **APPROVED — OWNER DECISION:** All features are freely available with no feature restrictions or usage limits. No Free/Premium split, subscription, or billing is in scope currently. Future monetization requires a new explicit decision. |
 | Q-003 | Can one item have multiple expiry dates/batches in MVP? | PRD has one item expiry field but later mentions batch support | **APPROVED:** Single expiry date per item in MVP; batches later. |
 | Q-004 | Which units and decimal precision are supported? | Required for quantity arithmetic and stock consistency | **APPROVED:** User-defined unit label; decimal quantities; no automatic unit conversion initially. |
 | Q-005 | What happens when minimum stock is blank or zero? | Impacts LOW STOCK rule | **APPROVED:** Blank means monitoring disabled; zero is a valid threshold only if explicitly set. |
@@ -191,10 +169,10 @@ The PRD does not fully specify the following. These should be resolved before th
 3. TASK-002 and TASK-003 → TASK-004 Repository Setup.
 4. TASK-004 → TASK-005 AI Agent Documentation Setup.
 5. Phase 1 Figma design tasks should establish tokens/components/screens before corresponding UI implementation.
-6. IndexedDB architecture precedes frontend inventory and transaction modules.
+6. Online API and server-side persistence architecture precede frontend inventory and transaction modules.
 7. Authentication is foundational from the first usable release; household roles and sharing are layered on top.
-8. Stable data model and APIs precede offline synchronization.
-9. Entitlements precede subscription purchase flows.
+8. Stable data model and APIs precede real-time client updates and notifications.
+9. All product features remain available without paid entitlements; subscription purchase flows are out of scope.
 10. Functional modules should be tested incrementally, not only at release.
 
 ## 10. TASK-001 Acceptance Criteria
@@ -203,7 +181,7 @@ The PRD does not fully specify the following. These should be resolved before th
 |---|---|
 | Product vision and target users summarized | PASS |
 | MVP features identified | PASS |
-| Free and Premium boundaries identified | PASS |
+| Product availability and monetization decision recorded | PASS |
 | Technical constraints captured | PASS |
 | Business rules extracted | PASS |
 | Ambiguous requirements listed with impact | PASS |
@@ -222,12 +200,12 @@ TASK-002 should produce:
 - Security, configuration, and environment strategy.
 - Architecture decision record for Pages vs Workers static assets.
 
-TASK-003 should use the approved architecture and the resolved data rules to design D1 entities and local IndexedDB stores.
+TASK-003 should use the approved architecture and resolved data rules to design D1 entities and server-side persistence. IndexedDB is not the application data source of truth.
 
 ## 12. Task Status
 
-**TASK-001 status: REVIEW — Q-002 clarification required**
+**TASK-001 status: REVIEW — PRD alignment required**
 
-The analysis deliverable has been updated with the owner's decisions. Q-001 is changed to mandatory authentication/no guest mode. Q-003 through Q-009 and Q-012 through Q-015 have approved directions; Q-010 has an approved PWA-first then APK/Google Play direction, with packaging technology to be validated. Q-011 changes the original offline-first requirement to online-only, real-time data and must be reflected throughout the product and technical specifications. Q-002 remains unresolved because “no Free Plan, all freemium” needs clarification: freemium ordinarily includes a free tier, so the intended paid/free entitlement model must be confirmed. TASK-001 remains in REVIEW until Q-002 is clarified and the PRD's conflicting offline-first language is reconciled. TASK-001 remains in REVIEW pending Q-002 clarification and reconciliation of the PRD's offline-first wording with the approved online-only direction.
+The analysis deliverable now records the owner's decisions: mandatory authentication with no guest mode; all features available without feature restrictions or usage limits and no paid tier/subscription in current scope; online-only real-time data; PWA-first distribution followed by Android APK packaging for Google Play; Web Push included in this development; and the approved inventory, expiry, unit, shopping-list, role, and hosting directions. Q-002 is resolved. TASK-001 remains in REVIEW until the source PRD's contradictory offline-first, Free/Premium, and local-storage requirements are formally reconciled with these approved product decisions. The PRD source document itself has not yet been modified.
 
 No application source code, database schema, or deployment configuration was changed as part of TASK-001.
