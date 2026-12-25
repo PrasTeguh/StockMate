@@ -29,8 +29,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate migration with local D1 (Wrangler)
-        run: npx --yes wrangler@4.20.0 d1 execute stockmate-db --local --persist-to .wrangler/state --file migrations/0001_stockmate_domain.sql
+      - name: Apply generated Better Auth schema to local D1
+        run: npx --yes wrangler@4.20.0 d1 execute stockmate-db --local --persist-to .wrangler/state --file migrations/0001_better_auth.sql
+      - name: Apply StockMate domain schema to local D1
+        run: npx --yes wrangler@4.20.0 d1 execute stockmate-db --local --persist-to .wrangler/state --file migrations/0002_stockmate_domain.sql
       - name: Install D1 workerd test dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
       - name: Run unit and Cloudflare D1 workerd integration tests
