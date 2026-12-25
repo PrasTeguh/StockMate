@@ -85,7 +85,7 @@ CREATE TABLE stock_movements (
 );
 CREATE INDEX idx_movements_item_history ON stock_movements(household_id,inventory_item_id,created_at DESC);
 CREATE INDEX idx_movements_household_timeline ON stock_movements(household_id,created_at DESC);
-CREATE UNIQUE INDEX idx_movements_operation_once ON stock_movements(household_id,operation_id);
+CREATE UNIQUE INDEX idx_movements_operation_item_once ON stock_movements(household_id,operation_id,inventory_item_id);
 
 CREATE TABLE shopping_lists (
  id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL,
@@ -157,3 +157,39 @@ WHEN NEW.inventory_item_id IS NOT NULL AND NOT EXISTS(
  AND i.unit_label=NEW.unit_label AND i.quantity_scale=NEW.quantity_scale
 )
 BEGIN SELECT RAISE(ABORT,'shopping_item_inventory_unit_mismatch'); END;
+
+CREATE TRIGGER trg_inventory_unit_immutable_while_shopping_linked
+BEFORE UPDATE OF unit_label,quantity_scale ON inventory_items
+WHEN (NEW.unit_label<>OLD.unit_label OR NEW.quantity_scale<>OLD.quantity_scale)
+ AND EXISTS (
+   SELECT 1 FROM shopping_list_items s
+   WHERE s.household_id=OLD.household_id AND s.inventory_item_id=OLD.id
+     AND s.archived_at IS NULL
+ )
+BEGIN SELECT RAISE(ABORT,'inventory_unit_in_use_by_shopping_list'); END;
+
+CREATE TRIGGER trg_shopping_purchased_quantity_monotonic
+BEFORE UPDATE OF purchased_units ON shopping_list_items
+WHEN NEW.purchased_units<OLD.purchased_units
+BEGIN SELECT RAISE(ABORT,'purchased_quantity_cannot_decrease'); END;
+
+CREATE TRIGGER trg_household_preserve_active_owner_on_membership_update
+BEFORE UPDATE OF role,status,household_id ON household_memberships
+WHEN OLD.role='owner' AND OLD.status='active'
+ AND (NEW.role<>'owner' OR NEW.status<>'active' OR NEW.household_id<>OLD.household_id)
+ AND NOT EXISTS (
+   SELECT 1 FROM household_memberships other
+   WHERE other.household_id=OLD.household_id AND other.id<>OLD.id
+     AND other.role='owner' AND other.status='active'
+ )
+BEGIN SELECT RAISE(ABORT,'household_must_retain_active_owner'); END;
+
+CREATE TRIGGER trg_household_preserve_active_owner_on_membership_delete
+BEFORE DELETE ON household_memberships
+WHEN OLD.role='owner' AND OLD.status='active'
+ AND NOT EXISTS (
+   SELECT 1 FROM household_memberships other
+   WHERE other.household_id=OLD.household_id AND other.id<>OLD.id
+     AND other.role='owner' AND other.status='active'
+ )
+BEGIN SELECT RAISE(ABORT,'household_must_retain_active_owner'); END;
