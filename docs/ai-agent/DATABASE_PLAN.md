@@ -73,18 +73,18 @@ This inventory is provisional. Whether some idempotency records can be unified, 
 ```text
 Better Auth User
   ├──< household_memberships >── Household
+  │                               ├──< categories
+  │                               ├──< storage_locations
   │                               ├──< inventory_items
-  │                               │      └──< stock_movements
-  │                               ├──< shopping_lists
-  │                               │      └──< shopping_list_items
-  │                               │              └──< shopping_purchase_operations
-  │                               └──< notifications (optional household scope)
+  │                               │      └──< stock_movements >── mutation_operations
+  │                               └──< shopping_lists
+  │                                      └──< shopping_list_items
+  ├──< mutation_operations
   ├──< notifications
-  ├──< push_subscriptions
-  └──< mutation_idempotency
+  └──< push_subscriptions
 
 Household membership authorizes access; domain rows do not rely on user ownership alone.
-Stock movements and purchase operations retain references to the actor who initiated them.
+Stock movements retain references to the actor and idempotent operation that initiated them.
 ```
 
 ## 6. Initial Table Design Candidates
@@ -147,13 +147,11 @@ Candidate list fields:
 - `shopping_lists`: `id`, `household_id`, `name`, `status`, `created_by_user_id`, `created_at`, `updated_at`, optional `archived_at`.
 - `shopping_list_items`: `id`, `household_id`, `shopping_list_id`, optional `inventory_item_id`, `name_snapshot`, `unit_label`, optional `category_id`, `requested_units`, `purchased_units`, `quantity_scale`, `version`, `created_at`, `updated_at`. Derive remaining quantity as `requested_units - purchased_units`; do not persist a redundant remainder balance.
 
-For a valid active line: purchased quantity cannot be negative, remaining quantity cannot be negative, and requested quantity must reconcile with purchased plus remaining quantity under the chosen line-item semantics. Exact behavior for edits after partial purchase must be specified.
+For a valid line: `requested_units > 0`, `purchased_units >= 0`, and `purchased_units <= requested_units`. Remaining quantity is derived as requested minus purchased. Exact behavior for edits after partial purchase is specified in Section 14.6 and remains subject to owner confirmation.
 
-### 6.6 shopping_purchase_operations
+### 6.6 Shopping purchase operation
 
-Candidate fields:
-- Purchase conversion is represented by a `mutation_operations` row with `operation_type = 'shopping_purchase'`; the operation result records the shopping line, purchased units, resulting remainder, and target inventory item.
-- `stock_movements.operation_id` links the ledger entry to the purchase operation.
+Purchase conversion is represented by a `mutation_operations` row with `operation_type = 'shopping_purchase'`; the operation result records the shopping line, purchased units, resulting remainder, and target inventory item. `stock_movements.operation_id` links the ledger entry to that operation.
 
 A purchase conversion must atomically claim the idempotency key, validate the item/list versions and remaining quantity, increase inventory balance, append the stock movement, persist the conversion result, and reduce the shopping remainder. Dependent writes must be gated on successful claim/guard conditions; a zero-row D1 UPDATE does not automatically abort a D1 batch. A replay returns the prior result without applying stock effects again.
 
