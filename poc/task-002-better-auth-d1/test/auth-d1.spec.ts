@@ -170,6 +170,8 @@ describe("Better Auth + local Cloudflare D1", () => {
       }),
     );
     expect(resetRequest.status).toBe(200);
+    const resetRows = await env.DB.prepare("SELECT identifier FROM verification").all();
+    console.info("POC verification identifiers", resetRows.results.map((row) => row.identifier));
     await waitOnExecutionContext(resetContext);
     for (let attempt = 0; attempt < 20 && !capturedResetUrl; attempt += 1) {
       await new Promise((resolve) => setTimeout(resolve, 25));
