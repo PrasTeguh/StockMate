@@ -33,5 +33,5 @@ jobs:
         run: npx --yes wrangler@4.20.0 d1 execute stockmate-db --local --persist-to .wrangler/state --file migrations/0001_stockmate_domain.sql
       - name: Install D1 workerd test dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
-      - name: Run Cloudflare D1 workerd integration tests
-        run: npm run test:d1
+      - name: Run unit and Cloudflare D1 workerd integration tests
+        run: npm test
