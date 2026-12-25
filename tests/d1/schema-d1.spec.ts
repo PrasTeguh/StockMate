@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { env } from "cloudflare:workers";
 import migration from "../../migrations/0002_stockmate_domain.sql?raw";
 import { restoreBackupToNewHousehold } from "../../src/database/backup-restore";
+import { createHouseholdWithOwner } from "../../src/database/household-creation";
 const now = 1_798_200_000_000;
 
 function splitMigration(source: string): string[] {
@@ -72,6 +73,46 @@ beforeEach(async () => {
 });
 
 describe("StockMate schema transaction guarantees on workerd D1", () => {
+
+
+  it("creates a household, its only initial Owner, and ten default categories atomically", async () => {
+    let next = 400;
+    const createId = () => `018bcfe5-6800-7000-8000-${String(next++).padStart(12, "0")}`;
+    const created = await createHouseholdWithOwner(env.DB, "Rumah bootstrap D1", "bootstrap-user", { nowMs: now, createId });
+    expect(created.seededCategoryCount).toBe(10);
+    const household = await env.DB.prepare("SELECT name FROM households WHERE id=?")
+      .bind(created.householdId).first<{ name: string }>();
+    const owner = await env.DB.prepare("SELECT role,status FROM household_memberships WHERE household_id=?")
+      .bind(created.householdId).first<{ role: string; status: string }>();
+    const counts = await env.DB.prepare("SELECT COUNT(*) AS total, SUM(is_default) AS defaults FROM categories WHERE household_id=?")
+      .bind(created.householdId).first<{ total: number; defaults: number }>();
+    expect(household?.name).toBe("Rumah bootstrap D1");
+    expect(owner).toEqual({ role: "owner", status: "active" });
+    expect(counts).toEqual({ total: 10, defaults: 10 });
+  });
+
+  it("rolls back household and Owner when default category seeding fails", async () => {
+    let next = 500;
+    const createId = () => `018bcfe5-6800-7000-8000-${String(next++).padStart(12, "0")}`;
+    await env.DB.prepare(`
+      CREATE TRIGGER fail_default_category_seed
+      BEFORE INSERT ON categories
+      WHEN NEW.name='Medicine'
+      BEGIN SELECT RAISE(ABORT,'forced category seed failure'); END
+    `).run();
+    try {
+      await expect(createHouseholdWithOwner(env.DB, "Rumah gagal", "bootstrap-failure-user", { nowMs: now, createId }))
+        .rejects.toThrow(/forced category seed failure/);
+    } finally {
+      await env.DB.prepare("DROP TRIGGER IF EXISTS fail_default_category_seed").run();
+    }
+    const household = await env.DB.prepare("SELECT COUNT(*) AS count FROM households WHERE name='Rumah gagal'")
+      .first<{ count: number }>();
+    const owner = await env.DB.prepare("SELECT COUNT(*) AS count FROM household_memberships WHERE user_id='bootstrap-failure-user'")
+      .first<{ count: number }>();
+    expect(household?.count).toBe(0);
+    expect(owner?.count).toBe(0);
+  });
 
   it("rolls back every restored row when a later insert fails in the same D1 batch", async () => {
     const sourceHousehold = "018bcfe5-6800-7000-8000-000000000101";
