@@ -3,44 +3,17 @@ import { env } from "cloudflare:workers";
 import { convertPurchase, mutateStock } from "../src/stock";
 
 beforeAll(async () => {
-  await env.DB.exec(`
-    CREATE TABLE IF NOT EXISTS poc_items (
-      item_id TEXT PRIMARY KEY,
-      household_id TEXT NOT NULL,
-      quantity REAL NOT NULL CHECK (quantity >= 0),
-      version INTEGER NOT NULL DEFAULT 1
-    );
-    CREATE TABLE IF NOT EXISTS poc_shopping_lines (
-      line_id TEXT PRIMARY KEY,
-      household_id TEXT NOT NULL,
-      item_id TEXT NOT NULL,
-      remaining_qty REAL NOT NULL CHECK (remaining_qty >= 0),
-      FOREIGN KEY (item_id) REFERENCES poc_items(item_id)
-    );
-    CREATE TABLE IF NOT EXISTS poc_operations (
-      operation_id TEXT PRIMARY KEY,
-      household_id TEXT NOT NULL,
-      idempotency_key TEXT NOT NULL,
-      nonce TEXT NOT NULL UNIQUE,
-      status TEXT NOT NULL CHECK (status IN ('pending', 'applied')),
-      UNIQUE (household_id, idempotency_key)
-    );
-    CREATE TABLE IF NOT EXISTS poc_stock_transactions (
-      transaction_id TEXT PRIMARY KEY,
-      operation_id TEXT NOT NULL UNIQUE,
-      household_id TEXT NOT NULL,
-      item_id TEXT NOT NULL,
-      delta REAL NOT NULL,
-      FOREIGN KEY (operation_id) REFERENCES poc_operations(operation_id),
-      FOREIGN KEY (item_id) REFERENCES poc_items(item_id)
-    );
-  `);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS poc_items (item_id TEXT PRIMARY KEY, household_id TEXT NOT NULL, quantity REAL NOT NULL CHECK (quantity >= 0), version INTEGER NOT NULL DEFAULT 1)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS poc_shopping_lines (line_id TEXT PRIMARY KEY, household_id TEXT NOT NULL, item_id TEXT NOT NULL, remaining_qty REAL NOT NULL CHECK (remaining_qty >= 0), FOREIGN KEY (item_id) REFERENCES poc_items(item_id))").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS poc_operations (operation_id TEXT PRIMARY KEY, household_id TEXT NOT NULL, idempotency_key TEXT NOT NULL, nonce TEXT NOT NULL UNIQUE, status TEXT NOT NULL CHECK (status IN ('pending', 'applied')), UNIQUE (household_id, idempotency_key))").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS poc_stock_transactions (transaction_id TEXT PRIMARY KEY, operation_id TEXT NOT NULL UNIQUE, household_id TEXT NOT NULL, item_id TEXT NOT NULL, delta REAL NOT NULL, FOREIGN KEY (operation_id) REFERENCES poc_operations(operation_id), FOREIGN KEY (item_id) REFERENCES poc_items(item_id))").run();
 });
 
 beforeEach(async () => {
-  await env.DB.exec(
-    "DELETE FROM poc_stock_transactions; DELETE FROM poc_operations; DELETE FROM poc_shopping_lines; DELETE FROM poc_items;",
-  );
+  await env.DB.prepare("DELETE FROM poc_stock_transactions").run();
+  await env.DB.prepare("DELETE FROM poc_operations").run();
+  await env.DB.prepare("DELETE FROM poc_shopping_lines").run();
+  await env.DB.prepare("DELETE FROM poc_items").run();
   await env.DB.prepare(
     "INSERT INTO poc_items (item_id, household_id, quantity, version) VALUES (?, ?, ?, ?)",
   )
