@@ -7,9 +7,9 @@ export interface PocEnv {
 }
 
 export function createAuth(env: PocEnv, ctx: ExecutionContext) {
-  const enqueuePocEmail = (kind: string, email: string, url: string) => {
-    // Test-only outbox. Return the promise so Better Auth can pass it to waitUntil.
-    return env.DB.prepare(
+  const enqueuePocEmail = async (kind: string, email: string, url: string): Promise<void> => {
+    // Test-only outbox. Return a void promise so Better Auth can pass it to waitUntil.
+    await env.DB.prepare(
       "INSERT INTO poc_email_outbox (kind, email, url) VALUES (?, ?, ?)",
     )
       .bind(kind, email, url)
