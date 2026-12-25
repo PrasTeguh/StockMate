@@ -1,16 +1,16 @@
 import { createUuidV7, isUuidV7 } from "./value-contracts";
 
 export const DEFAULT_CATEGORY_NAMES = [
-  "Food & Beverage",
-  "Kitchen Supplies",
-  "Cleaning Supplies",
-  "Personal Care",
-  "Medicine",
-  "Household Supplies",
-  "Baby Supplies",
-  "Pet Supplies",
-  "Electronics",
-  "Other",
+  "Makanan & Minuman",
+  "Perlengkapan Dapur",
+  "Perlengkapan Kebersihan",
+  "Perawatan Pribadi",
+  "Obat-obatan",
+  "Perlengkapan Rumah",
+  "Perlengkapan Bayi",
+  "Perlengkapan Hewan",
+  "Elektronik",
+  "Lainnya",
 ] as const;
 
 export interface HouseholdCreationOptions {
