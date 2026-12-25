@@ -1,6 +1,6 @@
 # TASK-003 — Physical Schema Draft Review
 
-**Status:** Draft on `task-003/database-schema-draft`; not approved for shared environments.
+**Status:** Physical schema draft validated in local CI on `task-003/database-schema-draft`; still requires final owner schema review and policy decisions before merge.
 
 ## Migration 0001
 `migrations/0001_stockmate_domain.sql` creates StockMate-owned domain tables. Better Auth tables are excluded and must be generated from the pinned Better Auth configuration as a separate reviewed migration.
@@ -19,6 +19,13 @@
 - Quantity scale is immutable after the first stock movement; inventory units cannot change while active shopping lines reference the item; linked shopping-line unit label and scale must match inventory.
 - Purchased shopping quantity is monotonic and cannot be reduced; requested quantity remains constrained to be at least purchased quantity.
 - Membership triggers prevent demoting, suspending, moving, or deleting the last active Owner. Owner transfer must activate the successor before demoting the current Owner.
+
+
+### Additional implementation notes
+- The transient `mutation_assertions` table converts zero-row optimistic updates into CHECK failures inside the same D1 batch. Successful batches delete their assertion rows; failed batches roll back all preceding writes.
+- SQL quantity and IDR columns enforce integer storage using `typeof(value)='integer'`, in addition to safe-integer bounds.
+- Multi-item operations are supported, with at most one stock movement per item per operation.
+- The household membership triggers prevent loss of the last active Owner. Household creation still must create the initial Owner atomically in Worker code.
 
 ### Review items before merge
 1. Ensure household creation inserts exactly one initial active Owner atomically.
