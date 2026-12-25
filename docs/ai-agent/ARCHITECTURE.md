@@ -384,7 +384,7 @@ A local SQLite-only test harness (not a Cloudflare D1 runtime) passed these case
 
 Observed test result: all five logic checks passed. These tests do not prove Cloudflare-specific D1 binding/runtime behavior.
 
-### Remaining blockers before TASK-002 can be marked DONE
+### Remaining blockers at the initial checkpoint (historical; superseded by Section 19)
 1. Run and record a minimal Better Auth + Workers + D1 proof-of-concept, including the D1 password-reset partial-failure behavior and all auth lifecycle tests.
 2. Run D1 integration tests for guarded stock updates and shopping conversion using actual D1 `batch()`/`RETURNING` semantics.
 3. Run a Worker/Static Assets route smoke test in the selected local toolchain.
