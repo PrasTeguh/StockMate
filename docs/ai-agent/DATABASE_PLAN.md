@@ -3,7 +3,7 @@
 **Project:** StockMate  
 **Canonical PRD:** [docs/PRD_STOCKMATE.md](../PRD_STOCKMATE.md) v3.1  
 **Architecture:** [ARCHITECTURE.md](./ARCHITECTURE.md) — TASK-002 DONE / LOCKED  
-**Task Status:** IN_PROGRESS — owner-approved DB-301–DB-319 policies; ordered Better Auth/domain migrations and local D1/workerd validation pass on an isolated draft branch; backup/restore validation and final owner review remain  
+**Task Status:** DONE / LOCKED — owner approved physical schema DB-301–DB-319 on 2026-12-26; PR #1 squash-merged to main (merge commit `2b1930bfe2ff6f970929207499c460f8574c691f`); final CI run 51854867198 PASS  
 **Phase:** 0 — Project Foundation  
 **Prepared:** 2026-12-25
 
@@ -558,11 +558,11 @@ Each migration must be immutable after shared-environment application. No remote
 
 ### 18.2 Physical schema and validation status
 
-- Ordered migrations `0001_better_auth.sql` and `0002_stockmate_domain.sql` exist on `task-003/database-schema-draft` and pass fresh local D1 migration execution.
+- Ordered migrations `0001_better_auth.sql` and `0002_stockmate_domain.sql` are merged to `main` and pass fresh local D1 migration execution.
 - Backup preflight rejects malformed JSON, unsupported schema versions, oversized payloads, duplicate IDs, invalid UUIDv7 IDs, cross-household rows, broken references, and prohibited auth/push-secret fields.
 - Restore execution remaps all portable IDs/references, assigns the restoring user as initial Owner, omits source identities and push subscriptions, and applies a bounded import in one D1 batch. D1/workerd failure injection verifies full rollback after a late insert error.
 - Household bootstrap creates a new household, exactly one initial active Owner, and ten Indonesian default categories in one D1 batch; D1/workerd integration tests verify both success and rollback.
-- Better Auth 1.7.31 migration is generated from the pinned `src/auth/schema-config.ts` and tested against local D1. Production auth config is not yet present to compare.
+- Better Auth 1.7.31 migration is generated from the pinned `src/auth/schema-config.ts` and tested against local D1. Its schema-affecting options were compared with the accepted TASK-002 POC; production-only email delivery/runtime wiring remains an implementation concern, not a schema blocker.
 - No remote D1, production secret, or Cloudflare deployment has been created.
 
-TASK-003 remains **IN_PROGRESS** pending final physical-schema owner acceptance and confirmation that the eventual production Better Auth configuration does not add schema-changing options/plugins.
+**TASK-003: DONE / LOCKED (2026-12-26).** The owner approved the physical schema and authorized merge. PR #1 was squash-merged to `main` as `2b1930bfe2ff6f970929207499c460f8574c691f`. Final CI run 51854867198 passed. Future changes to Better Auth schema-affecting plugins/options must regenerate and revalidate migration 0001; this is normal change control, not an open TASK-003 gate.
