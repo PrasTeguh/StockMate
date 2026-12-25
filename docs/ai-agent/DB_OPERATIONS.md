@@ -113,12 +113,12 @@ Admin cannot grant or modify Owner/Admin roles. Only Owner can transfer ownershi
 - Restore always creates a new household by default; it does not merge into or overwrite an existing household.
 - `restoreBackupToNewHousehold` prepares household, initial Owner membership, and all portable domain rows, then executes the complete plan in one D1 `batch()`. The current executor caps a single import at 200 source records to keep the atomic batch bounded; oversized imports are rejected before writes rather than split into non-atomic chunks. IDs and all foreign references are remapped to the new household. The authenticated restoring user becomes initial Owner and list creator; historical movement actor and operation references are nulled. Source memberships, auth identities, and push subscriptions are not restored. D1 batch rollback is relied on to prevent partial writes.
 - Retention is user-controlled local download; StockMate stores no backup copy in MVP.
-- Backup preflight, restore planning/execution, ID/reference remapping, ownership assignment, and single-batch execution tests are implemented. CI validation of the executor remains a completion gate.
+- Backup preflight, restore planning/execution, ID/reference remapping, ownership assignment, and single-batch execution tests are implemented. CI includes a D1/workerd failure-injection test for restore rollback.
 
 ## 11. Household creation and default category seed
 
 `createHouseholdWithOwner` in `src/database/household-creation.ts` inserts the household, exactly one initial active Owner, and the following ten household-scoped default categories in a single D1 batch:
-Food & Beverage; Kitchen Supplies; Cleaning Supplies; Personal Care; Medicine; Household Supplies; Baby Supplies; Pet Supplies; Electronics; Other.
+Makanan & Minuman; Perlengkapan Dapur; Perlengkapan Kebersihan; Perawatan Pribadi; Obat-obatan; Perlengkapan Rumah; Perlengkapan Bayi; Perlengkapan Hewan; Elektronik; Lainnya.
 
 Users may add custom categories; do not hard-delete a category referenced by inventory history. The helper and its one-batch plan are unit-tested; application routing/auth integration remains part of the Worker service layer.
 
