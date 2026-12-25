@@ -2,7 +2,7 @@ import sqlite3
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 MIGRATION = ROOT / "migrations" / "0001_stockmate_domain.sql"
 
 
