@@ -26,29 +26,28 @@
 - Evaluated TWA versus a native wrapper; TWA is preferred for the later APK milestone, with signed-app/Digital Asset Links validation deferred until domain and app identity exist.
 - Expanded architecture guidance for environment separation, secrets, observability, deployment, rollback, and validation boundaries.
 
-## TASK-002 Work in Progress
+## TASK-002 Current Status
 
-- Architecture documentation has been materially validated and updated in [ARCHITECTURE.md](./ARCHITECTURE.md).
-- Better Auth + D1 remains a candidate, not adopted: a minimal Workers + D1 runtime proof-of-concept is still required, especially for password reset/session revocation behavior under D1's lack of interactive transactions.
-- D1 atomicity patterns have documentation validation and local SQLite logic tests; actual D1 binding integration tests remain outstanding.
-- Workers Static Assets route behavior is documented against current Cloudflare docs; a local Wrangler route smoke test remains outstanding.
-- Architecture owner review/acceptance remains outstanding; TASK-003 stays blocked.
+- Architecture documentation and technical validation are complete for the proposed MVP baseline.
+- Isolated Better Auth 1.7.31 + local D1/workerd POC passed: TypeScript check, 10/10 tests, and Wrangler route smoke.
+- Password-reset failure injection confirmed the D1 recovery caveat: old password remains, database sessions are revoked, and the reset token is spent.
+- POC source remains isolated on this branch; no Cloudflare resource or production deployment was created.
+- Owner review/acceptance remains outstanding. TASK-003 remains BLOCKED until explicit architecture acceptance.
 
 ## Next Actions
 
-1. Build and run the minimal Better Auth + Workers + D1 proof-of-concept; test registration, login, logout/revocation, session expiry, CSRF/origin rejection, email verification/reset, and D1 password-reset failure behavior.
-2. Run actual D1 integration tests for guarded stock mutation and idempotent partial shopping conversion.
-3. Run Worker + Static Assets route smoke tests in the chosen local toolchain.
-4. Review and accept the architecture with the owner.
-5. Only after acceptance, unblock TASK-003 Database Planning.
+1. Owner reviews and explicitly accepts or rejects the Better Auth + D1 architecture and the observed password-reset recovery trade-off.
+2. Confirm session expiry/rotation policy and production email provider before implementation.
+3. If accepted, unblock TASK-003 Database Planning; if rejected, revise the authentication architecture first.
+4. Keep production resource creation and deployment deferred until their implementation/deployment tasks are approved.
 
 ## Known Open Decisions
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md), Sections 14–18. O-201 (Better Auth runtime proof-of-concept) is the current blocker. Quantity precision, money representation, detailed role permissions, backup/deletion policy, image-storage scope, and final CLI selection remain assigned to their appropriate later tasks.
+See [ARCHITECTURE.md](./ARCHITECTURE.md), Sections 14–18. O-201 local POC is PASS; owner acceptance and production email/bundle review remain pending. Quantity precision, money representation, detailed role permissions, backup/deletion policy, image-storage scope, and final CLI selection remain assigned to their appropriate later tasks.
 
 ## Scope Guardrails
 
-- No source code, database schema, migration, or deployment configuration has been implemented in this checkpoint.
+- No application source code, database schema, migration, or deployment configuration has been merged to main; the isolated POC source exists only on this dedicated branch.
 - No Cloudflare resources have been provisioned.
 - TASK-002 is a technical design and validation task, not the start of application coding.
 - All product features remain free; security rate limits are not product usage caps.
