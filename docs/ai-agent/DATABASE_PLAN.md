@@ -3,7 +3,7 @@
 **Project:** StockMate  
 **Canonical PRD:** [docs/PRD_STOCKMATE.md](../PRD_STOCKMATE.md) v3.1  
 **Architecture:** [ARCHITECTURE.md](./ARCHITECTURE.md) — TASK-002 DONE / LOCKED  
-**Task Status:** IN_PROGRESS — initial logical data model and database design constraints drafted  
+**Task Status:** IN_PROGRESS — PRD-mapped logical model, ERD, data dictionary, integrity/concurrency contracts, and recommended decision register drafted  
 **Phase:** 0 — Project Foundation  
 **Prepared:** 2026-12-25
 
@@ -103,7 +103,7 @@ Candidate fields:
 Candidate fields:
 - `id`, `household_id`, `user_id`.
 - `role` — constrained to `owner`, `admin`, `member`, `viewer`.
-- `status` — proposed `active`, `invited`, `suspended` only if invitation/lifecycle requirements need it.
+- `status` — `active`, `suspended`, or `left`; invitation lifecycle belongs in a separate table if email invitations are confirmed.
 - `joined_at`, `created_at`, `updated_at`.
 - Unique constraint on (`household_id`, `user_id`).
 - Indexes for user-to-household lookup and household membership listing.
@@ -120,7 +120,7 @@ Candidate fields:
 - `quantity_scale` — decimal scale exponent, proposed range 0–6, converting displayed decimal quantity to integer units.
 - API quantity inputs/outputs should be canonical decimal strings to avoid JavaScript floating-point drift; Worker domain code parses and validates them before binding safe integers.
 - `minimum_stock_units` — nullable non-negative integer using the same item scale; NULL means monitoring disabled, zero is valid.
-- `purchase_price_minor` and `currency_code` — optional current unit purchase price snapshot, proposed IDR by default; semantics and rounding require owner confirmation.
+- `purchase_price_idr` — optional current unit purchase price in whole IDR rupiah; per-unit meaning and rounding require owner confirmation.
 - `expiry_date` — nullable date-only ISO value (YYYY-MM-DD), not a UTC instant.
 - `version` — integer incremented on every successful balance-affecting or concurrency-relevant update.
 - `created_at`, `updated_at`, `archived_at`.
@@ -131,8 +131,8 @@ The scaled-integer approach is a candidate to preserve exact decimal arithmetic.
 
 Candidate fields:
 - `id`, `household_id`, `inventory_item_id`.
-- `actor_user_id`.
-- `movement_type` — `stock_in`, `stock_out`, `adjustment`, `shopping_purchase`.
+- `actor_user_id NULL` after an approved account-erasure/anonymization workflow.
+- `movement_type` — `stock_in`, `stock_out`, `purchase`, `adjustment`, `waste`, `return`.
 - `quantity_delta_units` — signed integer in the item's scale.
 - `quantity_before_units`, `quantity_after_units` — integer snapshots for auditability.
 - `source_type`, `source_id` — optional origin reference (for example purchase operation).
@@ -153,7 +153,7 @@ For a valid line: `requested_units > 0`, `purchased_units >= 0`, and `purchased_
 
 Purchase conversion is represented by a `mutation_operations` row with `operation_type = 'shopping_purchase'`; the operation result records the shopping line, purchased units, resulting remainder, and target inventory item. `stock_movements.operation_id` links the ledger entry to that operation.
 
-A purchase conversion must atomically claim the idempotency key, validate the item/list versions and remaining quantity, increase inventory balance, append the stock movement, persist the conversion result, and reduce the shopping remainder. Dependent writes must be gated on successful claim/guard conditions; a zero-row D1 UPDATE does not automatically abort a D1 batch. A replay returns the prior result without applying stock effects again.
+A purchase conversion must atomically claim the idempotency key, validate the item/list versions and remaining quantity, increase inventory balance, append the stock movement, persist the conversion result, and increase `purchased_units` on the shopping line; remaining quantity is derived. Dependent writes must be gated on successful claim/guard conditions; a zero-row D1 UPDATE does not automatically abort a D1 batch. A replay returns the prior result without applying stock effects again.
 
 ### 6.7 mutation_operations
 
@@ -172,7 +172,7 @@ Candidate fields:
 - `id`, `user_id`, optional `household_id`.
 - `notification_type`, `title`, `body` or structured payload.
 - `read_at`, `created_at`.
-- Optional unique `event_key` to prevent duplicate notification generation.
+- Required unique `event_key` per user to prevent duplicate notification generation; retention remains an owner decision.
 
 Sensitive household data should not be unnecessarily copied into notification text or push payloads.
 
@@ -180,8 +180,9 @@ Sensitive household data should not be unnecessarily copied into notification te
 
 Candidate fields:
 - `id`, `user_id`, optional device label/platform metadata.
-- `endpoint`, `p256dh_key`, `auth_key`.
+- `endpoint_hash`, `endpoint_ciphertext`, `keys_ciphertext`, `encryption_key_version`.
 - `created_at`, `updated_at`, `last_success_at`, `last_failure_at`, `revoked_at`.
+- Never persist plaintext push endpoint/key material if application-layer encryption is selected.
 
 Endpoint and encryption keys are credentials. Restrict access, never log them, and remove or revoke invalid subscriptions. Endpoint uniqueness and encrypted-at-rest handling must be reviewed for the selected storage/security model.
 
