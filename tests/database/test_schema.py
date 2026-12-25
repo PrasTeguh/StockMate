@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-MIGRATION = ROOT / "migrations" / "0001_stockmate_domain.sql"
+MIGRATION = ROOT / "migrations" / "0002_stockmate_domain.sql"
 
 
 class StockMateSchemaTests(unittest.TestCase):
