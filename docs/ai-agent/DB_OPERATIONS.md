@@ -108,10 +108,10 @@ Admin cannot grant or modify Owner/Admin roles. Only Owner can transfer ownershi
 - MVP exports are explicitly initiated by an authenticated, authorized household member and streamed/downloaded as versioned JSON.
 - Do not persist server-side backup copies or create backup-retention jobs in MVP.
 - Export only domain data needed to reconstruct a household; exclude Better Auth users/credentials, sessions, verification/reset tokens, push endpoints/keys/ciphertext, Worker secrets, and other secrets.
-- Restore validates the complete document before any writes: supported format/version, size limits, shape/types, canonical numeric values, unique IDs/references, and internal household consistency.
+- Restore preflight validates the complete document before any writes: supported format/version, size limits, collection shapes, UUIDv7 IDs, global ID uniqueness, cross-household isolation, category/location/item/list references, absence of non-portable mutation-operation references, and prohibited auth/push-secret fields. Canonical numeric and per-column domain validation remains required at the restore executor boundary.
 - Reject malformed, unsupported-version, oversized, or cross-household/reference-inconsistent input before applying writes.
 - Restore always creates a new household by default; it does not merge into or overwrite an existing household.
-- Restore writes must be atomic or use a resumable staging/import design that cannot expose partially restored data. Re-map domain IDs and references to the new household; do not restore auth identities or push subscriptions.
+- Restore writes must be atomic or use a resumable staging/import design that cannot expose partially restored data. Re-map domain IDs and references to the new household; assign the authenticated restoring user as its initial Owner; do not restore source memberships, auth identities, actor identities, or push subscriptions.
 - Retention is user-controlled local download; StockMate stores no backup copy in MVP.
 - Backup/restore validation code and tests remain a TASK-003 completion gate.
 
