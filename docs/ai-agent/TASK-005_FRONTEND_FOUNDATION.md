@@ -28,7 +28,7 @@ This task does not implement production authentication, online inventory workflo
 ## 3. Current implementation
 
 - `public/`: PWA entry document, static stylesheet, manifest, and Service Worker.
-- `src/frontend/`: app bootstrap, router, theme preference, and reusable DOM component primitives.
+- `public/js/`: browser-delivered app bootstrap, router, theme preference, and reusable DOM component primitives.
 - Worker API namespace remains explicitly separated from static asset delivery.
 - Routes are presentation placeholders only until screen-level Figma inspection and their owning tasks.
 
