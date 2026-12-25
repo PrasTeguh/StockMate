@@ -181,6 +181,8 @@ export function validateBackupDocument(
   for (const name of COLLECTIONS) {
     assertCollection(document.data[name], name, document.household.id);
   }
+  assertGlobalIdUniqueness(document.data);
+  assertRelationshipIntegrity(document.data);
 
   return document as unknown as StockMateBackupV1;
 }
