@@ -3,7 +3,7 @@
 **Project:** StockMate  
 **Canonical PRD:** [docs/PRD_STOCKMATE.md](../PRD_STOCKMATE.md) v3.1  
 **Architecture:** [ARCHITECTURE.md](./ARCHITECTURE.md) — TASK-002 DONE / LOCKED  
-**Task Status:** IN_PROGRESS — PRD-mapped logical model, ERD, data dictionary, integrity/concurrency contracts, and recommended decision register drafted  
+**Task Status:** IN_PROGRESS — owner-approved database design baseline; physical schema, ordered migrations, and local D1/workerd validation in progress  
 **Phase:** 0 — Project Foundation  
 **Prepared:** 2026-12-25
 
@@ -484,25 +484,25 @@ Required contract:
 - Account/household deletion behavior preserves or anonymizes ledger history according to approved retention policy.
 - Restore rejects malformed, unsupported-version, cross-household and oversized payloads before applying changes.
 
-## 16. DB-301 to DB-313 — Recommended Decision Register
+## 16. DB-301 to DB-313 — Decision Register
 
-These are engineering recommendations, not owner-approved product changes. Items marked **OWNER INPUT** require explicit confirmation before the physical schema/migrations are locked.
+The owner approved the proposed database baseline on 2026-12-25. The approvals below freeze the design direction for physical-schema drafting; they do not waive remaining technical validation or the explicitly deferred retention/permission details.
 
 | ID | Recommendation | Status |
 |---|---|---|
-| DB-301 | Allow 0–6 decimal places per item; choose scale when item is created and freeze after first movement. | OWNER INPUT: precision/maximum quantity |
-| DB-302 | Store quantities as scaled INTEGER; API uses canonical decimal strings; no floating-point stock arithmetic. | RECOMMENDED |
-| DB-303 | Store optional current unit purchase price in whole IDR rupiah; snapshot optional unit/total price on purchase movements. | OWNER INPUT: confirm price means per-unit and whether price is required |
-| DB-304 | UUIDv7 text IDs for StockMate domain rows; Better Auth IDs remain provider-generated. | RECOMMENDED |
-| DB-305 | UTC epoch milliseconds INTEGER; expiry as ISO date-only TEXT. | RECOMMENDED |
-| DB-306 | Remaining shopping quantity is derived; purchased cannot exceed requested; requested may increase but cannot be edited below purchased. | OWNER INPUT: confirm edit semantics |
-| DB-307 | Unique idempotency scope is household + actor + operation type + key; permanent identity for stock-affecting operations; fingerprint protects payload. | RECOMMENDED |
-| DB-308 | Persist Owner/Admin/Member/Viewer role enum; enforce membership in Worker; defer exact permission matrix and invitations until Family Sharing contract. | OWNER INPUT: role actions/ownership transfer before Family Sharing |
-| DB-309 | Archive household/items/lists; preserve stock ledger; account deletion nulls actor references only after policy approval. | OWNER INPUT: retention, deletion, sole-owner handling |
-| DB-310 | Versioned domain-only JSON; exclude auth and push secrets; recommended restore-to-new-household default. | OWNER INPUT: new/merge/replace semantics |
-| DB-311 | Dedupe notifications by user + event key; retain read/unread; expiry/retention period to be decided. | OWNER INPUT: retention and event types |
-| DB-312 | Store push subscription endpoint/keys encrypted at application layer with versioned key, or document platform-at-rest-only alternative. | SECURITY REVIEW: key management approach |
-| DB-313 | Normalize categories and storage locations as household-scoped tables; seed PRD default categories per household. | RECOMMENDED |
+| DB-301 | Allow 0–6 decimal places per item; choose scale when item is created and freeze after first movement. | OWNER APPROVED (2026-12-25) |
+| DB-302 | Store quantities as scaled INTEGER; API uses canonical decimal strings; no floating-point stock arithmetic. | APPROVED BASELINE |
+| DB-303 | Store optional current per-unit purchase price in whole IDR rupiah; price is optional; snapshot optional unit/total price on purchase movements. | OWNER APPROVED (2026-12-25) |
+| DB-304 | UUIDv7 text IDs for StockMate domain rows; Better Auth IDs remain provider-generated. | APPROVED BASELINE |
+| DB-305 | UTC epoch milliseconds INTEGER; expiry as ISO date-only TEXT. | APPROVED BASELINE |
+| DB-306 | Remaining shopping quantity is derived; purchased cannot exceed requested; requested may increase but cannot be edited below purchased. | OWNER APPROVED (2026-12-25) |
+| DB-307 | Unique idempotency scope is household + actor + operation type + key; permanent identity for stock-affecting operations; fingerprint protects payload. | APPROVED BASELINE |
+| DB-308 | Persist Owner/Admin/Member/Viewer role enum; enforce membership in Worker; defer exact permission matrix and invitations until Family Sharing contract. | OWNER APPROVED DIRECTION; PERMISSION MATRIX DEFERRED |
+| DB-309 | Archive household/items/lists; preserve stock ledger; account deletion nulls actor references only after policy approval. | OWNER APPROVED ARCHIVE/LEDGER BASELINE; RETENTION & ACCOUNT DELETION DEFERRED |
+| DB-310 | Versioned domain-only JSON; exclude auth and push secrets; restore creates a new household by default; merge/replace are not implicit. | OWNER APPROVED (2026-12-25) |
+| DB-311 | Dedupe notifications by user + event key; retain read/unread; expiry/retention period to be decided. | OWNER APPROVED DEDUPE BASELINE; RETENTION DEFERRED |
+| DB-312 | Encrypt push subscription endpoint/keys at application layer with AES-GCM and a versioned Worker secret; never log plaintext. | OWNER APPROVED SECURITY BASELINE; KEY ROTATION/OPERATIONS TO VALIDATE |
+| DB-313 | Normalize categories and storage locations as household-scoped tables; seed PRD default categories per household. | APPROVED BASELINE |
 
 ## 17. Proposed Migration Sequence (Planning Only)
 
@@ -529,15 +529,14 @@ Each migration must be immutable after shared-environment application, tested on
 - Identified an important gap between the POC happy-path purchase conversion and the production-grade rollback/concurrency contract; added required tests.
 - Defined proposed migration ordering without provisioning resources or committing SQL migrations.
 
-**Still required before TASK-003 can be locked**
-1. Owner confirmation of DB-301 quantity precision/range.
-2. Owner confirmation of DB-303 purchase-price meaning and optionality.
-3. Owner confirmation of DB-306 shopping-line edit semantics.
-4. Owner confirmation of DB-309 account/household retention and deletion behavior.
-5. Owner confirmation of DB-310 restore semantics.
-6. Owner confirmation of DB-311 notification retention.
-7. Security decision for DB-312 push-subscription encryption.
-8. Detailed role permission matrix before Family Sharing backend.
-9. Final physical schema review, SQL migrations, and D1/workerd integration tests after the owner-dependent semantics are settled.
+**Remaining before TASK-003 can be locked**
+1. Finalize physical table definitions, column types, constraints, indexes, and composite household foreign keys.
+2. Validate UUIDv7 generation, quantity bounds/overflow, and all integer money semantics in Worker code/tests.
+3. Finalize account/household retention, deletion, and last-owner behavior before destructive lifecycle implementation.
+4. Define notification event catalogue and retention period before notification cleanup jobs.
+5. Complete the detailed role permission matrix and invitation/ownership-transfer lifecycle before Family Sharing backend implementation.
+6. Validate AES-GCM key provisioning, rotation, access boundaries, and recovery procedure for push subscriptions.
+7. Draft ordered SQL migrations and run fresh-database, upgrade, failure-injection, stale-version, and concurrency tests against local D1/workerd.
+8. Review the final physical schema and obtain explicit owner acceptance before marking TASK-003 DONE / LOCKED.
 
-TASK-003 remains **IN_PROGRESS**. No production database, migration, or Cloudflare resource has been created.
+TASK-003 remains **IN_PROGRESS**. The owner-approved baseline is frozen for schema drafting. No production database or Cloudflare resource has been created; local migration drafts and validation are the next execution stage.
