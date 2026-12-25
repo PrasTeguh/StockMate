@@ -159,6 +159,79 @@ class StockMateSchemaTests(unittest.TestCase):
                 (self.now,),
             )
 
+
+    def test_zero_row_assertion_aborts_transaction_and_rolls_back_prior_inventory_update(self):
+        self.insert_item("i1")
+        self.insert_operation("op1")
+        self.db.commit()
+        self.db.execute("BEGIN")
+        self.db.execute(
+            "UPDATE inventory_items SET quantity_units=5,version=version+1 WHERE id='i1' AND version=1"
+        )
+        self.db.execute(
+            """INSERT INTO mutation_assertions
+               (household_id,operation_id,step_key,affected_rows,created_at)
+               VALUES('h1','op1','inventory-update',changes(),?)""",
+            (self.now,),
+        )
+        self.db.execute(
+            "UPDATE shopping_list_items SET purchased_units=1 WHERE id='missing-line'"
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO mutation_assertions
+                   (household_id,operation_id,step_key,affected_rows,created_at)
+                   VALUES('h1','op1','shopping-update',changes(),?)""",
+                (self.now,),
+            )
+        self.db.rollback()
+        quantity, version = self.db.execute(
+            "SELECT quantity_units,version FROM inventory_items WHERE id='i1'"
+        ).fetchone()
+        self.assertEqual((quantity, version), (0, 1))
+        self.assertEqual(
+            self.db.execute("SELECT COUNT(*) FROM mutation_assertions").fetchone()[0], 0
+        )
+
+    def test_failure_after_movement_insert_rolls_back_inventory_and_ledger(self):
+        self.insert_item("i1")
+        self.insert_operation("op1")
+        self.db.commit()
+        self.db.execute("BEGIN")
+        self.db.execute(
+            "UPDATE inventory_items SET quantity_units=7,version=version+1 WHERE id='i1' AND version=1"
+        )
+        self.db.execute(
+            """INSERT INTO mutation_assertions
+               (household_id,operation_id,step_key,affected_rows,created_at)
+               VALUES('h1','op1','inventory-update',changes(),?)""",
+            (self.now,),
+        )
+        self.db.execute(
+            """INSERT INTO stock_movements
+               (id,household_id,inventory_item_id,operation_id,movement_type,
+                quantity_delta_units,quantity_before_units,quantity_after_units,created_at)
+               VALUES('sm1','h1','i1','op1','stock_in',7,0,7,?)""",
+            (self.now,),
+        )
+        self.db.execute(
+            "UPDATE shopping_list_items SET purchased_units=1 WHERE id='missing-line'"
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO mutation_assertions
+                   (household_id,operation_id,step_key,affected_rows,created_at)
+                   VALUES('h1','op1','shopping-update',changes(),?)""",
+                (self.now,),
+            )
+        self.db.rollback()
+        self.assertEqual(
+            self.db.execute("SELECT quantity_units,version FROM inventory_items WHERE id='i1'").fetchone(),
+            (0, 1),
+        )
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM stock_movements").fetchone()[0], 0)
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM mutation_assertions").fetchone()[0], 0)
+
     def test_idempotency_scope_unique(self):
         self.insert_operation("op1")
         with self.assertRaises(sqlite3.IntegrityError):
