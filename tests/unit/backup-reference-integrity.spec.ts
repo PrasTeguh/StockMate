@@ -5,7 +5,7 @@ const householdId = "018bcfe5-6800-7000-8000-000000000001";
 const itemId = "018bcfe5-6800-7000-8000-000000000002";
 const foreignId = "018bcfe5-6800-7000-8000-000000000099";
 
-function backup() {
+function backup(): any {
   return {
     schema_version: 1,
     exported_at: "2026-12-25T10:00:00.000Z",
