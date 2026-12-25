@@ -6,7 +6,8 @@
   "scripts": {
     "test:d1": "vitest run tests/d1",
     "test:unit": "vitest run tests/unit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.0.0",
