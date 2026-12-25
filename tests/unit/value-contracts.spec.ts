@@ -43,7 +43,7 @@ describe("UUIDv7 contract", () => {
   it("embeds the millisecond timestamp and RFC version/variant bits", () => {
     const id = createUuidV7(1_798_200_000_123);
     expect(isUuidV7(id)).toBe(true);
-    expect(id.replaceAll("-", "").slice(0, 12)).toBe("019b4e5a807b");
+    expect(id.replaceAll("-", "").slice(0, 12)).toBe("01a2ad127e7b");
   });
 
   it("rejects timestamps outside the UUIDv7 field", () => {
