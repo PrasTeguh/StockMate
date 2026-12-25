@@ -26,7 +26,7 @@ export interface BackupValidationOptions {
   expectedHouseholdId?: string;
 }
 
-const SENSITIVE_KEY = /(?:password|credential|session|verification|reset.?token|push.?subscription|endpoint|private.?key|secret|ciphertext|encryption.?key)/i;
+const SENSITIVE_KEY = /(?:auth|password|credential|session|verification|token|push|endpoint|private.?key|secret|ciphertext|encryption.?key)/i;
 const UUID_V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -76,8 +76,8 @@ export function validateBackupDocument(
   options: BackupValidationOptions = {},
 ): StockMateBackupV1 {
   let document: unknown = input;
+  const maxBytes = options.maxBytes ?? MAX_BACKUP_BYTES;
   if (typeof input === "string") {
-    const maxBytes = options.maxBytes ?? MAX_BACKUP_BYTES;
     if (new TextEncoder().encode(input).byteLength > maxBytes) {
       throw new RangeError("backup exceeds the maximum allowed size");
     }
@@ -85,6 +85,16 @@ export function validateBackupDocument(
       document = JSON.parse(input) as unknown;
     } catch {
       throw new TypeError("backup must contain valid JSON");
+    }
+  } else {
+    let serialized: string | undefined;
+    try {
+      serialized = JSON.stringify(input);
+    } catch {
+      throw new TypeError("backup must be a serializable JSON document");
+    }
+    if (!serialized || new TextEncoder().encode(serialized).byteLength > maxBytes) {
+      throw new RangeError("backup exceeds the maximum allowed size");
     }
   }
 
