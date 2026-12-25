@@ -1,8 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { env } from "cloudflare:workers";
-import { readFile } from "node:fs/promises";
-
-const migration = await readFile(new URL("../../migrations/0001_stockmate_domain.sql", import.meta.url), "utf8");
+import migration from "../../migrations/0001_stockmate_domain.sql?raw";
 const now = 1_798_200_000_000;
 
 beforeAll(async () => {
