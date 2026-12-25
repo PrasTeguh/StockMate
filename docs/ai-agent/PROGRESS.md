@@ -9,7 +9,7 @@
 - **TASK-001 — PRD Analysis:** DONE / LOCKED (owner approved on 2026-12-25).
 - **TASK-002 — Technical Architecture:** DONE / LOCKED — owner approved Better Auth + D1 and accepted the POC-confirmed password-reset recovery trade-off on 2026-12-25.
 - **TASK-003 — Database Planning:** DONE / LOCKED — physical schema DB-301–DB-319 approved by owner on 2026-12-26; PR #1 squash-merged to `main` as `2b1930bfe2ff6f970929207499c460f8574c691f`; latest CI passed.
-- **TASK-004 — GitHub Repository Setup:** IN_PROGRESS — starting repository structure, source folders, branch strategy, and README review.
+- **TASK-004 — GitHub Repository Setup:** IN_PROGRESS — README, repository layout/conventions, Node/npm scripts, Wrangler Worker metadata, ignore/editor settings, PR template, and task-branch CI triggers implemented on `task-004/repository-setup`; PR #2 is Draft and CI is running.
 - **Application implementation:** Not started.
 - **Production Cloudflare resources/deployment:** Not created.
 
@@ -43,6 +43,16 @@
 - Final post-documentation CI: [run 51854867198](https://github.com/PrasTeguh/StockMate/actions/runs/51854867198) — PASS.
 - Validation: 11 SQLite integrity tests, ordered Better Auth + StockMate D1 migrations, strict Worker TypeScript, and 37 Vitest/workerd/unit tests across 9 files.
 - TASK-003 is DONE / LOCKED. No remote D1, production secrets, or deployment were created.
+
+## TASK-004 Current Checkpoint — 2026-12-26
+
+- Created `README.md` with product baseline, approved stack, repository tree, local setup commands, and contribution workflow.
+- Added `docs/ai-agent/REPOSITORY_SETUP.md` covering folder responsibilities, toolchain, branch naming, PR workflow, local D1 safety, repository hygiene, and acceptance criteria.
+- Normalized package metadata to `stockmate`, documented Node.js 22+, and added local Wrangler dev and D1 migration scripts.
+- Updated `wrangler.jsonc` with StockMate Worker name/entrypoint, `nodejs_compat`, compatibility date, D1 migration directory, and placeholder local database ID.
+- Added `.gitignore`, `.editorconfig`, and `.github/pull_request_template.md`.
+- Generalized CI to run on main/task/fix branches and pull requests touching project code, tests, migrations, docs, and tooling.
+- Opened [Draft PR #2](https://github.com/PrasTeguh/StockMate/pull/2). CI run [51855745307](https://github.com/PrasTeguh/StockMate/actions/runs/51855745307) is still in progress; do not mark TASK-004 done or merge until it passes and owner reviews the setup.
 
 ## TASK-003 Current Checkpoint
 
