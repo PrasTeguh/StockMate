@@ -50,7 +50,7 @@
 
 ## 5. Latest validation
 
-**PASS:** [GitHub Actions run 51793203909](https://github.com/PrasTeguh/StockMate/actions/runs/51793203909)
+**PASS:** [GitHub Actions run 51793490434](https://github.com/PrasTeguh/StockMate/actions/runs/51793490434)
 
 Completed steps:
 1. SQLite schema regression tests.
@@ -58,7 +58,7 @@ Completed steps:
 3. Apply StockMate domain migration to local D1.
 4. Install D1/workerd test dependencies.
 5. Strict Worker TypeScript check.
-6. All 32 Vitest/workerd/unit tests across 8 test files, including backup ID/reference integrity, restore remapping/ownership, and a D1 rollback failure-injection test.
+6. All 35 Vitest/workerd/unit tests across 9 test files, including backup ID/reference integrity, restore remapping/ownership, and a D1 rollback failure-injection test.
 
 This proves the pinned local toolchain and tested schema contracts only. It does not prove remote/production D1 behavior. No remote D1, production Cloudflare resource, production secret, or deployment has been created.
 
