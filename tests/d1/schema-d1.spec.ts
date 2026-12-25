@@ -3,8 +3,34 @@ import { env } from "cloudflare:workers";
 import migration from "../../migrations/0001_stockmate_domain.sql?raw";
 const now = 1_798_200_000_000;
 
+function splitMigration(source: string): string[] {
+  const withoutComments = source
+    .split("\\n")
+    .filter((line) => !line.trimStart().startsWith("--"))
+    .join("\\n");
+  const statements: string[] = [];
+  let current = "";
+  let inTrigger = false;
+
+  for (const char of withoutComments) {
+    current += char;
+    if (!inTrigger && /^\\s*CREATE\\s+TRIGGER\\b/i.test(current)) inTrigger = true;
+    if (char === ";") {
+      const statement = current.trim().slice(0, -1).trim();
+      if (statement) {
+        if (!/^PRAGMA\\s+foreign_keys\\s*=/i.test(statement)) statements.push(statement);
+      }
+      if (!inTrigger || /\\bEND\\s*$/i.test(statement)) inTrigger = false;
+      current = "";
+    }
+  }
+  if (current.trim()) throw new Error("Unterminated SQL migration statement");
+  return statements;
+}
+
 beforeAll(async () => {
-  await env.DB.exec(migration);
+  const statements = splitMigration(migration);
+  await env.DB.batch(statements.map((statement) => env.DB.prepare(statement)));
 });
 
 beforeEach(async () => {
