@@ -412,4 +412,4 @@ The proof-of-concept is isolated on branch `poc/task-002-better-auth-d1`; no app
 ### Limits and owner decision
 - This does not validate remote/production D1, production email delivery, production bundle size, rate-limit tuning, session expiry/rotation policy, or physical-device Web Push.
 - Better Auth + D1 remains the preferred candidate, not yet adopted. Owner must explicitly accept the reset-failure recovery trade-off and confirm remaining session/email policy before TASK-003 is unblocked.
-- Detailed evidence: [POC RESULTS](../poc/task-002-better-auth-d1/RESULTS.md) on the POC branch. Source code remains isolated from `main`.
+- Detailed evidence: [POC RESULTS](https://github.com/PrasTeguh/StockMate/blob/poc/task-002-better-auth-d1/poc/task-002-better-auth-d1/RESULTS.md) on the POC branch. Source code remains isolated from `main`.
