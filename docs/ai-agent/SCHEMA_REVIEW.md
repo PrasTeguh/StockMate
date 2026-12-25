@@ -1,6 +1,6 @@
 # TASK-003 — Physical Schema Draft Review
 
-**Status:** Engineering schema, backup-document and cross-reference validation, local migration execution, and CI pass. DB-314–DB-319 policies are owner-approved (2026-12-25). Restore execution and household bootstrap (including D1 rollback tests) are implemented and passing CI. Final physical-schema acceptance by the owner is the sole TASK-003 closure gate. This branch is intentionally unmerged.
+**Status:** DONE / LOCKED (2026-12-26). Owner approved the physical schema; PR #1 was squash-merged to `main` as `2b1930bfe2ff6f970929207499c460f8574c691f`. Final CI run 51854867198 passed. This document is the review record for the merged schema baseline.
 
 ## 1. Ordered migrations
 
@@ -62,11 +62,13 @@ Completed steps:
 
 This proves the pinned local toolchain and tested schema contracts only. It does not prove remote/production D1 behavior. No remote D1, production Cloudflare resource, production secret, or deployment has been created.
 
-## 6. Remaining gate before merge and TASK-003 lock
+## 6. Closure record and implementation boundaries
 
-1. Obtain explicit owner acceptance of the physical schema. The restore executor (including its 200-record atomic-batch cap), household bootstrap helper, category seed, and migration ordering have completed code review and are covered by passing unit and D1/workerd tests.
-2. Keep DB-314–DB-319 application workflows in their relevant implementation tasks; this schema task records the approved policies and database invariants, not the full application services.
+- Physical schema approval: **PASS — owner approved 2026-12-26**.
+- Pull request: [PR #1](https://github.com/PrasTeguh/StockMate/pull/1), squash-merged to `main`.
+- Merge commit: `2b1930bfe2ff6f970929207499c460f8574c691f`.
+- Final validation: [CI run 51854867198](https://github.com/PrasTeguh/StockMate/actions/runs/51854867198) — PASS, including 11 SQLite tests, ordered local D1 migrations, strict Worker TypeScript, and 37 Vitest/workerd/unit tests across 9 files.
+- DB-314–DB-319 application workflows remain assigned to their relevant implementation tasks; this schema task records the approved policies and database invariants, not all application services.
+- No remote D1, production secrets, or deployment are part of TASK-003.
 
-The branch is synchronized with current `main` (0 commits behind). The latest CI run 51795374226 passes the complete ordered migrations, SQLite integrity tests, strict Worker TypeScript, and all 37 Vitest/workerd/unit tests across 9 files.
-
-**TASK-003 remains IN_PROGRESS solely pending explicit owner acceptance of the physical schema.** No remote D1, production secrets, or deployment are part of this task.
+**TASK-003: DONE / LOCKED.** Changes to the accepted schema must use reviewed follow-up migrations; do not edit an already-applied migration in place.
