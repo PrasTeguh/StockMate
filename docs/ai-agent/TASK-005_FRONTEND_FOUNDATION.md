@@ -53,7 +53,7 @@ The official Figma URL is recorded above and remains the visual source of truth.
 | Service Worker caches app shell/static assets only | Implemented; tests/review required |
 | Worker API namespace cannot fall through to SPA HTML | Implemented |
 | Figma frame/token-to-code mapping is verified | BLOCKED by Figma MCP rate limit |
-| CI and typecheck pass | Pending CI |
+| CI and typecheck pass | PASS — CI run 51866608631 |
 | Owner review and PR merge | Pending |
 
 ## 6. Explicit exclusions
