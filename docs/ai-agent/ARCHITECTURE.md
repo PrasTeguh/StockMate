@@ -317,10 +317,10 @@ Do not introduce Durable Objects until a prototype demonstrates a material UX be
 ## 15. TASK-002 Acceptance Criteria
 
 TASK-002 is not DONE until:
-1. Workers + Static Assets route split is validated against Cloudflare's current routing specification; a local/deployed route smoke test remains pending runtime setup.
-2. Authentication candidate is tested in a minimal Workers + D1 proof-of-concept or replaced with a documented alternative. **NOT YET MET.**
-3. Cookie/session security and CSRF protections are reviewed from current Better Auth documentation; register/login/logout/revocation runtime tests remain part of the auth proof-of-concept. **PARTIALLY MET.**
-4. D1 batch and conditional update semantics are validated against current Cloudflare documentation; local SQLite logic tests pass, but a D1 integration test remains pending. **PARTIALLY MET.**
+1. Workers + Static Assets route split is validated against Cloudflare's current routing specification and a local Wrangler smoke test. **MET IN LOCAL POC.**
+2. Better Auth + D1 candidate is tested in an isolated Workers + local D1 proof-of-concept. **MET IN LOCAL POC; owner acceptance remains pending.**
+3. Cookie/session security and CSRF protections are reviewed; registration, email verification, login, session read, logout/revocation, and untrusted-Origin rejection tests pass. Session expiry/rotation policy remains an owner/security decision. **MET FOR POC SCOPE.**
+4. D1 batch and conditional update semantics are validated against current Cloudflare documentation; local D1/workerd integration tests pass for guarded updates, concurrency, partial purchase conversion, idempotency, and invalid quantities. **MET IN LOCAL POC; production/remote D1 remains untested.**
 5. MVP refresh-first transport is selected with a documented rationale; DO/WebSockets are excluded until measured need. **MET AT ARCHITECTURE LEVEL.**
 6. Web Push lifecycle and Android/iOS support constraints are validated from platform documentation; physical-device QA remains pending. **MET AT DOCUMENTATION LEVEL.**
 7. TWA is preferred over a custom wrapper for the later APK milestone, with signed-app/Digital Asset Links validation explicitly deferred until domain and app identity exist. **MET AT ARCHITECTURE LEVEL.**
@@ -332,7 +332,7 @@ TASK-002 is not DONE until:
 
 | ID | Decision / validation | Owner / task |
 |---|---|---|
-| O-201 | Better Auth Workers/D1 compatibility, bundle, register/login/logout, CSRF, session revocation, email verification/reset, and D1 password-reset failure mode | TASK-002 proof-of-concept; BLOCKING |
+| O-201 | Better Auth Workers/D1 compatibility, bundle, register/login/logout, CSRF, session revocation, email verification/reset, and D1 password-reset failure mode | Local POC PASS; owner acceptance and production email/bundle review remain pending |
 | O-202 | Session lifetime, rotation, CSRF, recovery | TASK-002 + owner confirmation |
 | O-203 | Refresh-first MVP selected; revisit polling interval or DO/WebSockets only if measured UX requires it | TASK-002 architecture choice; monitor in QA |
 | O-204 | Web Push support matrix documented; physical Android/iOS/browser QA | TASK-901 / device QA |
@@ -406,11 +406,12 @@ An isolated proof-of-concept harness has been added on branch `poc/task-002-bett
 
 ### Execution status and limits
 - The POC source/config/test harness is committed to the isolated branch.
-- Package installation and test execution have **not yet completed in this environment**. The local npm registry metadata request timed out, so there is no verified Vitest, TypeScript, Better Auth, or Miniflare execution result to report.
-- The stock conversion SQL was independently exercised against local SQLite in-memory to check the partial purchase and duplicate-idempotency path. This is a SQL logic check only; it is not Cloudflare D1/workerd verification.
-- The branch workflow has been added, but no GitHub Actions run has been observed yet. Do not treat the workflow file as a passing CI result.
+- GitHub Actions run [51752108461](https://github.com/PrasTeguh/StockMate/actions/runs/51752108461) completed successfully: TypeScript check PASS, 10/10 Vitest tests PASS, and Wrangler local route smoke PASS.
+- Tests ran with Better Auth 1.7.31 and a local Miniflare/workerd D1 binding. No remote Cloudflare D1 or production resource was used.
+- The password-reset failure injection was observed: credential password persistence fails, the old password remains usable, database-backed sessions have already been revoked, and the reset token cannot be replayed. The simulated database error printed in CI logs is expected by this passing test.
+- Wrangler smoke test confirms unknown API routes return JSON 404 and frontend deep links return the SPA shell.
 - The test email outbox deliberately persists verification/reset URLs in the local test database. It is a test-only adapter and is prohibited for production use.
-- The password-reset test uses a SQLite trigger to force credential persistence failure. Its expected assertions are based on Better Auth's documented behavior for adapters without interactive transactions; they still require execution against the actual pinned package and local D1 runtime.
+- Remaining limits: no remote D1 test, real email provider, production bundle/security review, session expiry/rotation policy, or physical device Web Push QA.
 
 ### Acceptance gate
-TASK-002 remains IN_PROGRESS. The authentication candidate cannot be accepted until the branch test suite and type-check pass, the D1 reset-failure behavior is observed, and the owner reviews the architecture. If the tests expose incompatibility or a security trade-off unacceptable to the owner, Better Auth must be rejected or reconfigured before TASK-003 is unblocked.
+TASK-002 remains IN_PROGRESS until the owner reviews and accepts the architecture, including the confirmed password-reset recovery trade-off. TASK-003 stays blocked until that explicit acceptance. See [POC execution results](../../poc/task-002-better-auth-d1/RESULTS.md).
