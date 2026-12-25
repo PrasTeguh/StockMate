@@ -29,6 +29,14 @@ These results validate the tested local toolchain only; they do not prove remote
 
 ## 2. Exact quantity and money handling
 
+Worker-side contracts are implemented in `src/database/value-contracts.ts` and exercised by `tests/unit/value-contracts.spec.ts`:
+- `parseDecimalToUnits` parses canonical decimal strings with `BigInt`, supports item scales 0–6, rejects rounding/extra precision and unsafe integer results, and allows negative values only when explicitly requested for signed stock deltas.
+- `parseIdrWholeRupiah` accepts only canonical whole-rupiah strings within the JavaScript safe-integer range.
+- `formatUnitsToDecimalString` serializes scaled integers without floating-point arithmetic.
+- `createUuidV7` uses Web Crypto random bytes and the Unix-millisecond timestamp; `isUuidV7` validates version 7 and RFC variant bits.
+
+
+
 - API quantities are canonical decimal strings. Convert to scaled integers with a decimal-string parser; never use binary floating-point arithmetic for stock.
 - Scale is an integer from 0 through 6 and becomes immutable after the first stock movement.
 - Reject excess fractional digits rather than rounding.
@@ -42,28 +50,37 @@ Generate domain IDs in the Worker using a reviewed UUIDv7 implementation with cr
 
 ## 4. Push-subscription encryption lifecycle
 
-- Use AES-256-GCM with a fresh cryptographically random 96-bit IV for every encryption.
+- Use `encryptPushSecret`, `decryptPushSecret`, and `rotatePushSecret` from `src/database/value-contracts.ts`.
+- Use AES-256-GCM with a fresh cryptographically random 96-bit IV for every encryption. Authenticated additional data binds the envelope format and key version.
 - Store ciphertext and IV in a versioned envelope; store the key version in `encryption_key_version`. Web Crypto AES-GCM output includes the authentication tag.
+- Decode a 32-byte Worker secret with `decodeBase64Aes256Key`; keep the keyring in Worker memory only. Never pass secrets through client payloads.
 - Keep key material only in versioned Worker secrets; never store it in D1, source control, logs, analytics, or backup exports.
 - Hash the normalized endpoint for uniqueness/deduplication; encrypt the full endpoint and subscription keys before persistence.
 - Rotation: provision V2; deploy readers for V1 and V2 while writing only V2; re-encrypt V1 rows in bounded batches; verify every active row decrypts with V2; then remove V1 only after recovery/backup considerations are satisfied.
 - If the active key is lost or a subscription cannot be decrypted, revoke that subscription and require the client to subscribe again. Do not attempt plaintext recovery.
 
-## 5. Household lifecycle guardrails
+## 5. Schema implementation clarifications
+
+- `inventory_items.last_mutation_id` references the household-scoped mutation ledger.
+- `shopping_lists` and `shopping_list_items` both carry integer optimistic versions.
+- Stock movement `operation_id` may be NULL only for explicit system/import-originated ledger events; user-triggered stock mutations must always use the idempotency ledger.
+- SQL enforces movement sign: stock_in/purchase/return are positive, stock_out/waste are negative, and adjustment may be signed.
+
+## 6. Household lifecycle guardrails
 
 - Household creation must insert the household and exactly one initial active Owner in the same transaction.
 - Ownership transfer must add/activate the successor Owner before demoting the current Owner.
 - The database trigger prevents removing, suspending, moving, or demoting the last active Owner. It is a safety net, not a replacement for Worker authorization.
 - Do not implement account deletion, household purge, actor anonymization, or notification cleanup until the owner approves retention and deletion semantics.
 
-## 6. Default category seed
+## 7. Default category seed
 
 Create these household-scoped categories atomically during household creation, with deterministic names and `is_default=1`:
 Food & Beverage; Kitchen Supplies; Cleaning Supplies; Personal Care; Medicine; Household Supplies; Baby Supplies; Pet Supplies; Electronics; Other.
 
 Seed creation must be idempotent for a household. Users may add custom categories; do not hard-delete a category referenced by inventory history.
 
-## 7. Explicitly deferred owner policy
+## 8. Explicitly deferred owner policy
 
 The following remain policy decisions, not engineering assumptions:
 - Account deletion, actor anonymization, household retention, and what happens when the last account leaves.
