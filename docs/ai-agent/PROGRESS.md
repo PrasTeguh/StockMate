@@ -8,7 +8,8 @@
 - **Phase:** 0 — Project Foundation
 - **TASK-001 — PRD Analysis:** DONE / LOCKED (owner approved on 2026-12-25).
 - **TASK-002 — Technical Architecture:** DONE / LOCKED — owner approved Better Auth + D1 and accepted the POC-confirmed password-reset recovery trade-off on 2026-12-25.
-- **TASK-003 — Database Planning:** IN_PROGRESS — owner approved DB-301–DB-319; ordered migrations, restore executor, atomic household bootstrap, and local D1/workerd validation are implemented on an isolated branch. Technical review and TASK-002 Better Auth schema-compatibility check are complete; only final physical-schema acceptance remains.
+- **TASK-003 — Database Planning:** DONE / LOCKED — physical schema DB-301–DB-319 approved by owner on 2026-12-26; PR #1 squash-merged to `main` as `2b1930bfe2ff6f970929207499c460f8574c691f`; latest CI passed.
+- **TASK-004 — GitHub Repository Setup:** IN_PROGRESS — starting repository structure, source folders, branch strategy, and README review.
 - **Application implementation:** Not started.
 - **Production Cloudflare resources/deployment:** Not created.
 
@@ -34,6 +35,15 @@
 - POC source remains isolated on branch `poc/task-002-better-auth-d1`; no POC application code or Cloudflare resource was added to `main`.
 - Owner accepted the architecture and the observed password-reset recovery trade-off on 2026-12-25. TASK-002 is DONE / LOCKED; TASK-003 is unblocked.
  
+## TASK-003 Closure — 2026-12-26
+
+- Owner explicitly approved the final physical database schema and authorized merge.
+- PR #1 was marked Ready for Review and squash-merged into `main`.
+- Merge commit: `2b1930bfe2ff6f970929207499c460f8574c691f`.
+- Final post-documentation CI: [run 51854867198](https://github.com/PrasTeguh/StockMate/actions/runs/51854867198) — PASS.
+- Validation: 11 SQLite integrity tests, ordered Better Auth + StockMate D1 migrations, strict Worker TypeScript, and 37 Vitest/workerd/unit tests across 9 files.
+- TASK-003 is DONE / LOCKED. No remote D1, production secrets, or deployment were created.
+
 ## TASK-003 Current Checkpoint
 
 - Expanded [DATABASE_PLAN.md](./DATABASE_PLAN.md) from an initial outline into a PRD-mapped logical database model.
@@ -42,22 +52,20 @@
 - Specified household-aware foreign keys, soft-archive behavior, stock ledger invariants, optimistic concurrency, idempotency scope, and a migration sequence.
 - Identified that the POC purchase-conversion helper is a happy-path proof, not yet the final production transaction contract: stale-version and later zero-row failure must roll back all stock/list effects. Added the required assertion/rollback design and D1 tests.
 - Owner approved DB-301–DB-319 on 2026-12-25: 0–6 decimal scale per item; scaled-integer quantity; optional per-unit IDR purchase price; UUIDv7 domain IDs; UTC epoch-ms timestamps; derived shopping remainder with no reduction below purchased quantity; household/actor/operation/key idempotency; Owner/Admin/Member/Viewer role direction; archive with ledger preservation; versioned JSON restore-to-new-household default; notification dedupe; AES-GCM push-secret encryption; normalized household categories/locations.
-- Created isolated branch [task-003/database-schema-draft](https://github.com/PrasTeguh/StockMate/tree/task-003/database-schema-draft) with generated Better Auth migration `0001_better_auth.sql`, StockMate domain migration `0002_stockmate_domain.sql`, schema review, local D1/workerd tests, and CI workflow. It remains unmerged pending final owner review.
+- Created branch [task-003/database-schema-draft](https://github.com/PrasTeguh/StockMate/tree/task-003/database-schema-draft) with generated Better Auth migration `0001_better_auth.sql`, StockMate domain migration `0002_stockmate_domain.sql`, schema review, local D1/workerd tests, and CI workflow. Owner approved the physical schema on 2026-12-26; [PR #1](https://github.com/PrasTeguh/StockMate/pull/1) was squash-merged to `main` (merge commit `2b1930bfe2ff6f970929207499c460f8574c691f`).
 - Latest code validation: [GitHub Actions run 51795374226](https://github.com/PrasTeguh/StockMate/actions/runs/51795374226) passed 11 SQLite integrity tests, ordered Better Auth + domain migrations, strict Worker TypeScript, and 37 Vitest/workerd/unit tests across 9 files. This includes D1 restore rollback, household bootstrap success, and rollback when default-category seeding fails.
 - D1 tests verify rollback after a later zero-row shopping-line update, stale-version abort, one-winner concurrent same-version writes, integer-only quantity/IDR storage, last-active-owner protection, and monotonic purchased quantity.
 - Added Worker-side exact decimal-string parsing, safe whole-IDR parsing, UUIDv7 generation, AES-256-GCM versioned envelopes, key decoding, and key rotation helpers with unit tests. Added [DB_OPERATIONS.md](https://github.com/PrasTeguh/StockMate/blob/task-003/database-schema-draft/docs/ai-agent/DB_OPERATIONS.md) with the atomic batch assertion contract, numeric/security contracts, household guardrails, and default category seed.
 - Owner approved DB-314–DB-319 on 2026-12-25: account deletion/pseudonymization and last-owner safeguards; 90-day notification retention; detailed Owner/Admin/Member/Viewer permissions; verified-email invitations with 7-day expiry; manual-only versioned JSON backup; and versioned push-key rotation. Policies are documented; several application workflows remain deferred to implementation.
-- Both ordered migrations exist only on the isolated TASK-003 branch. Backup restore now remaps domain IDs/references and executes atomically in one bounded D1 batch; D1/workerd tests verify rollback after a forced late insert failure. `createHouseholdWithOwner` creates a household, its initial Owner, and ten Indonesian default categories in one batch; D1/workerd success and rollback tests have been added. The Better Auth 1.7.31 schema is generated from the pinned configuration and tested locally. No migration has been merged to main and no remote D1 resources have been created.
+- Both ordered migrations are now on `main`. Backup restore remaps domain IDs/references and executes atomically in one bounded D1 batch; D1/workerd tests verify rollback after a forced late insert failure. `createHouseholdWithOwner` creates a household, its initial Owner, and ten Indonesian default categories in one batch; D1/workerd success and rollback tests pass. The Better Auth 1.7.31 schema is generated from the pinned configuration and tested locally. No remote D1 resources have been created.
 
 ## Next Actions
 
-1. CI passed with D1 household bootstrap success and rollback tests; continue to keep the branch green.
-2. Obtain final owner review of the physical schema and decide whether any fields, constraints, or indexes need changes.
-3. Confirm the eventual production Better Auth configuration does not add schema-changing plugins/options beyond the pinned tested baseline; regenerate the provider migration if it does.
-4. Keep DB-314–DB-319 application workflows (account deletion, retention cleanup, authorization, invitations, backup endpoints, key rotation job) assigned to their implementation tasks.
-5. Obtain explicit owner acceptance of the physical schema; this is the sole remaining TASK-003 closure gate.
-6. Resolve session expiry/rotation policy and production email provider before authentication implementation/release.
-7. Keep production resource creation and deployment deferred until their implementation/deployment tasks are approved.
+1. TASK-003 is DONE / LOCKED; retain the merged migrations and passing validation as the database baseline.
+2. Continue TASK-004: inspect and finalize repository structure, source-code folder conventions, branch strategy, and README.
+3. Keep DB-314–DB-319 application workflows (account deletion, retention cleanup, authorization, invitations, backup endpoints, key rotation job) assigned to their relevant implementation tasks.
+4. Resolve session expiry/rotation policy and production email provider before authentication implementation/release.
+5. Keep production resource creation and deployment deferred until their implementation/deployment tasks are approved.
 
 ## Known Open Decisions
 
