@@ -71,6 +71,59 @@ function assertCollection(
   }
 }
 
+
+function assertOptionalReference(
+  row: BackupRecord,
+  field: string,
+  allowedIds: Set<string>,
+  label: string,
+): void {
+  const value = row[field];
+  if (value === null || value === undefined) return;
+  if (typeof value !== "string" || !allowedIds.has(value)) {
+    throw new TypeError(`${label} references a missing or invalid record`);
+  }
+}
+
+function assertRelationshipIntegrity(data: Record<string, unknown>): void {
+  const ids = (name: CollectionName): Set<string> =>
+    new Set((data[name] as BackupRecord[]).map((row) => row.id as string));
+  const categoryIds = ids("categories");
+  const locationIds = ids("storage_locations");
+  const itemIds = ids("inventory_items");
+  const listIds = ids("shopping_lists");
+
+  for (const [index, row] of (data.inventory_items as BackupRecord[]).entries()) {
+    assertOptionalReference(row, "category_id", categoryIds, `data.inventory_items[${index}].category_id`);
+    assertOptionalReference(row, "storage_location_id", locationIds, `data.inventory_items[${index}].storage_location_id`);
+    // Mutation operations are intentionally excluded from portable backups.
+    if (row.last_mutation_id !== null && row.last_mutation_id !== undefined) {
+      throw new TypeError("inventory_items.last_mutation_id cannot be restored from a portable backup");
+    }
+  }
+
+  for (const [index, row] of (data.stock_movements as BackupRecord[]).entries()) {
+    assertOptionalReference(row, "inventory_item_id", itemIds, `data.stock_movements[${index}].inventory_item_id`);
+  }
+
+  for (const [index, row] of (data.shopping_list_items as BackupRecord[]).entries()) {
+    assertOptionalReference(row, "shopping_list_id", listIds, `data.shopping_list_items[${index}].shopping_list_id`);
+    assertOptionalReference(row, "inventory_item_id", itemIds, `data.shopping_list_items[${index}].inventory_item_id`);
+    assertOptionalReference(row, "category_id", categoryIds, `data.shopping_list_items[${index}].category_id`);
+  }
+}
+
+function assertGlobalIdUniqueness(data: Record<string, unknown>): void {
+  const seen = new Set<string>();
+  for (const name of COLLECTIONS) {
+    for (const row of data[name] as BackupRecord[]) {
+      const id = row.id as string;
+      if (seen.has(id)) throw new TypeError(`backup contains an ID reused across collections: ${id}`);
+      seen.add(id);
+    }
+  }
+}
+
 export function validateBackupDocument(
   input: string | unknown,
   options: BackupValidationOptions = {},
