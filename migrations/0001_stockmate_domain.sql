@@ -44,9 +44,11 @@ CREATE TABLE inventory_items (
  purchase_price_idr INTEGER CHECK(purchase_price_idr IS NULL OR (typeof(purchase_price_idr)='integer' AND purchase_price_idr BETWEEN 0 AND 9007199254740991)),
  expiry_date TEXT CHECK(expiry_date IS NULL OR (length(expiry_date)=10 AND date(expiry_date)=expiry_date)),
  version INTEGER NOT NULL DEFAULT 1 CHECK(typeof(version)='integer' AND version>=1),
+ last_mutation_id TEXT,
  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, archived_at INTEGER,
  UNIQUE(household_id,id),
  FOREIGN KEY(household_id) REFERENCES households(id) ON DELETE RESTRICT,
+ FOREIGN KEY(household_id,last_mutation_id) REFERENCES mutation_operations(household_id,id) ON DELETE RESTRICT,
  FOREIGN KEY(household_id,category_id) REFERENCES categories(household_id,id) ON DELETE RESTRICT,
  FOREIGN KEY(household_id,storage_location_id) REFERENCES storage_locations(household_id,id) ON DELETE RESTRICT
 );
@@ -85,9 +87,9 @@ CREATE TABLE mutation_assertions (
 
 CREATE TABLE stock_movements (
  id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL, inventory_item_id TEXT NOT NULL,
- actor_user_id TEXT, operation_id TEXT NOT NULL,
+ actor_user_id TEXT, operation_id TEXT,
  movement_type TEXT NOT NULL CHECK(movement_type IN ('stock_in','stock_out','purchase','adjustment','waste','return')),
- quantity_delta_units INTEGER NOT NULL CHECK(typeof(quantity_delta_units)='integer' AND quantity_delta_units<>0),
+ quantity_delta_units INTEGER NOT NULL CHECK(typeof(quantity_delta_units)='integer' AND quantity_delta_units BETWEEN -9007199254740991 AND 9007199254740991 AND quantity_delta_units<>0),
  quantity_before_units INTEGER NOT NULL CHECK(typeof(quantity_before_units)='integer' AND quantity_before_units BETWEEN 0 AND 9007199254740991),
  quantity_after_units INTEGER NOT NULL CHECK(typeof(quantity_after_units)='integer' AND quantity_after_units BETWEEN 0 AND 9007199254740991),
  unit_price_idr INTEGER CHECK(unit_price_idr IS NULL OR (typeof(unit_price_idr)='integer' AND unit_price_idr BETWEEN 0 AND 9007199254740991)),
@@ -95,17 +97,21 @@ CREATE TABLE stock_movements (
  note TEXT, created_at INTEGER NOT NULL, UNIQUE(household_id,id),
  FOREIGN KEY(household_id,inventory_item_id) REFERENCES inventory_items(household_id,id) ON DELETE RESTRICT,
  FOREIGN KEY(household_id,operation_id) REFERENCES mutation_operations(household_id,id) ON DELETE RESTRICT,
- CHECK(quantity_after_units=quantity_before_units+quantity_delta_units)
+ CHECK(quantity_after_units=quantity_before_units+quantity_delta_units),
+ CHECK((movement_type IN ('stock_in','purchase','return') AND quantity_delta_units>0)
+    OR (movement_type IN ('stock_out','waste') AND quantity_delta_units<0)
+    OR movement_type='adjustment')
 );
 CREATE INDEX idx_movements_item_history ON stock_movements(household_id,inventory_item_id,created_at DESC);
 CREATE INDEX idx_movements_household_timeline ON stock_movements(household_id,created_at DESC);
-CREATE UNIQUE INDEX idx_movements_operation_item_once ON stock_movements(household_id,operation_id,inventory_item_id);
+CREATE UNIQUE INDEX idx_movements_operation_item_once ON stock_movements(household_id,operation_id,inventory_item_id) WHERE operation_id IS NOT NULL;
 
 CREATE TABLE shopping_lists (
  id TEXT PRIMARY KEY NOT NULL, household_id TEXT NOT NULL,
  name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 120),
- status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','completed','archived')),
- created_by_user_id TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, archived_at INTEGER,
+ status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','completed','archived')),
+ created_by_user_id TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1 CHECK(typeof(version)='integer' AND version>=1),
+ created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, archived_at INTEGER,
  UNIQUE(household_id,id),
  FOREIGN KEY(household_id) REFERENCES households(id) ON DELETE RESTRICT
 );
@@ -118,7 +124,7 @@ CREATE TABLE shopping_list_items (
  quantity_scale INTEGER NOT NULL CHECK(typeof(quantity_scale)='integer' AND quantity_scale BETWEEN 0 AND 6),
  requested_units INTEGER NOT NULL CHECK(typeof(requested_units)='integer' AND requested_units BETWEEN 1 AND 9007199254740991),
  purchased_units INTEGER NOT NULL DEFAULT 0 CHECK(typeof(purchased_units)='integer' AND purchased_units BETWEEN 0 AND 9007199254740991),
- version INTEGER NOT NULL DEFAULT 1 CHECK(version>=1),
+ version INTEGER NOT NULL DEFAULT 1 CHECK(typeof(version)='integer' AND version>=1),
  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, archived_at INTEGER,
  UNIQUE(household_id,id),
  FOREIGN KEY(household_id,shopping_list_id) REFERENCES shopping_lists(household_id,id) ON DELETE RESTRICT,
