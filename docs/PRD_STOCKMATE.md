@@ -1,14 +1,16 @@
 # PRODUCT REQUIREMENTS DOCUMENT (PRD)
 # STOCKMATE — HOUSEHOLD INVENTORY MANAGEMENT
 
-**PRD Version:** 3.1  
-**Revision Note:** Supersedes conflicting Offline First, Guest, Freemium, and local-data requirements based on owner decisions Q-001–Q-015.  
-**Status:** Approved Product Requirements Baseline — v3.1 (Q-001–Q-015 incorporated; TASK-001 locked on 2026-12-25)  
+**PRD Version:** 3.2  
+**Revision Note:** Adds the official StockMate Figma design reference and aligns UI/screen/form requirements with owner decisions Q-001–Q-015 and the approved online-first architecture.  
+**Status:** Proposed Revision — v3.2 (Figma reference and UI alignment; pending owner review)  
 **Product Category:** Household Inventory Management  
 **Target Market:** Indonesia & Global  
 **Platform:** Browser-based PWA first; Android APK / Google Play distribution later  
 **Business Model:** Fully free; all features available without feature or usage limits; no subscription or billing in current scope  
 **UI Design Tool:** Figma  
+**Official Figma Design Reference:** https://www.figma.com/design/H1tZg4D5ylhHbzq4TSqqg5/StockMate?node-id=0-1&t=rCSGJfLTVd85BD5u-1  
+**Official Figma Design Reference:** https://www.figma.com/design/H1tZg4D5ylhHbzq4TSqqg5/StockMate?node-id=0-1&t=rCSGJfLTVd85BD5u-1  
 **AI Development Agent:** ChatGPT  
 **Source Code & Version Control:** GitHub  
 **Cloud Infrastructure:** Cloudflare  
@@ -154,6 +156,20 @@ Menggunakan Cloudflare:
 
 # PART 3 — UI/UX DESIGN SYSTEM
 
+## 3.0 Official Figma Source of Truth
+
+**Official design file:** [StockMate — Figma](https://www.figma.com/design/H1tZg4D5ylhHbzq4TSqqg5/StockMate?node-id=0-1&t=rCSGJfLTVd85BD5u-1)
+
+The Figma file above is the canonical visual and interaction reference for StockMate. All implementation work must inspect and reuse its existing pages, frames, components, variables/tokens, typography, layout rules, and interaction patterns before creating or changing UI.
+
+Implementation rules:
+- Do not invent a replacement visual direction or independently redesign existing screens when a corresponding Figma design exists.
+- Reuse the Figma component library and design tokens; translate them into maintainable CSS variables and reusable Vanilla JavaScript components.
+- Preserve the design's mobile-first layout while making it responsive for wider screens; validate touch targets, scrolling, safe areas, and keyboard behavior.
+- Treat Figma as the visual source of truth and this PRD as the product/behavior source of truth. When a Figma element conflicts with an approved product decision or architecture rule, follow the PRD and record the required design adaptation.
+- Before implementing a screen, record its Figma frame/node reference, required states, form fields, validation, and corresponding task/acceptance criteria.
+- If a required state or interaction is missing from Figma, document the gap and seek owner approval before making a significant visual or product assumption.
+
 ## 3.1 Design Direction
 
 Karakter desain StockMate:
@@ -253,7 +269,7 @@ Jangan menggunakan nilai warna dan spacing secara acak di setiap komponen.
 
 ## 3.5 Component Library
 
-Komponen UI yang harus disiapkan di Figma:
+Komponen berikut harus diambil dan digunakan kembali dari component library Figma apabila tersedia. Jika komponen belum tersedia, buat implementasi reusable yang konsisten dengan token dan pola visual Figma, bukan desain alternatif:
 
 - App Header.
 - Bottom Navigation.
@@ -283,9 +299,9 @@ Setiap komponen harus memiliki:
 - Light Theme.
 - Dark Theme.
 
-## 3.6 Screen Design Requirements
+## 3.6 Screen Design & Implementation Requirements
 
-Desain seluruh halaman berikut di Figma:
+Daftar berikut menjadi peta cakupan layar. Gunakan frame yang sudah tersedia di Figma; jangan membuat ulang layar yang sudah ada. Prioritas implementasi ditentukan oleh roadmap dan status fitur dalam PRD, bukan semata-mata karena sebuah frame tersedia:
 
 1. Splash Screen.
 2. Onboarding.
@@ -317,27 +333,49 @@ Desain seluruh halaman berikut di Figma:
 
 Tidak semua halaman harus masuk MVP. Desain harus disusun berdasarkan prioritas implementasi.
 
-## 3.7 Figma Deliverables
+## 3.7 Figma Handoff & Implementation Rules
 
-AI Agent harus menghasilkan spesifikasi desain yang dapat diterjemahkan ke kode:
+Figma menjadi sumber referensi visual utama. Karena file desain sudah tersedia, AI Agent tidak boleh menganggap pekerjaan berikut sebagai pembuatan ulang desain dari nol. Tugas implementasi adalah mengaudit, memetakan, dan menerjemahkan desain yang ada ke source code.
 
-- Figma Page Structure.
-- Design Tokens.
-- Component Library.
-- Screen Layout.
-- Responsive Rules.
-- Interaction States.
-- Navigation Flow.
-- Light Theme.
-- Dark Theme.
-- Exportable Assets.
-- Icon Specification.
+Sebelum coding UI, dokumentasikan:
+- Figma page/frame/node yang menjadi acuan setiap layar.
+- Design tokens: warna, typography, spacing, radius, shadow, ukuran ikon, dan semantic states.
+- Komponen reusable beserta variants dan states.
+- Layout constraints, responsive behavior, scroll behavior, dan safe-area handling.
+- Navigasi dan interaksi antar-layar.
+- Light Theme dan Dark Theme.
+- Aset yang perlu diekspor beserta format dan lisensinya.
+- Form fields, required/optional status, input types, defaults, validation, error/help text, dan submit/cancel behavior.
 
-Figma menjadi sumber referensi utama desain.
+Implementasi wajib mempertahankan struktur dan hierarki visual Figma selama tidak bertentangan dengan aturan produk. Penyesuaian untuk PRD harus dicatat dalam design-to-requirement mapping sehingga alasan perubahan dapat ditelusuri.
 
-AI Agent tidak boleh mengarang desain sendiri ketika spesifikasi Figma sudah tersedia.
+### 3.8 Figma-to-PRD Alignment Rules
 
-Jika desain belum tersedia, AI Agent harus membuat task desain atau meminta persetujuan sebelum mengimplementasikan asumsi visual yang signifikan.
+Aturan penyesuaian wajib berikut berlaku pada seluruh layar dan form:
+
+1. **Authentication:** tidak ada Guest Mode atau akses data tanpa login. Splash/Onboarding hanya menjadi pengantar; alur utama harus mengarahkan pengguna ke Login atau Registration.
+2. **Online First:** teks atau visual yang menjanjikan inventaris, transaksi, atau shopping list dapat dibaca/diubah offline harus dihapus atau diubah. Offline state hanya menjelaskan koneksi terputus dan menyediakan retry; app shell/aset statis boleh di-cache, tetapi data aplikasi tidak.
+3. **Free Product:** hapus Free Plan, Premium, subscription, paywall, billing, upgrade prompt, dan perbandingan tier. Seluruh fitur produk tersedia gratis tanpa batasan tier/kuota produk.
+4. **Backup:** gunakan istilah dan alur Versioned JSON Export/Restore. Jangan menjanjikan cloud backup otomatis atau penyimpanan backup server-side yang belum disetujui.
+5. **Expiry:** MVP mendukung satu expiry date per item dan reminder. Multi-batch expiry hanya fitur lanjutan.
+6. **Barcode:** input barcode manual dapat ditampilkan bila didukung form; pemindaian kamera/barcode merupakan fitur lanjutan dan tidak boleh dianggap sudah termasuk MVP.
+7. **Images:** area foto pada UI tidak otomatis berarti upload/storage gambar MVP telah disetujui. Jika penyimpanan gambar belum diaktifkan melalui keputusan teknis, tampilkan placeholder/opsi yang tidak mengklaim upload aktif.
+8. **Family Sharing:** layar/komponen boleh dijadikan referensi, tetapi implementasi undangan, membership, dan role mengikuti roadmap serta matriks permission DB-316 yang disetujui.
+9. **Analytics & Smart Replenishment:** pertahankan sebagai layar/fitur roadmap lanjutan; jangan menampilkan data palsu sebagai data produksi.
+10. **Localization:** default tampilan menggunakan Bahasa Indonesia dan IDR sesuai keputusan produk; format harus melalui localization layer. Teks Inggris pada Figma diterjemahkan untuk UI pengguna kecuali istilah teknis yang memang dipertahankan.
+11. **Design consistency:** jangan membuat warna, spacing, typography, radius, elevation, atau komponen baru secara ad hoc. Setiap tambahan harus menggunakan token/pola Figma dan dicatat jika token baru diperlukan.
+
+### 3.9 Form Requirements & Data Mapping
+
+Form harus mengikuti layout, urutan, grouping, label, helper text, dan pola kontrol Figma. Aturan validasi dan data yang disimpan tetap mengikuti PRD, schema, dan API contract.
+
+- **Add/Edit Item:** nama barang, kategori, lokasi penyimpanan, kuantitas, unit, minimum stock opsional, purchase price opsional (IDR), expiry date opsional, barcode opsional, dan notes opsional. Terapkan aturan kuantitas desimal maksimal enam angka di belakang koma, unit label buatan pengguna, minimum stock kosong berarti monitoring nonaktif, serta satu expiry date per item pada MVP.
+- **Stock In/Stock Out/Adjustment:** kuantitas wajib positif sesuai jenis mutasi, unit harus konsisten dengan item, alasan/catatan/tanggal mengikuti kebutuhan form dan kontrak API. Server menjadi otoritas perubahan stok; UI tidak boleh menganggap perubahan berhasil sebelum respons server sukses.
+- **Shopping List/Purchase Confirmation:** kuantitas rencana dan kuantitas aktual harus dibedakan. Hanya jumlah yang benar-benar dibeli ditambahkan ke stok; sisa yang belum dibeli tetap di daftar. Submit/retry harus idempotent.
+- **Authentication:** email/password dan status verifikasi mengikuti konfigurasi Better Auth dan kebijakan autentikasi. Tidak ada guest shortcut.
+- **Settings/Notifications:** preferensi tema, notifikasi, dan Web Push mengikuti kemampuan platform dan izin pengguna. Penolakan izin push tidak boleh menonaktifkan notifikasi in-app.
+
+Form tidak boleh mengarang pilihan kategori, unit, harga, status, atau default yang bertentangan dengan data domain. Semua error, loading, disabled, success, dan empty states harus konsisten dengan component library.
 
 ---
 
