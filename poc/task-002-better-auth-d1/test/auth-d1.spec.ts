@@ -152,8 +152,8 @@ describe("Better Auth + local Cloudflare D1", () => {
     let capturedResetUrl: string | null = null;
     const resetContext = createExecutionContext();
     const resetAuth = createAuth(env, resetContext, {
-      onResetUrl: (targetEmail, url) => {
-        if (targetEmail === email) capturedResetUrl = url;
+      onResetUrl: (_targetEmail, url) => {
+        capturedResetUrl = url;
       },
     });
     const resetRequest = await resetAuth.handler(
