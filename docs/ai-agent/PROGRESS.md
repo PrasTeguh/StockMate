@@ -19,6 +19,7 @@
 - Owner approved the scope: Vanilla JS ES-module foundation, semantic UI component/token contracts, router, PWA shell, static-only Service Worker cache, and Figma-to-code mapping.
 - Added PWA document/manifest/Service Worker, frontend bootstrap/router/theme modules, and accessible base DOM primitives.
 - Added a task record with acceptance criteria and explicit design-source traceability.
+- GitHub Actions CI run [51866608631](https://github.com/PrasTeguh/StockMate/actions/runs/51866608631) passed: SQLite integrity, ordered local D1 migrations, frontend JavaScript syntax, Worker typecheck, and unit/workerd tests.
 - Figma frame/token inspection is blocked by the Figma Starter-plan MCP call limit. The initial design-context request returned a no-selection error; no visual tokens or component variants are claimed as verified. Visual parity and exact Figma mapping remain open.
 - Changes are isolated on `task-005/frontend-foundation`; nothing has been merged to `main`.
 
