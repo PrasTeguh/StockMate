@@ -1,0 +1,233 @@
+import { apiRequest } from "./api-client.js";
+import { createButton, createBadge, createIcon, createSearchBar } from "./components.js";
+import { filterAndSortItems, formatQuantity, getStockState, toInventoryPayload, validateInventoryItem } from "./inventory-validation.js";
+
+const $ = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = String(text);
+  return node;
+};
+const statusText = { normal: "Tersedia", low: "Stok Menipis", out: "Habis" };
+const statusTone = { normal: "success", low: "warning", out: "danger" };
+
+function messagePanel(title, message, action) {
+  const panel = $("section", "inventory-state");
+  panel.append($("h2", "ui-card__title", title), $("p", "ui-card__description", message));
+  if (action) panel.append(action);
+  return panel;
+}
+function itemValue(item, key, fallback = "") {
+  return item?.[key] ?? fallback;
+}
+function readItems(response) {
+  const items = response?.data?.items ?? response?.items ?? response?.data ?? [];
+  if (!Array.isArray(items)) throw new Error("Format data inventaris tidak dikenali.");
+  return items;
+}
+function itemCard(item, onOpen) {
+  const card = $("button", "inventory-item");
+  card.type = "button";
+  card.addEventListener("click", onOpen);
+  const copy = $("span", "inventory-item__copy");
+  copy.append($("strong", "inventory-item__name", item.name), $("span", "inventory-item__meta",
+    [item.categoryName ?? item.category?.name, formatQuantity(item.quantity, item.unitLabel)].filter(Boolean).join(" · ")));
+  const side = $("span", "inventory-item__side");
+  const state = getStockState(item);
+  side.append(createBadge(statusText[state], statusTone[state]), $("span", "inventory-item__quantity", formatQuantity(item.quantity, item.unitLabel)));
+  card.append(copy, side);
+  return card;
+}
+
+function openDialog(root, title, item, onSubmit, onDelete) {
+  const dialog = $("dialog", "inventory-dialog");
+  const form = $("form", "inventory-form");
+  form.method = "dialog";
+  const header = $("div", "inventory-dialog__header");
+  header.append($("h2", "ui-card__title", title));
+  const close = createButton({ label: "Tutup", variant: "soft" });
+  close.addEventListener("click", () => dialog.close());
+  header.append(close);
+  form.append(header);
+  const fields = [
+    ["name", "Nama Barang", "text", true, "Contoh: Beras Premium"],
+    ["quantity", "Jumlah Stok", "text", true, "Contoh: 2 atau 1.5"],
+    ["unitLabel", "Satuan", "text", true, "Contoh: kg, pcs, liter"],
+    ["minimumStock", "Batas Minimum Stok", "text", false, "Kosongkan untuk menonaktifkan pemantauan"],
+    ["purchasePriceIdr", "Harga Beli per Unit (IDR)", "number", false, "Opsional, Rupiah bulat"],
+    ["expiryDate", "Tanggal Kedaluwarsa", "date", false, ""],
+    ["barcode", "Barcode (Input Manual)", "text", false, "8–14 digit; pemindaian kamera belum tersedia"],
+    ["notes", "Catatan", "textarea", false, "Catatan tambahan"]
+  ];
+  const inputs = {};
+  for (const [name, label, type, required, placeholder] of fields) {
+    const wrapper = $("label", "ui-field");
+    wrapper.append($("span", "", label + (required ? " *" : "")));
+    const input = type === "textarea" ? $("textarea", "ui-input") : $("input", "ui-input");
+    input.name = name;
+    input.type = type === "textarea" ? "text" : type;
+    input.required = required;
+    input.placeholder = placeholder;
+    if (name === "quantity" || name === "minimumStock") input.inputMode = "decimal";
+    input.value = item ? String(item[name] ?? (name === "unitLabel" ? item.unit_label : "")) : "";
+    if (type === "textarea") input.rows = 3;
+    inputs[name] = input;
+    wrapper.append(input);
+    form.append(wrapper);
+  }
+  const errors = $("div", "inventory-form__errors");
+  errors.setAttribute("aria-live", "polite");
+  form.append(errors);
+  const actions = $("div", "inventory-dialog__actions");
+  const cancel = createButton({ label: "Batal" });
+  cancel.addEventListener("click", () => dialog.close());
+  const save = createButton({ label: item ? "Simpan Perubahan" : "Tambah Barang", variant: "primary", type: "submit" });
+  actions.append(cancel, save);
+  if (item && onDelete) {
+    const remove = createButton({ label: "Arsipkan Barang", variant: "danger" });
+    remove.addEventListener("click", async () => {
+      if (!window.confirm("Arsipkan barang ini? Riwayat transaksi akan tetap disimpan.")) return;
+      remove.disabled = true;
+      try { await onDelete(); dialog.close(); }
+      catch (error) { errors.textContent = error.message; remove.disabled = false; }
+    });
+    actions.prepend(remove);
+  }
+  form.append(actions);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const result = validateInventoryItem(Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, input.value])));
+    for (const [key, input] of Object.entries(inputs)) input.setAttribute("aria-invalid", String(Boolean(result.errors[key])));
+    errors.textContent = Object.values(result.errors).join(" ");
+    if (!result.valid) return;
+    save.disabled = true;
+    save.textContent = "Menyimpan…";
+    try { await onSubmit(toInventoryPayload(result.value)); dialog.close(); }
+    catch (error) { errors.textContent = error.message; save.disabled = false; save.textContent = item ? "Simpan Perubahan" : "Tambah Barang"; }
+  });
+  dialog.append(form);
+  root.append(dialog);
+  dialog.addEventListener("close", () => dialog.remove(), { once: true });
+  dialog.showModal();
+}
+
+export function renderInventoryScreen({ householdId, itemId } = {}) {
+  const page = $("main", "inventory-page");
+  const header = $("header", "inventory-header");
+  const heading = $("div");
+  heading.append($("p", "inventory-eyebrow", "STOCKMATE"), $("h1", "inventory-title", itemId ? "Detail Barang" : "Inventaris Saya"));
+  header.append(heading);
+  const refresh = createButton({ label: "Muat Ulang", variant: "soft" });
+  header.append(refresh);
+  page.append(header);
+
+  if (!householdId) {
+    page.append(messagePanel("Inventaris Belum Terhubung", "Data inventaris akan tampil setelah sesi login dan konteks rumah tangga tersedia. Tidak ada data contoh yang ditampilkan."));
+    return page;
+  }
+
+  const content = $("section", "inventory-content");
+  page.append(content);
+  let currentItems = [];
+  let query = "";
+  let status = "all";
+  let category = "all";
+  let sort = "name-asc";
+  let selectedItem = null;
+  let busy = false;
+
+  const toolbar = $("div", "inventory-toolbar");
+  const search = createSearchBar({ placeholder: "Cari nama atau barcode", onInput: (value) => { query = value; renderList(); }, onClear: () => { query = ""; renderList(); } });
+  toolbar.append(search.element);
+  const filters = $("div", "inventory-filters");
+  const statusSelect = $("select", "ui-input");
+  statusSelect.setAttribute("aria-label", "Filter status stok");
+  for (const [value, label] of [["all", "Semua Status"], ["normal", "Tersedia"], ["low", "Stok Menipis"], ["out", "Habis"]]) {
+    const option = $("option", "", label); option.value = value; statusSelect.append(option);
+  }
+  statusSelect.addEventListener("change", () => { status = statusSelect.value; renderList(); });
+  const sortSelect = $("select", "ui-input");
+  sortSelect.setAttribute("aria-label", "Urutkan inventaris");
+  for (const [value, label] of [["name-asc", "Nama A–Z"], ["name-desc", "Nama Z–A"], ["quantity-asc", "Stok Terendah"], ["quantity-desc", "Stok Tertinggi"]]) {
+    const option = $("option", "", label); option.value = value; sortSelect.append(option);
+  }
+  sortSelect.addEventListener("change", () => { sort = sortSelect.value; renderList(); });
+  filters.append(statusSelect, sortSelect);
+  toolbar.append(filters);
+  content.append(toolbar);
+  const list = $("div", "inventory-list");
+  content.append(list);
+  const fab = createButton({ label: "Tambah Barang", variant: "primary" });
+  fab.classList.add("inventory-add");
+  fab.addEventListener("click", () => openDialog(page, "Tambah Barang", null, async (payload) => {
+    await apiRequest(`/households/${encodeURIComponent(householdId)}/items`, { method: "POST", body: payload });
+    await load();
+  }));
+  page.append(fab);
+
+  function renderList() {
+    list.replaceChildren();
+    const visible = filterAndSortItems(currentItems, { query, status, category, sort });
+    if (!visible.length) {
+      list.append(messagePanel(currentItems.length ? "Tidak Ada Hasil" : "Belum Ada Barang", currentItems.length ? "Coba ubah kata kunci atau filter." : "Barang akan muncul setelah ditambahkan ke inventaris."));
+      return;
+    }
+    for (const item of visible) list.append(itemCard(item, () => { selectedItem = item; showDetail(item); }));
+  }
+  function showDetail(item) {
+    const panel = $("section", "inventory-detail");
+    const back = createButton({ label: "Kembali ke Inventaris", variant: "soft" });
+    back.addEventListener("click", () => { selectedItem = null; renderList(); });
+    panel.append(back, $("h2", "inventory-detail__title", item.name), createBadge(statusText[getStockState(item)], statusTone[getStockState(item)]));
+    const rows = [
+      ["Jumlah Stok", formatQuantity(item.quantity, item.unitLabel)],
+      ["Kategori", item.categoryName ?? item.category?.name ?? "—"],
+      ["Lokasi", item.storageLocationName ?? item.storageLocation?.name ?? "—"],
+      ["Batas Minimum", item.minimumStock ?? "—"],
+      ["Harga Beli", item.purchasePriceIdr ? `Rp ${Number(item.purchasePriceIdr).toLocaleString("id-ID")}` : "—"],
+      ["Kedaluwarsa", item.expiryDate ?? "—"],
+      ["Barcode", item.barcode ?? "—"],
+      ["Catatan", item.notes ?? "—"]
+    ];
+    const dl = $("dl", "inventory-detail__grid");
+    for (const [label, value] of rows) { dl.append($("dt", "", label), $("dd", "", value)); }
+    panel.append(dl);
+    const actions = $("div", "inventory-dialog__actions");
+    const edit = createButton({ label: "Edit Barang", variant: "primary" });
+    edit.addEventListener("click", () => openDialog(page, "Edit Barang", item, async (payload) => {
+      await apiRequest(`/households/${encodeURIComponent(householdId)}/items/${encodeURIComponent(item.id)}`, { method: "PATCH", body: { ...payload, version: item.version } });
+      await load();
+    }, async () => {
+      await apiRequest(`/households/${encodeURIComponent(householdId)}/items/${encodeURIComponent(item.id)}`, { method: "DELETE" });
+      await load();
+      selectedItem = null;
+      renderList();
+    }));
+    actions.append(edit);
+    panel.append(actions);
+    list.replaceChildren(panel);
+  }
+  async function load() {
+    if (busy) return;
+    busy = true;
+    refresh.disabled = true;
+    list.replaceChildren(messagePanel("Memuat Inventaris", "Mengambil data terbaru dari server…"));
+    try {
+      const response = await apiRequest(`/households/${encodeURIComponent(householdId)}/items`);
+      currentItems = readItems(response);
+      if (selectedItem) {
+        selectedItem = currentItems.find((item) => item.id === selectedItem.id) ?? null;
+        if (selectedItem) showDetail(selectedItem); else renderList();
+      } else renderList();
+    } catch (error) {
+      list.replaceChildren(messagePanel("Inventaris Tidak Dapat Dimuat", error.message,
+        createButton({ label: "Coba Lagi", variant: "primary", onClick: load })));
+    } finally {
+      busy = false;
+      refresh.disabled = false;
+    }
+  }
+  refresh.addEventListener("click", load);
+  load();
+  return page;
+}
