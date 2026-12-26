@@ -1,0 +1,116 @@
+const API_BASE = "/api/v1";
+
+const SAFE_MESSAGES = {
+  400: "Permintaan tidak dapat diproses. Periksa data Anda.",
+  401: "Sesi Anda telah berakhir. Silakan masuk kembali.",
+  403: "Anda tidak memiliki izin untuk melakukan tindakan ini.",
+  404: "Data atau layanan yang diminta tidak ditemukan.",
+  409: "Data berubah atau terjadi konflik. Muat ulang lalu coba lagi.",
+  422: "Beberapa data belum valid. Periksa kembali masukan Anda.",
+  429: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi."
+};
+
+export class ApiError extends Error {
+  constructor(message, { status = 0, code = "API_ERROR", retryable = false } = {}) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+    this.retryable = retryable;
+  }
+}
+
+function normalizePath(path) {
+  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.includes("\\") || path.split("/").includes("..")) {
+    throw new TypeError("API path must be a safe absolute path.");
+  }
+  return `${API_BASE}${path}`;
+}
+
+function safeError(status, code) {
+  if (status >= 500) return "Layanan sedang bermasalah. Coba lagi nanti.";
+  return SAFE_MESSAGES[status] ?? "Permintaan tidak dapat diproses. Coba lagi.";
+}
+
+async function readJson(response) {
+  if (response.status === 204) return null;
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    throw new ApiError("Respons layanan tidak valid. Silakan coba lagi.", {
+      status: response.status,
+      code: "INVALID_RESPONSE"
+    });
+  }
+  try {
+    return await response.json();
+  } catch {
+    throw new ApiError("Respons layanan tidak valid. Silakan coba lagi.", {
+      status: response.status,
+      code: "INVALID_RESPONSE"
+    });
+  }
+}
+
+/**
+ * Sends one same-origin API request. No automatic retries or local data caching.
+ * Retry safety is exposed to the caller; only GET/HEAD are marked retryable by default.
+ */
+export async function apiRequest(path, {
+  method = "GET",
+  body,
+  headers = {},
+  signal,
+  idempotencyKey,
+  fetchImpl = fetch,
+  onUnauthorized
+} = {}) {
+  const url = normalizePath(path);
+  const verb = String(method).toUpperCase();
+  const requestHeaders = new Headers({ Accept: "application/json", ...headers });
+  const options = {
+    method: verb,
+    credentials: "include",
+    cache: "no-store",
+    redirect: "error",
+    headers: requestHeaders,
+    signal
+  };
+
+  if (body !== undefined) {
+    requestHeaders.set("Content-Type", "application/json");
+    options.body = JSON.stringify(body);
+  }
+  if (idempotencyKey) requestHeaders.set("Idempotency-Key", idempotencyKey);
+
+  let response;
+  try {
+    response = await fetchImpl(url, options);
+  } catch (error) {
+    if (error?.name === "AbortError") throw error;
+    throw new ApiError("Tidak dapat terhubung. Periksa koneksi internet lalu coba lagi.", {
+      code: "NETWORK_ERROR",
+      retryable: verb === "GET" || verb === "HEAD"
+    });
+  }
+
+  let data;
+  try {
+    data = await readJson(response);
+  } catch (error) {
+    if (response.ok) throw error;
+    data = null;
+  }
+
+  if (!response.ok) {
+    const code = typeof data?.error?.code === "string" ? data.error.code : `HTTP_${response.status}`;
+    const error = new ApiError(safeError(response.status, code), {
+      status: response.status,
+      code,
+      retryable: response.status >= 500 && (verb === "GET" || verb === "HEAD")
+    });
+    if (response.status === 401) onUnauthorized?.(error);
+    throw error;
+  }
+
+  return data;
+}
