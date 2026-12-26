@@ -80,10 +80,18 @@ The current Worker returns JSON 404 for unimplemented API routes. That is an exp
 | A7 | Login success requires a confirmed server response; no fake session or optimistic redirect | Implemented — backend verification still pending |
 | A8 | Auth client uses same-origin requests with credentials and never persists secrets in browser storage | Implemented |
 | A9 | Offline/API failure is visible and recoverable; auth responses are not cached | Implemented |
-| A10 | Unit tests cover validation, API requests, response/error handling, and UI state transitions | Implemented — latest CI pending after visual refinement |
-| A11 | Responsive, keyboard, screen-reader, and 390 px visual checks are recorded | Pending — browser visual/accessibility review |
-| A12 | CI/typecheck/unit tests pass and implementation documentation is updated | Pending — rerun CI and final documentation check |
+| A10 | Unit tests cover validation, API requests, response/error handling, and UI state transitions | Implemented — latest CI passed |
+| A11 | Responsive, keyboard, screen-reader, and 390 px visual checks are recorded | Pending — preview URL available; browser review evidence still required |
+| A12 | CI/typecheck/unit tests pass and implementation documentation is updated | CI passed; preview and scope documentation updated |
 
-## 8. Definition of done
+## 8. Isolated browser preview
+
+- Dedicated preview Worker: `stockmate-preview` at https://stockmate-preview.prasteguh909.workers.dev.
+- Build source: branch `task-006/authentication`; build/deploy config: `wrangler.preview.jsonc` (static assets + frontend Worker only; intentionally no D1 binding).
+- The preview Worker is separate from production Worker `stockmate`; it does not bind to or access production D1. It is intended for visual/UI review only.
+- Authentication API routes are not implemented in this preview. Login/registration submissions should show the expected recoverable API error; this preview must not be used to test real account creation or sign-in.
+- Cloudflare build completed successfully on 2026-12-26 (build `4334103c-8cfa-4f70-8c3e-fbe4694fd685`). Future commits on the branch are configured to redeploy this preview Worker.
+
+## 9. Definition of done
 
 TASK-006 can be marked complete only after all acceptance criteria are evidenced by tests and visual review, a pull request is opened against `main`, CI passes, and the owner explicitly approves merge. This task does not certify that live authentication works until the separate Worker/D1/email-delivery integration is implemented and tested.
