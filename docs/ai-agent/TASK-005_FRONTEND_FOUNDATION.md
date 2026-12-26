@@ -137,7 +137,7 @@ The exported handoff is labeled **PRD 3.0** and contains visual patterns that co
 | Figma foundation tokens inspected and applied | Implemented |
 | Screen-to-component mapping and conflict decisions documented | Initial mapping documented |
 | Full screen visual parity and screenshot comparison | Pending |
-| CI and typecheck pass after latest component/token updates | Pending — latest PR workflow requires GitHub Actions approval |
+| CI and typecheck pass after latest component/token updates | Passed — PR run 51871276636 and push run 51871274400 |
 | Owner review and PR merge | Pending |
 
 ## 7. Explicit exclusions
