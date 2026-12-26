@@ -18,7 +18,8 @@ function render(route) {
     const itemId = path.startsWith("/inventory/") ? decodeURIComponent(path.slice("/inventory/".length)) : null;
     root.replaceChildren(renderInventoryScreen({
       householdId: document.documentElement.dataset.householdId || null,
-      itemId
+      itemId,
+      navigate
     }));
     return;
   }
