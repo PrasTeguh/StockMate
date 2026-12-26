@@ -1,6 +1,6 @@
 # TASK-006 — Authentication Screens (Login & Registration)
 
-**Status:** IN PROGRESS — Login/Registration screens, client adapter, validation, styling, and automated tests implemented; final CI and visual/accessibility review pending.  
+**Status:** IN PROGRESS — Login/Registration structure and styling refined against Figma SVG references; latest CI and browser visual/accessibility review pending.  
 **Approved start:** 2026-12-26  
 **Canonical PRD:** [PRD v3.3](../PRD_STOCKMATE.md)  
 **Architecture baseline:** [ARCHITECTURE.md](./ARCHITECTURE.md) — Better Auth + D1 selected; Worker integration and delivery-provider decisions are separate follow-up work.  
@@ -53,7 +53,7 @@ Implement the production-shaped, accessible, responsive Login and Registration u
 | Shared tokens | `StockMate Color Tokens.svg`, `StockMate Typography.svg`, `StockMate Layout Scale.svg` | Foundation references | Light/dark |
 | Components | `StockMate Component Library.svg` | Component reference | Light/dark |
 
-The frame exports are visual baselines only. Implement semantic HTML/CSS/JS, not full-screen SVG backgrounds. Remove the guest action shown in the Login reference. Preserve layout hierarchy and visual rhythm while translating visible copy into Indonesian and reconciling all behavior with PRD v3.3.
+The frame exports are visual baselines only. Implement semantic HTML/CSS/JS, not full-screen SVG backgrounds. Remove the guest action shown in the Login reference. Preserve layout hierarchy and visual rhythm while translating visible copy into Indonesian and reconciling all behavior with PRD v3.3. The first visual refinement aligns the 390 px content width, top brand row, heading rhythm, field height, and CTA geometry; a real browser screenshot comparison remains a required gate.
 
 ## 6. API client contract
 
@@ -71,8 +71,8 @@ The current Worker returns JSON 404 for unimplemented API routes. That is an exp
 
 | ID | Criterion | Status |
 |---|---|---|
-| A1 | Login screen follows Figma light/dark layout and uses shared tokens/components | Implemented — visual review pending |
-| A2 | Registration screen follows Figma light/dark layout and uses shared tokens/components | Implemented — visual review pending |
+| A1 | Login screen follows Figma light/dark layout and uses shared tokens/components | Layout refined against SVG geometry; browser screenshot review pending |
+| A2 | Registration screen follows Figma light/dark layout and uses shared tokens/components | Layout refined against SVG geometry; browser screenshot review pending |
 | A3 | Login has accessible email/password fields, validation, pending, and error states | Implemented |
 | A4 | Registration validates name/email/password/confirmation and never submits confirmation as an account field | Implemented |
 | A5 | Guest access, social login, premium/paywall, and unsupported reset flows are absent | Implemented |
@@ -80,9 +80,9 @@ The current Worker returns JSON 404 for unimplemented API routes. That is an exp
 | A7 | Login success requires a confirmed server response; no fake session or optimistic redirect | Implemented — backend verification still pending |
 | A8 | Auth client uses same-origin requests with credentials and never persists secrets in browser storage | Implemented |
 | A9 | Offline/API failure is visible and recoverable; auth responses are not cached | Implemented |
-| A10 | Unit tests cover validation, API requests, response/error handling, and UI state transitions | Implemented — CI validation running |
+| A10 | Unit tests cover validation, API requests, response/error handling, and UI state transitions | Implemented — latest CI pending after visual refinement |
 | A11 | Responsive, keyboard, screen-reader, and 390 px visual checks are recorded | Pending — browser visual/accessibility review |
-| A12 | CI/typecheck/unit tests pass and implementation documentation is updated | Pending |
+| A12 | CI/typecheck/unit tests pass and implementation documentation is updated | Pending — rerun CI and final documentation check |
 
 ## 8. Definition of done
 
