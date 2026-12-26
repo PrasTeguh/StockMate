@@ -234,7 +234,7 @@ export function createLoadingState(label = "Memuat…") {
   return state;
 }
 
-export function createProgress({ label, value, max = 100 } = {}) {
+export function createProgress({ label, value = 0, max = 100 } = {}) {
   const wrapper = element("div", "ui-progress");
   const heading = element("div", "ui-progress__heading");
   heading.append(element("span", "", label ?? "Progress"), element("span", "", `${Math.round((value / max) * 100)}%`));
