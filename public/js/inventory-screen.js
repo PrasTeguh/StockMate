@@ -35,6 +35,23 @@ function readItems(response) {
   if (!Array.isArray(items)) throw new Error("Format data inventaris tidak dikenali.");
   return items.map(normalizeItem);
 }
+
+function createReviewSampleItems() {
+  const now = new Date();
+  const date = (days) => {
+    const value = new Date(now);
+    value.setDate(value.getDate() + days);
+    return value.toISOString().slice(0, 10);
+  };
+  return [
+    { id: "demo-beras", name: "Beras Premium", quantity: "5", unitLabel: "kg", minimumStock: "2", categoryId: "cat-pangan", categoryName: "Bahan Pokok", storageLocationId: "loc-dapur", storageLocationName: "Dapur", purchasePriceIdr: 72000, expiryDate: date(180), barcode: "8991234567890", notes: "Persediaan beras keluarga", version: 1 },
+    { id: "demo-minyak", name: "Minyak Goreng", quantity: "1", unitLabel: "liter", minimumStock: "2", categoryId: "cat-pangan", categoryName: "Bahan Pokok", storageLocationId: "loc-dapur", storageLocationName: "Dapur", purchasePriceIdr: 18000, expiryDate: date(90), barcode: "8991234567891", notes: "Stok mulai menipis", version: 1 },
+    { id: "demo-susu", name: "Susu UHT", quantity: "0", unitLabel: "kotak", minimumStock: "2", categoryId: "cat-minuman", categoryName: "Minuman", storageLocationId: "loc-kulkas", storageLocationName: "Kulkas", purchasePriceIdr: 6500, expiryDate: date(30), barcode: "8991234567892", notes: "Perlu dibeli kembali", version: 1 },
+    { id: "demo-telur", name: "Telur Ayam", quantity: "10", unitLabel: "butir", minimumStock: "6", categoryId: "cat-segar", categoryName: "Bahan Segar", storageLocationId: "loc-kulkas", storageLocationName: "Kulkas", purchasePriceIdr: 2800, expiryDate: date(14), barcode: "8991234567893", notes: "", version: 1 },
+    { id: "demo-sabun", name: "Sabun Cuci Piring", quantity: "2", unitLabel: "botol", minimumStock: "1", categoryId: "cat-rumah", categoryName: "Kebutuhan Rumah", storageLocationId: "loc-cuci", storageLocationName: "Area Cuci", purchasePriceIdr: 14500, expiryDate: null, barcode: "8991234567894", notes: "", version: 1 },
+    { id: "demo-gula", name: "Gula Pasir", quantity: "3.5", unitLabel: "kg", minimumStock: "1", categoryId: "cat-pangan", categoryName: "Bahan Pokok", storageLocationId: "loc-dapur", storageLocationName: "Dapur", purchasePriceIdr: 17000, expiryDate: date(240), barcode: "8991234567895", notes: "Stok cukup", version: 1 }
+  ];
+}
 function itemCard(item, onOpen) {
   const card = $("button", "inventory-item");
   card.type = "button";
@@ -167,7 +184,8 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
   const page = $("main", "inventory-page");
   const header = $("header", "inventory-header");
   const heading = $("div");
-  heading.append($("p", "inventory-eyebrow", previewMode ? "STOCKMATE · VISUAL REVIEW" : "STOCKMATE"), $("h1", "inventory-title", itemId ? "Detail Barang" : "Inventaris Saya"));
+  heading.append($("p", "inventory-eyebrow", previewMode ? "STOCKMATE · DEMO" : "STOCKMATE"), $("h1", "inventory-title", itemId ? "Detail Barang" : "Inventaris Saya"));
+  if (previewMode) heading.append($("p", "inventory-preview-note", "Data contoh · hanya untuk pratinjau · tidak tersimpan"));
   header.append(heading);
   const refresh = createButton({ label: "↻", variant: "soft" });
   refresh.setAttribute("aria-label", "Muat Ulang");
@@ -182,7 +200,7 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
 
   const content = $("section", "inventory-content");
   page.append(content);
-  let currentItems = [];
+  let currentItems = previewMode ? createReviewSampleItems() : [];
   let query = "";
   let status = "all";
   let category = "all";
@@ -265,7 +283,7 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
     }
     const group = $("section", "inventory-list-group");
     group.setAttribute("aria-label", "Daftar barang");
-    for (const item of visible) group.append(itemCard(item, () => { selectedItem = item; if (navigate) navigate(`/inventory/${encodeURIComponent(item.id)}`); else showDetail(item); }));
+    for (const item of visible) group.append(itemCard(item, () => { selectedItem = item; if (previewMode) showDetail(item); else if (navigate) navigate(`/inventory/${encodeURIComponent(item.id)}`); else showDetail(item); }));
     list.append(group);
   }
   function showDetail(item) {
@@ -300,7 +318,7 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
       await load();
       selectedItem = null;
       if (navigate) navigate("/inventory"); else renderList();
-    }, getReferenceData()));
+    }, getReferenceData(), previewMode));
     actions.append(edit);
     panel.append(actions);
     list.replaceChildren(panel);
