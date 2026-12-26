@@ -81,7 +81,7 @@ The current Worker returns JSON 404 for unimplemented API routes. That is an exp
 | A8 | Auth client uses same-origin requests with credentials and never persists secrets in browser storage | Implemented |
 | A9 | Offline/API failure is visible and recoverable; auth responses are not cached | Implemented |
 | A10 | Unit tests cover validation, API requests, response/error handling, and UI state transitions | Implemented — CI validation running |
-| A11 | Responsive, keyboard, screen-reader, and 390 px visual checks are recorded | Pending — latest CI run — browser visual/accessibility review |
+| A11 | Responsive, keyboard, screen-reader, and 390 px visual checks are recorded | Pending — browser visual/accessibility review |
 | A12 | CI/typecheck/unit tests pass and implementation documentation is updated | Pending |
 
 ## 8. Definition of done
