@@ -88,4 +88,9 @@ The UI can be implemented and validated with mocked API responses in unit tests,
 - No new Preview was deployed and no public URL was enabled. The owner must first open the Cloudflare dashboard and click **Enable Access** in the Zero Trust / Access setup. Once activated, we can create a self-hosted Access application and an allow policy for the owner's verified email address, then deploy the branch Preview.
 - Do not create a broad `Everyone` allow policy or expose the preview publicly as a workaround.
 - PR #7 remains open and unmerged. The latest CI/review status does not establish runtime visual acceptance.
-\n## Visual Review Preview Route\n- Added `/__review/inventory` for browser-only UI inspection without a StockMate account.\n- This route uses no household ID, calls no inventory API, creates no fixture records, and does not persist data. It exposes the empty inventory state and Add Item form; valid form submission only reports client validation and never sends data.\n- Item Detail/Edit/Archive visual states still require a real server-provided item and therefore remain unverified until authenticated household context and domain endpoints exist.\n- This route is a non-sensitive read-only review surface; it is not an authentication implementation or a production CRUD workaround.\n
+
+## Visual Review Preview Route
+- Added `/__review/inventory` for browser-only UI inspection without a StockMate account.
+- This route uses no household ID, calls no inventory API, creates no fixture records, and does not persist data. It exposes the empty inventory state and Add Item form; valid form submission only reports client validation and never sends data.
+- Item Detail/Edit/Archive visual states still require a real server-provided item and therefore remain unverified until authenticated household context and domain endpoints exist.
+- This route is a non-sensitive read-only review surface; it is not an authentication implementation or a production CRUD workaround.
