@@ -332,3 +332,15 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .inventory-header > div { flex: 1 1 auto; min-width: 0; }
 .inventory-title { white-space: nowrap; font-size: clamp(1.45rem, 6vw, var(--type-title-size)); }
 .inventory-refresh { flex: 0 0 44px; width: 44px; min-width: 44px; min-height: 44px; padding: 0; font-size: 1.5rem; line-height: 1; }
+
+/* Fine alignment to the 390×844 Inventory List frame. */
+.inventory-header { margin-bottom: 60px; }
+.inventory-toolbar { gap: 24px; }
+.inventory-filters { display: flex; align-items: center; gap: var(--space-2); }
+.inventory-status-chips { flex: 1 1 auto; min-width: 0; grid-column: auto; }
+.inventory-advanced-filters { position: relative; flex: 0 0 36px; }
+.inventory-advanced-filters > summary { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-text-muted); font-weight: 800; letter-spacing: 1px; list-style: none; cursor: pointer; }
+.inventory-advanced-filters > summary::-webkit-details-marker { display: none; }
+.inventory-advanced-fields { position: absolute; z-index: 8; top: calc(100% + 8px); right: 0; display: grid; gap: var(--space-2); width: min(240px, calc(100vw - 40px)); padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: 0 8px 24px rgb(24 45 39 / 12%); }
+.inventory-list > .inventory-state { min-height: 355px; align-content: center; justify-items: center; text-align: center; }
+.inventory-list > .inventory-state p { max-width: 260px; }
