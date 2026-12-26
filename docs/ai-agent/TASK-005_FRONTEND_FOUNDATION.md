@@ -117,16 +117,18 @@ The exported handoff is labeled **PRD 3.0** and contains visual patterns that co
 
 - `public/`: PWA entry document, stylesheet, manifest, and Service Worker.
 - `public/js/`: browser-delivered app bootstrap, router, theme preference, and reusable DOM component primitives.
+- Component primitives now cover buttons, icon/FAB actions, labeled fields with help/error states, search, select, list rows, inventory summary cards, segmented controls, app header, bottom navigation, badges, toasts, empty/loading states, and progress indicators.
 - Worker API namespace remains explicitly separated from static asset delivery.
 - Routes remain presentation placeholders until screen-level implementation tasks authorize their behavior.
-- `public/styles.css` now uses the exported light/dark semantic palette, typography scale, spacing, radii, sizing, and responsive breakpoints.
+- `public/styles.css` uses the exported light/dark semantic palette, typography scale, spacing, radii, sizing, and responsive breakpoints; browser theme metadata matches the light canvas token.
+- All 62 SVG references are individually available under `docs/figma-export/assets/` as well as retained in the original ZIP.
 
 ## 6. Acceptance criteria
 
 | Criterion | Status |
 |---|---|
 | Vanilla JS ES-module app foundation exists | Implemented |
-| Reusable accessible base component primitives exist | Implemented; full component parity pending |
+| Reusable accessible base component primitives exist | Expanded implementation; parity and interaction review pending |
 | Router handles known and unknown routes without framework dependency | Implemented |
 | Light/dark/system theme preference foundation exists | Implemented; exported light/dark palette applied |
 | PWA manifest and install metadata exist | Implemented |
@@ -135,7 +137,7 @@ The exported handoff is labeled **PRD 3.0** and contains visual patterns that co
 | Figma foundation tokens inspected and applied | Implemented |
 | Screen-to-component mapping and conflict decisions documented | Initial mapping documented |
 | Full screen visual parity and screenshot comparison | Pending |
-| CI and typecheck pass after token update | Pending |
+| CI and typecheck pass after latest component/token updates | Pending — latest PR workflow requires GitHub Actions approval |
 | Owner review and PR merge | Pending |
 
 ## 7. Explicit exclusions
