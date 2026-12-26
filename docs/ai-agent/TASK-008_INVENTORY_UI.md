@@ -37,7 +37,7 @@ Full-screen SVGs are visual references only and must not be embedded as producti
 - Expected item routes follow the architecture contract:
   - `GET/POST /households/:householdId/items`
   - `GET/PATCH/DELETE /households/:householdId/items/:itemId`
-- The current Worker does not yet implement these domain endpoints or household context. A 404/401/network failure must be shown honestly; never seed demo items or simulate successful writes.
+- The current Worker does not yet implement these domain endpoints or household context. A 404/401/network failure must be shown honestly; never seed demo items into production routes or simulate successful writes. The isolated `/__review/inventory` route may use clearly labeled synthetic in-memory fixtures for visual review only.
 - Household ID must be supplied by the authenticated application context; do not guess it or accept arbitrary cross-household authorization from client state.
 - Category and storage-location values are household-owned normalized records. Do not invent free-text IDs or static categories in the absence of a metadata API.
 - Quantity values are canonical decimal strings, precision 0–6; do not use floating-point arithmetic for stock values.
@@ -51,15 +51,15 @@ Optional: minimum stock, purchase price (IDR), expiry date, barcode, notes, cate
 Quantity and minimum stock accept non-negative decimal strings with at most six fractional digits; item quantity cannot be negative. Minimum stock blank means monitoring disabled; explicit zero is valid. Purchase price is a non-negative safe integer IDR amount. Expiry is a date-only value.
 
 ## 6. Acceptance criteria
-- [ ] List/detail/add/edit/archive UI follows Figma layout and shared tokens; list, form, and detail structures have been visually aligned in code, but pixel-level browser comparison remains pending.
+- [ ] List/detail/add/edit/archive UI follows Figma layout and shared tokens; structural alignment is implemented, but final pixel-level browser acceptance remains pending.
 - [x] Search/filter/sort operate on the current server response only.
 - [x] No fake or locally persisted inventory records.
 - [x] API errors, 401, 404, empty, loading, and retry states are accessible and truthful.
 - [x] Form validation matches approved quantity, unit, price, barcode, and expiry constraints.
 - [ ] Mutations use server confirmation; archive uses the API and preserves history.
-- [ ] Responsive layout at 320–768 px, keyboard interaction, focus visibility, light/dark themes (CSS breakpoints and semantic dark tokens are present; browser verification after alignment remains pending).
-- [x] Unit tests, syntax checks, typecheck, and CI pass (latest verified run #402).
-- [x] Internal code review and progress checkpoint recorded; owner visual review remains outstanding.
+- [ ] Responsive layout at 320–768 px, keyboard interaction, focus visibility, light/dark themes (390px/320px list screenshots were previously inspected; populated, 768px, keyboard, and dark-theme verification remains pending).
+- [x] Unit tests, syntax checks, typecheck, and CI pass (latest verified run #463; 16 test files, 81 tests).
+- [x] Internal code review checkpoint recorded; owner visual acceptance remains outstanding.
 
 ## 7. Explicit exclusions / dependencies
 - Production Worker domain endpoints and D1 runtime are not implemented by TASK-007 and remain a backend dependency.
@@ -90,8 +90,8 @@ The UI can be implemented and validated with mocked API responses in unit tests,
 
 ## Visual Review Preview Route
 - Added `/__review/inventory` for browser-only UI inspection without a StockMate account.
-- This route uses no household ID, calls no inventory API, creates no fixture records, and does not persist data. It exposes the empty inventory state and Add Item form; valid form submission only reports client validation and never sends data.
-- Item Detail/Edit/Archive visual states still require a real server-provided item and therefore remain unverified until authenticated household context and domain endpoints exist.
+- This route uses no household ID, calls no inventory API, and does not persist data. It seeds six clearly labeled synthetic demo items in JavaScript memory only; refresh resets them. Search, filters, sorting, detail, and Add/Edit validation are available. Valid form submission only reports client validation and never sends data.
+- Item Detail and Edit visual states can now be inspected using the in-memory demo fixtures. Archive is intentionally unavailable in preview; production archive still requires server confirmation.
 - This route is a non-sensitive read-only review surface; it is not an authentication implementation or a production CRUD workaround.
 
 
@@ -102,7 +102,7 @@ The UI can be implemented and validated with mocked API responses in unit tests,
 - Changed Add/Edit from a centered dialog treatment to a full-viewport form surface with back affordance, introductory card, field grouping/columns, and full-width primary action. Existing field validation, server request boundaries, and preview-only no-submit behavior remain intact.
 - Restructured Item Detail into a dark pine hero and a distinct information card to match the reference's visual hierarchy.
 - Reused existing semantic Figma color, spacing, typography, and dark-theme tokens; no full-screen SVG was embedded as production UI.
-- Remaining visual acceptance: compare the deployed branch at 390×844 with the supplied frames, then check 320px and 768px layouts, keyboard/focus behavior, and dark mode. Inventory Detail and edit states still require a real API-backed item to inspect end-to-end; the account-free preview intentionally contains no fixture data.
+- Remaining visual acceptance: final browser comparison for populated list, detail, Add/Edit at 390×844; check 320px and 768px layouts, keyboard/focus behavior, and dark mode. Demo fixtures allow visual-only inspection but do not prove live API behavior.
 - CI run #426 passed for latest documentation-inclusive PR head `b70a85bedef05132f23f2281355b372c35bf03c3` (16 test files, 81 tests; frontend syntax and Worker typecheck passed).
 
 - Latest branch Preview build succeeded for commit `b70a85bedef05132f23f2281355b372c35bf03c3`; stable Preview URL: https://task-008-inventory-ui-stockmate.prasteguh909.workers.dev/__review/inventory. Unique deployment URL: https://4c8e58fb-stockmate.prasteguh909.workers.dev/__review/inventory. Cloudflare build logs confirm `npx wrangler preview` completed successfully; production D1 binding is intentionally absent in Preview.
@@ -111,10 +111,10 @@ The UI can be implemented and validated with mocked API responses in unit tests,
 ### Browser visual review after alignment
 - Cloudflare Browser Rendering screenshot of the current branch Preview at 390×844 confirms the Inventory List vertical rhythm now closely tracks the SVG frame: search starts around y=181, status chips around y=243, empty-state panel around y=312, and primary add action around y=688.
 - A 320×844 capture was also inspected. Main content remains within the viewport; the refresh affordance is not consistently visible at this narrow width and remains a minor responsive issue.
-- The account-free preview intentionally contains no sample inventory rows, so populated row anatomy and Item Detail cannot be validated there. No fake records were added.
+- The account-free preview now contains six clearly labeled synthetic demo rows in memory only; these allow populated row anatomy and Item Detail visual inspection without implying live backend data.
 - Full-screen Add/Edit form styling and Item Detail hero/card hierarchy are implemented, but the final browser screenshot comparison for those states, the 768px viewport, and dark theme remains outstanding.
 - Figma's bottom navigation is not wired in this task because the other destination screens are not implemented yet; this remains a known parity gap rather than a fake navigation affordance.
-- Latest code head: `32909fee0be9aee660470c32656d72330cf63fc6`. CI run #452 passed (16 test files, 81 tests, frontend syntax, Worker typecheck, D1 integration); Cloudflare Preview build completed successfully.
+- Previous code head `32909fee` passed CI run #452 (16 test files, 81 tests). Demo-fixture documentation commit `f518eb4299f0efd80aa0976ad76bc1f1fc0e9bb0` passed CI run #463 and deployed successfully to `https://5818fb52-stockmate.prasteguh909.workers.dev/__review/inventory`.
 
 
 ### Demo fixture for account-free visual review — 2026-12-26
