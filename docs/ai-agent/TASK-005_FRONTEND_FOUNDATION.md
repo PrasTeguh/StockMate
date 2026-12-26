@@ -1,18 +1,19 @@
 # TASK-005 — Frontend Foundation & UI Design System
 
-**Status:** IN PROGRESS — implementation baseline prepared; Figma token/frame verification blocked by Figma MCP Starter-plan rate limit.
+**Status:** IN PROGRESS — frontend foundation exists; Figma SVG export inspected and verified design tokens applied. Screen implementation, full component parity, screenshot comparison, and final acceptance remain open.
 **Approved scope:** 2026-12-26
 **Canonical PRD:** [PRD v3.2](../PRD_STOCKMATE.md)
 **Figma source of truth:** https://www.figma.com/design/H1tZg4D5ylhHbzq4TSqqg5/StockMate?node-id=0-1&t=rCSGJfLTVd85BD5u-1
+**Local handoff export:** `Figma StockMate.zip` (62 SVG files; extracted and inspected)
 
 ## 1. Scope
 
 1. Vanilla JavaScript ES-module frontend structure.
-2. Semantic design-token and theme foundation, to be populated from Figma after inspection.
-3. Accessible reusable UI primitives.
+2. Semantic design-token and theme foundation based on the supplied Figma export.
+3. Accessible reusable UI primitives aligned to the component library.
 4. Lightweight client-side routing foundation.
 5. PWA manifest and Service Worker; cache app shell/static assets only.
-6. Documentation mapping the Figma source and implementation boundaries.
+6. Documentation mapping Figma frames to implementation boundaries.
 
 This task does not implement production authentication, online inventory workflows, backend API endpoints, offline application data, or deferred product modules.
 
@@ -25,37 +26,118 @@ This task does not implement production authentication, online inventory workflo
 - Follow PRD v3.2 and approved architecture over conflicting visual references.
 - Do not imply that image upload, barcode scanning, Family Sharing, Analytics, or Smart Replenishment are active MVP functionality.
 
-## 3. Current implementation
+## 3. Inspected Figma export
 
-- `public/`: PWA entry document, static stylesheet, manifest, and Service Worker.
+The supplied archive is a valid ZIP (6,766,954 bytes) containing 62 SVG files. The export includes:
+
+- Foundations: `StockMate Color Tokens.svg`, `StockMate Typography.svg`, and `StockMate Layout Scale.svg`.
+- Component library: `StockMate Component Library.svg`.
+- Handoff: `StockMate Handoff.svg`.
+- Light and dark screen references for Splash, Onboarding, Login, Registration, Home Dashboard, Inventory List/Detail, Add/Edit Item, Stock In/Out, Transaction History, Shopping List/Detail, Expiry Management, Notifications, Settings, Theme Settings, User Profile, Household Management, Family Members, Backup & Sync, Analytics, Smart Replenishment, and Subscription & Premium.
+- Error and Offline state references.
+
+### 3.1 Verified design tokens
+
+The values below were read from the exported foundation SVGs and are implemented in `public/styles.css`.
+
+**Light theme**
+
+| Token | Value |
+|---|---|
+| Background | `#F5F6F1` |
+| Surface | `#FFFFFF` |
+| Ink | `#182D27` |
+| Muted | `#53685F` |
+| Line | `#DCE5DA` |
+| Primary | `#22594A` |
+| On Primary | `#FFFFFF` |
+| Tint | `#E5EFE5` |
+| Lime | `#DCF6A6` |
+| Pine | `#133B31` |
+| Cream | `#F2F7E9` |
+| Amber background / foreground | `#FFF1D8` / `#784B00` |
+| Red background / foreground | `#FCE9E5` / `#A22C27` |
+| Info background / foreground | `#E5EEF5` / `#28566C` |
+
+**Dark theme**
+
+| Token | Value |
+|---|---|
+| Background | `#101C18` |
+| Surface | `#192923` |
+| Ink | `#EBF3EB` |
+| Muted | `#AAC0B4` |
+| Line | `#344940` |
+| Primary | `#B7E3C9` |
+| On Primary | `#123A2E` |
+| Tint | `#233C32` |
+| Amber background / foreground | `#4C3720` / `#FFD58D` |
+| Red background / foreground | `#4B2928` / `#FFB9AF` |
+| Info background / foreground | `#223847` / `#B1D8EA` |
+
+**Typography scale:** Inter; Display 32/38 Bold, Title 28/34 Bold, Section 20/26 Semi Bold, Body 15/22 Regular, Label 13/18 Semi Bold, Caption 11/16 Medium. System sans-serif fallbacks are retained; the export does not include a font binary.
+
+**Spacing scale:** 4, 8, 12, 16, 20, 24, 32, 40, and 48 px.
+
+**Geometry and responsive rules:** Field radius 12 px, Card 16 px, Sheet 20 px, Pill 999 px; icon display size 20 px in a 24×24 viewBox with 1.8 px stroke; minimum touch target 48 px; floating action 56 px. Compact phone (≤359 px) uses 16 px gutters; standard phone (360–599 px) uses 20 px; wide view (≥600 px) uses 24 px gutters and caps the content column at 560 px.
+
+### 3.2 Screen-to-component mapping (initial)
+
+| Figma screen/reference | Shared implementation primitives |
+|---|---|
+| Login / Registration | App header, labeled input, password field, primary/secondary button, validation feedback |
+| Home Dashboard | App header, summary card, action buttons, status badges, list rows, bottom navigation |
+| Inventory List | Search field, segmented tabs, inventory card/list row, empty state, floating action |
+| Inventory Detail | App header, item summary, metadata rows, stock action buttons, transaction list |
+| Add Item / Edit Item | Labeled fields, dropdown, numeric input, date input, helper/validation text, primary button |
+| Stock In / Stock Out | Quantity field, unit context, notes field, confirmation/feedback |
+| Shopping List / Detail | List row, checkbox, progress indicator, purchase confirmation |
+| Settings / Theme Settings | Settings list row, selection control, theme options |
+| Notifications / Error State | Status badge, empty state, feedback/toast, retry action |
+| Backup & Sync | Export/restore dialog and progress feedback; only approved JSON export/restore behavior |
+| Analytics / Smart Replenishment / Family Sharing | Visual references only; deferred per PRD/roadmap |
+
+This is an initial semantic mapping, not a claim that all referenced screens have been implemented.
+
+## 4. Source conflicts and precedence
+
+The exported handoff is labeled **PRD 3.0** and contains visual patterns that conflict with the approved PRD v3.2 and later owner decisions. PRD v3.2 and approved decisions take precedence.
+
+| Exported reference | Conflict | Implementation decision |
+|---|---|---|
+| Login screen says “Continue Without an Account”; handoff shows “Continue Offline” | Guest access contradicts mandatory login | Do not implement guest/continue-without-account action |
+| Dashboard shows “Saved Locally”; handoff describes local save and offline recovery | Offline application data contradicts Online First | Do not implement local data persistence, offline data access, or queued writes |
+| Offline State and sync feedback imply working offline | Could imply offline application functionality | Keep offline status only if required to explain connectivity; no offline data access or mutation |
+| Subscription & Premium screens | Contradicts all-features-free, no subscription/paywall/tiers | Exclude these screens and related navigation |
+| Add Item photo control | Does not authorize photo upload/storage | Do not implement upload; use a non-functional placeholder only if needed for visual layout |
+| Family Members / Household / Analytics / Smart Replenishment | Roadmap or future capabilities | Do not present as active MVP features |
+| Sample names, quantities, activities and household data | Illustrative content, not production records | Never seed or claim these as real application data |
+
+## 5. Current implementation
+
+- `public/`: PWA entry document, stylesheet, manifest, and Service Worker.
 - `public/js/`: browser-delivered app bootstrap, router, theme preference, and reusable DOM component primitives.
 - Worker API namespace remains explicitly separated from static asset delivery.
-- Routes are presentation placeholders only until screen-level Figma inspection and their owning tasks.
+- Routes remain presentation placeholders until screen-level implementation tasks authorize their behavior.
+- `public/styles.css` now uses the exported light/dark semantic palette, typography scale, spacing, radii, sizing, and responsive breakpoints.
 
-## 4. Figma handoff and traceability
-
-The official Figma URL is recorded above and remains the visual source of truth. A Figma session was created for this work. However, frame inspection could not be completed: the initial design-context request reported no selected layer, and the subsequent file-inspection request was blocked by the Figma Starter-plan MCP call limit. Therefore:
-
-- No Figma color, typography, spacing, radius, shadow, component variant, or frame geometry is guessed or represented as verified.
-- The CSS token names and component APIs are semantic implementation contracts only; their actual values and visual details remain pending Figma verification.
-- Before declaring visual design-system acceptance, inspect the Figma pages/frames, map each implemented primitive to its source node, replace provisional values with exact tokens, and perform screenshot comparison.
-- This limitation is not a reason to invent an alternative design direction.
-
-## 5. Acceptance criteria
+## 6. Acceptance criteria
 
 | Criterion | Status |
 |---|---|
 | Vanilla JS ES-module app foundation exists | Implemented |
-| Reusable accessible base component primitives exist | Implemented; visual parity pending Figma |
+| Reusable accessible base component primitives exist | Implemented; full component parity pending |
 | Router handles known and unknown routes without framework dependency | Implemented |
-| Light/dark/system theme preference foundation exists | Implemented; exact Figma palette pending |
+| Light/dark/system theme preference foundation exists | Implemented; exported light/dark palette applied |
 | PWA manifest and install metadata exist | Implemented |
 | Service Worker caches app shell/static assets only | Implemented; tests/review required |
 | Worker API namespace cannot fall through to SPA HTML | Implemented |
-| Figma frame/token-to-code mapping is verified | BLOCKED by Figma MCP rate limit |
-| CI and typecheck pass | PASS — CI run 51866608631 |
+| Figma foundation tokens inspected and applied | Implemented |
+| Screen-to-component mapping and conflict decisions documented | Initial mapping documented |
+| Full screen visual parity and screenshot comparison | Pending |
+| CI and typecheck pass after token update | Pending |
 | Owner review and PR merge | Pending |
 
-## 6. Explicit exclusions
+## 7. Explicit exclusions
 
-No production auth flow, protected application data screen, D1 access from browser, API mock presented as real data, offline write queue, remote Cloudflare resource, production secret, deployment, or APK packaging is included.
+No production auth flow, protected application data screen, D1 access from browser, API mock presented as real data, offline write queue, remote Cloudflare resource, production secret, deployment, subscription UI, or APK packaging is included.
