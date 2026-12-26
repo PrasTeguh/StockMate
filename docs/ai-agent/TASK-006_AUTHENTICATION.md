@@ -1,6 +1,6 @@
 # TASK-006 — Authentication Screens (Login & Registration)
 
-**Status:** IN PROGRESS — user-approved visual review; responsive, light/dark theme, and basic keyboard browser checks recorded; screen-reader verification and final PR review pending.  
+**Status:** IMPLEMENTATION COMPLETE — owner explicitly waived TalkBack/VoiceOver screen-reader verification for this task; PR #5 is ready for final review and merge approval.  
 **Approved start:** 2026-12-26  
 **Canonical PRD:** [PRD v3.3](../PRD_STOCKMATE.md)  
 **Architecture baseline:** [ARCHITECTURE.md](./ARCHITECTURE.md) — Better Auth + D1 selected; Worker integration and delivery-provider decisions are separate follow-up work.  
@@ -81,7 +81,7 @@ The current Worker returns JSON 404 for unimplemented API routes. That is an exp
 | A8 | Auth client uses same-origin requests with credentials and never persists secrets in browser storage | Implemented |
 | A9 | Offline/API failure is visible and recoverable; auth responses are not cached | Implemented |
 | A10 | Unit tests cover validation, API requests, response/error handling, and UI state transitions | Implemented — latest CI passed |
-| A11 | Responsive, keyboard, screen-reader, and 390 px visual checks are recorded | Partial — owner visual approval; browser widths 320–768 px with no horizontal overflow; basic Tab traversal/focus indicator checked; screen-reader session remains pending |
+| A11 | Responsive, keyboard, screen-reader, and 390 px visual checks are recorded | Accepted exception — owner explicitly requested skipping TalkBack/VoiceOver; responsive widths 320–768 px, basic Tab traversal/focus indicator, and owner visual approval are recorded |
 | A12 | CI/typecheck/unit tests pass and implementation documentation is updated | CI passed on latest PR run #290; preview and scope documentation updated |
 
 ## 8. Accessibility and responsive review
@@ -90,7 +90,7 @@ The current Worker returns JSON 404 for unimplemented API routes. That is an exp
 - Field descriptions now preserve helper text while adding/removing validation error descriptions; password visibility buttons reference their controlled input with `aria-controls`.
 - The registration verification state moves focus to its new heading. Dynamic form errors use the alert role without overriding its implicit live-region behavior.
 - Responsive CSS was reviewed for narrow screens (320–359 px), standard mobile (360–599 px), wider layouts (600 px+), and short-height viewports (700 px or less). Short screens reduce vertical gaps to limit unnecessary scrolling.
-- Browser automation verified basic Tab traversal from the brand link to email/password fields and visible focus styling. This is not a complete keyboard-only audit. A real VoiceOver/TalkBack screen-reader session remains outstanding; do not mark A11 fully complete until it is performed.
+- Browser automation verified basic Tab traversal from the brand link to email/password fields and visible focus styling. This is not a complete keyboard-only audit. Owner explicitly waived the real VoiceOver/TalkBack screen-reader session for TASK-006 on 2026-12-26; this is recorded as an accepted exception, not a passed screen-reader test.
 
 ## 9. Isolated browser preview
 
