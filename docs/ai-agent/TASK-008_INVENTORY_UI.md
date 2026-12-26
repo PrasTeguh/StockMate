@@ -51,13 +51,13 @@ Optional: minimum stock, purchase price (IDR), expiry date, barcode, notes, cate
 Quantity and minimum stock accept non-negative decimal strings with at most six fractional digits; item quantity cannot be negative. Minimum stock blank means monitoring disabled; explicit zero is valid. Purchase price is a non-negative safe integer IDR amount. Expiry is a date-only value.
 
 ## 6. Acceptance criteria
-- [ ] List/detail/add/edit/archive UI follows Figma layout and shared tokens.
+- [ ] List/detail/add/edit/archive UI follows Figma layout and shared tokens; list, form, and detail structures have been visually aligned in code, but pixel-level browser comparison remains pending.
 - [x] Search/filter/sort operate on the current server response only.
 - [x] No fake or locally persisted inventory records.
 - [x] API errors, 401, 404, empty, loading, and retry states are accessible and truthful.
 - [x] Form validation matches approved quantity, unit, price, barcode, and expiry constraints.
 - [ ] Mutations use server confirmation; archive uses the API and preserves history.
-- [ ] Responsive layout at 320–768 px, keyboard interaction, focus visibility, light/dark themes.
+- [ ] Responsive layout at 320–768 px, keyboard interaction, focus visibility, light/dark themes (CSS breakpoints and semantic dark tokens are present; browser verification after alignment remains pending).
 - [x] Unit tests, syntax checks, typecheck, and CI pass (latest verified run #402).
 - [x] Internal code review and progress checkpoint recorded; owner visual review remains outstanding.
 
@@ -94,3 +94,14 @@ The UI can be implemented and validated with mocked API responses in unit tests,
 - This route uses no household ID, calls no inventory API, creates no fixture records, and does not persist data. It exposes the empty inventory state and Add Item form; valid form submission only reports client validation and never sends data.
 - Item Detail/Edit/Archive visual states still require a real server-provided item and therefore remain unverified until authenticated household context and domain endpoints exist.
 - This route is a non-sensitive read-only review surface; it is not an authentication implementation or a production CRUD workaround.
+
+
+## 11. Figma visual alignment checkpoint — 2026-12-26
+- Used the committed SVG source assets in `docs/figma-export/assets/` as the operational design reference. Figma MCP inspection was rate-limited on the Starter plan, so no claim is made that a fresh live Figma screenshot comparison was completed.
+- Confirmed SVG frame dimensions and geometry from repository source: Inventory List 390×844; Add Item 390×844; Edit Item 390×885; Inventory Detail 390×860.
+- Updated Inventory List status filters to compact selectable chips and grouped item rows into a single bordered surface with separators, closer to the list reference's hierarchy.
+- Changed Add/Edit from a centered dialog treatment to a full-viewport form surface with back affordance, introductory card, field grouping/columns, and full-width primary action. Existing field validation, server request boundaries, and preview-only no-submit behavior remain intact.
+- Restructured Item Detail into a dark pine hero and a distinct information card to match the reference's visual hierarchy.
+- Reused existing semantic Figma color, spacing, typography, and dark-theme tokens; no full-screen SVG was embedded as production UI.
+- Remaining visual acceptance: compare the deployed branch at 390×844 with the supplied frames, then check 320px and 768px layouts, keyboard/focus behavior, and dark mode. Inventory Detail and edit states still require a real API-backed item to inspect end-to-end; the account-free preview intentionally contains no fixture data.
+- CI must be rerun for the alignment commits before this task can be considered complete.
