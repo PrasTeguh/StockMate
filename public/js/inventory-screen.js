@@ -70,6 +70,8 @@ function openDialog(root, title, item, onSubmit, onDelete, referenceData = {}, p
   const dialog = $("dialog", "inventory-dialog");
   const form = $("form", "inventory-form");
   form.method = "dialog";
+  // Keep required semantics while routing submission through field-level validation.
+  form.noValidate = true;
   const header = $("div", "inventory-dialog__header");
   const close = createButton({ label: "‹", variant: "soft" });
   close.setAttribute("aria-label", "Kembali ke inventaris");
