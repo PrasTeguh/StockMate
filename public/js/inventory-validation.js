@@ -109,3 +109,8 @@ export function toInventoryPayload(input) {
     storageLocationId: value.storageLocationId || null
   };
 }
+
+export function getInventoryCategories(items) {
+  return [...new Set(items.map((item) => String(item.categoryName ?? item.category?.name ?? "").trim()).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, "id"));
+}
