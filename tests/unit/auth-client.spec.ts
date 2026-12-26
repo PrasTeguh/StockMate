@@ -32,6 +32,14 @@ describe("authentication API client", () => {
       .rejects.toMatchObject({ name: "AuthApiError", status: 401, code: "INVALID_EMAIL_OR_PASSWORD" });
   });
 
+  it("does not expose raw server error text", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      code: "UNKNOWN_FAILURE", message: "internal stack trace and database details"
+    }), { status: 400, headers: { "Content-Type": "application/json" } }));
+    await expect(signInWithEmail({ email: "a@example.com", password: "secret" }, fetchMock))
+      .rejects.toMatchObject({ message: "Permintaan tidak dapat diproses. Periksa data Anda lalu coba lagi." });
+  });
+
   it("maps network failures without leaking request details", async () => {
     const fetchMock = vi.fn().mockRejectedValue(new Error("network internals"));
     await expect(signInWithEmail({ email: "a@example.com", password: "secret" }, fetchMock))
