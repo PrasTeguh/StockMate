@@ -20,7 +20,7 @@ function makeField({ id, label, type = "text", autocomplete, placeholder, requir
   input.autocomplete = autocomplete;
   input.placeholder = placeholder ?? "";
   input.required = required;
-  input.setAttribute("aria-describedby", help ? `${id}-help` : "");
+  if (help) input.setAttribute("aria-describedby", `${id}-help`);
   wrap.append(caption, input);
   if (help) {
     const hint = node("p", "auth-field__help", help);
@@ -38,6 +38,7 @@ function passwordField(options) {
   const toggle = node("button", "auth-password__toggle", "Tampilkan");
   toggle.type = "button";
   toggle.setAttribute("aria-label", "Tampilkan kata sandi");
+  toggle.setAttribute("aria-controls", input.id);
   toggle.setAttribute("aria-pressed", "false");
   toggle.addEventListener("click", () => {
     const visible = field.input.type === "password";
@@ -59,11 +60,14 @@ function setFieldError(field, message) {
   if (message) {
     const error = node("p", "auth-field__error", message);
     error.id = `${field.input.id}-error`;
-    field.input.setAttribute("aria-describedby", error.id);
     field.wrap.append(error);
-  } else {
-    field.input.removeAttribute("aria-describedby");
   }
+  const describedBy = [
+    field.wrap.querySelector(".auth-field__help")?.id,
+    message ? `${field.input.id}-error` : null
+  ].filter(Boolean);
+  if (describedBy.length) field.input.setAttribute("aria-describedby", describedBy.join(" "));
+  else field.input.removeAttribute("aria-describedby");
 }
 
 function friendlyError(error) {
@@ -124,7 +128,6 @@ export function renderAuthScreen(route, { navigate } = {}) {
   const feedback = node("div", "auth-feedback");
   feedback.hidden = true;
   feedback.setAttribute("role", "alert");
-  feedback.setAttribute("aria-live", "polite");
   const submit = node("button", "ui-button ui-button--primary auth-submit", isRegister ? "Buat Akun" : "Masuk");
   submit.type = "submit";
   const footer = node("p", "auth-switch");
@@ -164,13 +167,16 @@ export function renderAuthScreen(route, { navigate } = {}) {
         ? await signUpWithEmail({ name: values.name, email: values.email, password: values.password })
         : await signInWithEmail({ email: values.email, password: values.password });
       if (isRegister) {
+        const successHeading = node("h1", "", "Periksa Email Anda");
+        successHeading.tabIndex = -1;
         panel.replaceChildren(
           node("div", "auth-success-icon", "✓"),
-          node("h1", "", "Periksa Email Anda"),
+          successHeading,
           node("p", "auth-subtitle", "Jika pendaftaran berhasil, tautan verifikasi akan dikirim ke alamat email Anda. Verifikasi email sebelum masuk."),
           node("p", "auth-muted", values.email),
           node("button", "ui-button ui-button--primary auth-submit", "Kembali ke Login")
         );
+        successHeading.focus();
         panel.querySelector("button").addEventListener("click", () => navigate?.("/login"));
       } else if (result?.user) {
         navigate?.("/");
