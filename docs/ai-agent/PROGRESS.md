@@ -19,7 +19,7 @@
 - Owner approved the scope: Vanilla JS ES-module foundation, semantic UI component/token contracts, router, PWA shell, static-only Service Worker cache, and Figma-to-code mapping.
 - Added PWA document/manifest/Service Worker, frontend bootstrap/router/theme modules, and accessible base DOM primitives.
 - Added a task record with acceptance criteria and explicit design-source traceability.
-- GitHub Actions CI run [51866608631](https://github.com/PrasTeguh/StockMate/actions/runs/51866608631) passed: SQLite integrity, ordered local D1 migrations, frontend JavaScript syntax, Worker typecheck, and unit/workerd tests.
+- GitHub Actions CI runs [51871276636](https://github.com/PrasTeguh/StockMate/actions/runs/51871276636) (PR) and [51871274400](https://github.com/PrasTeguh/StockMate/actions/runs/51871274400) (push) passed after the latest component/token changes: SQLite integrity, ordered local D1 migrations, frontend JavaScript syntax, Worker typecheck, and unit/workerd tests.
 - The supplied SVG export was inspected directly: light/dark semantic colors, typography, spacing/radius/touch-target scales, and the component-library reference were reviewed. The verified foundation tokens are applied in CSS; the component primitives were expanded against the exported library. Frame-by-frame screen parity and screenshot comparison remain open. Figma MCP frame-specific inspection is still limited, but the checked-in SVG export provides the design reference.
 - Changes are isolated on `task-005/frontend-foundation`; nothing has been merged to `main`.
 
