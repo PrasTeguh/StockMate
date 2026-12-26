@@ -78,12 +78,16 @@ function friendlyError(error) {
 export function renderAuthScreen(route, { navigate } = {}) {
   const isRegister = route.path === "/register";
   const page = node("main", "auth-page");
-  const brand = node("a", "auth-brand", "StockMate");
+  const brand = node("a", "auth-brand");
+  const brandMark = node("span", "auth-brand__mark");
+  brandMark.append(createIcon("box", { size: 23 }));
+  brand.append(brandMark, node("span", "", "StockMate"));
   brand.href = "/";
   brand.addEventListener("click", (event) => {
     event.preventDefault();
     navigate?.("/login");
   });
+  page.classList.add(isRegister ? "auth-page--register" : "auth-page--login");
   const panel = node("section", "auth-panel");
   const heading = node("div", "auth-heading");
   heading.append(
@@ -94,7 +98,7 @@ export function renderAuthScreen(route, { navigate } = {}) {
       : "Masuk untuk melanjutkan ke StockMate.")
   );
 
-  const form = node("form", "auth-form");
+  const form = node("form", `auth-form${isRegister ? " auth-form--register" : " auth-form--login"}`);
   form.noValidate = true;
   const fields = {};
   if (isRegister) fields.name = makeField({ id: "auth-name", label: "Nama", autocomplete: "name", placeholder: "Nama lengkap" });
