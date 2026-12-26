@@ -1,6 +1,6 @@
 # TASK-007 — API Data Access Layer (PRD TASK-301)
 
-**Status:** IN_PROGRESS — three review findings fixed on the TASK-007 branch; regression tests added; CI and follow-up review pending.  
+**Status:** IMPLEMENTATION COMPLETE — review findings fixed; regression tests and CI passing; awaiting final PR review and owner merge confirmation.  
 **Execution task:** TASK-007 (sequential project tracking)  
 **Canonical PRD mapping:** Phase 3 / TASK-301 — API Data Access Layer  
 **Dependency:** TASK-006 merged to main via PR #5; TASK-002 API conventions and TASK-003 data model are available.  
@@ -45,9 +45,9 @@ Create a reusable, authenticated same-origin JSON API client for future MVP scre
 | A5 | 401 invokes unauthorized callback | Unit test |
 | A6 | No raw server error leakage | Unit test |
 | A7 | GET/HEAD may be marked retryable; mutations are not automatically retried | Unit test |
-| A8 | Unsafe API paths are rejected | Unit test |
+| A8 | Unsafe API paths are rejected, including literal/encoded traversal and encoded separators | Unit test |
 | A9 | No local response persistence or Service Worker API caching | Source review |
-| A10 | CI, typecheck, and unit tests pass | GitHub Actions |
+| A10 | CI, typecheck, and unit tests pass | GitHub Actions run #336 passed for commit `4ae237c0e00061f75d2dafa2cd9e81e0b7b062bb`; rerun required after final hardening commit |
 
 ## 6. Design and architecture constraints
 - Vanilla JavaScript ES Modules only.
