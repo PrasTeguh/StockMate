@@ -1,6 +1,23 @@
 const DECIMAL_PATTERN = /^\d+(?:\.\d{1,6})?$/;
 const BARCODE_PATTERN = /^[0-9]{8,14}$/;
 
+function decimalParts(value) {
+  const raw = String(value ?? "0");
+  const [whole = "0", fraction = ""] = raw.split(".");
+  return [whole.replace(/^0+(?=\d)/, ""), fraction.replace(/0+$/, "")];
+}
+
+export function compareDecimalStrings(left, right) {
+  const [leftWhole, leftFraction] = decimalParts(left);
+  const [rightWhole, rightFraction] = decimalParts(right);
+  if (leftWhole.length !== rightWhole.length) return leftWhole.length < rightWhole.length ? -1 : 1;
+  if (leftWhole !== rightWhole) return leftWhole < rightWhole ? -1 : 1;
+  const width = Math.max(leftFraction.length, rightFraction.length);
+  const a = leftFraction.padEnd(width, "0");
+  const b = rightFraction.padEnd(width, "0");
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 export function validateInventoryItem(input) {
   const value = {
     name: String(input.name ?? "").trim(),
@@ -44,10 +61,10 @@ export function formatQuantity(value, unit = "") {
 }
 
 export function getStockState(item) {
-  const quantity = Number(item.quantity ?? item.quantityValue ?? 0);
-  if (quantity <= 0) return "out";
+  const quantity = String(item.quantity ?? item.quantityValue ?? "0");
+  if (compareDecimalStrings(quantity, "0") === 0) return "out";
   if (item.minimumStock !== null && item.minimumStock !== undefined && item.minimumStock !== "") {
-    if (quantity <= Number(item.minimumStock)) return "low";
+    if (compareDecimalStrings(quantity, item.minimumStock) <= 0) return "low";
   }
   return "normal";
 }
@@ -65,9 +82,10 @@ export function filterAndSortItems(items, { query = "", status = "all", category
   const [field, direction] = sort.split("-");
   const multiplier = direction === "desc" ? -1 : 1;
   return filtered.sort((a, b) => {
-    const left = field === "quantity" ? Number(a.quantity ?? 0) : String(a.name ?? "").toLocaleLowerCase("id-ID");
-    const right = field === "quantity" ? Number(b.quantity ?? 0) : String(b.name ?? "").toLocaleLowerCase("id-ID");
-    return (left < right ? -1 : left > right ? 1 : 0) * multiplier;
+    const comparison = field === "quantity"
+      ? compareDecimalStrings(a.quantity ?? "0", b.quantity ?? "0")
+      : String(a.name ?? "").toLocaleLowerCase("id-ID").localeCompare(String(b.name ?? "").toLocaleLowerCase("id-ID"), "id");
+    return comparison * multiplier;
   });
 }
 
