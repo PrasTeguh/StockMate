@@ -13,9 +13,9 @@
 - **TASK-005 — Frontend Foundation & UI Design System:** DONE / LOCKED; PR #4 merged to `main` (merge commit `a06f2ededd3075a62401189606a20ca0c0cb37bc`).
 - **TASK-006 — Authentication Screens (Login & Registration):** DONE / LOCKED; PR #5 merged to `main` (merge commit `2a604cee43997f6f75dfc5395f24f8fc91e0d44b`); screens, client adapter, validation, tests, user-approved visual review, responsive browser checks, basic keyboard traversal, and light/dark theme colors verified. Owner explicitly waived TalkBack/VoiceOver screen-reader verification; recorded as an accepted exception.
 - **TASK-007 — API Data Access Layer (PRD TASK-301):** DONE / LOCKED; PR #6 merged to `main` (squash commit `1ffb6181cb73988535ab2bd6b116d774c437207d`); CI run #343 passed.
-- **TASK-008 — Inventory UI (PRD TASK-302):** IN_PROGRESS; PR #7 open on `task-008/inventory-ui`. Latest CI run #426 passed for latest head `b70a85bedef05132f23f2281355b372c35bf03c3` (16 test files, 81 tests). Cloudflare Preview build also succeeded for this head. The owner reviewed the earlier account-free preview; post-alignment visual/responsive browser checks and live CRUD remain pending.
+- **TASK-008 — Inventory UI (PRD TASK-302):** IN_PROGRESS; PR #7 open on `task-008/inventory-ui`. Latest CI run #452 passed for head `32909fee0be9aee660470c32656d72330cf63fc6` (16 test files, 81 tests; frontend syntax, Worker typecheck, and D1 integration passed). Cloudflare Preview build succeeded. Browser screenshots were checked at 390×844 and 320×844; 390px list geometry now tracks the Figma frame closely. Final 768px/dark-theme and Add/Edit/Detail screenshot checks, plus live CRUD, remain pending.
 - **Production authentication runtime:** Not implemented. Better Auth + D1 is the selected architecture; Worker handler, email delivery provider, production secrets, and deployment remain separate work.
-- **Cloudflare Preview:** A temporary public Workers Preview for the account-free review route was deployed and reviewed by the owner. Latest Figma-aligned head `b70a85b` has passed CI and Cloudflare Preview deployment; stable URL: `https://task-008-inventory-ui-stockmate.prasteguh909.workers.dev/__review/inventory`. Preview URLs are public by default; do not enter personal data.
+- **Cloudflare Preview:** A temporary public Workers Preview for the account-free review route was deployed and reviewed by the owner. Latest Figma-aligned head `32909fe` has passed CI and Cloudflare Preview deployment; stable URL: `https://task-008-inventory-ui-stockmate.prasteguh909.workers.dev/__review/inventory`. Preview URLs are public by default; do not enter personal data.
 
 ## TASK-005 Completion Checkpoint — 2026-12-26
 
@@ -62,8 +62,8 @@
 
 - On `task-008/inventory-ui`, upgraded the Wrangler semver floor to `^4.135.0` and added an empty `previews` config block to keep the production D1 binding out of the Preview configuration.
 - Cloudflare Access is not enabled on the account; Worker Preview URLs are public by default.
-- The owner accepted temporary public exposure for UI-only review. Latest head `b70a85b` deployed successfully to `https://task-008-inventory-ui-stockmate.prasteguh909.workers.dev`; route `/__review/inventory` uses no API, sample records, or persistence.
-- CI run #426 passed on latest head; browser visual review of this refreshed build remains pending.
+- The owner accepted temporary public exposure for UI-only review. Latest head `32909fe` deployed successfully to `https://task-008-inventory-ui-stockmate.prasteguh909.workers.dev`; route `/__review/inventory` uses no API, sample records, or persistence.
+- CI run #452 passed (16 files, 81 tests). Browser screenshots checked at 390×844 and 320×844; 390px geometry aligns closely, while 320px refresh affordance, 768px, dark theme, form/detail states, and bottom navigation remain outstanding.
 
 ## Next Actions
 
