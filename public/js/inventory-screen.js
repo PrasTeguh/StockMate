@@ -1,6 +1,6 @@
 import { createInventoryApi } from "./inventory-api.js";
 import { createButton, createBadge, createSearchBar } from "./components.js";
-import { filterAndSortItems, formatQuantity, getStockState, toInventoryPayload, validateInventoryItem } from "./inventory-validation.js";
+import { filterAndSortItems, formatQuantity, getInventoryCategories, getStockState, toInventoryPayload, validateInventoryItem } from "./inventory-validation.js";
 
 const $ = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -245,6 +245,15 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
   categorySelect.setAttribute("aria-label", "Filter kategori");
   const allCategories = $("option", "", "Semua Kategori"); allCategories.value = "all"; categorySelect.append(allCategories);
   categorySelect.addEventListener("change", () => { category = categorySelect.value; renderList(); });
+  function refreshCategoryOptions() {
+    const selectedCategories = getInventoryCategories(currentItems);
+    const previousCategory = category;
+    categorySelect.replaceChildren(allCategories.cloneNode(true));
+    for (const name of selectedCategories) { const option = $("option", "", name); option.value = name; categorySelect.append(option); }
+    categorySelect.value = selectedCategories.includes(previousCategory) ? previousCategory : "all";
+    category = categorySelect.value;
+  }
+  refreshCategoryOptions();
   const advancedFilters = $("details", "inventory-advanced-filters");
   const advancedSummary = $("summary", "", "⋯");
   advancedSummary.setAttribute("aria-label", "Filter kategori dan pengurutan");
@@ -331,12 +340,7 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
     try {
       const response = await inventoryApi.listItems(householdId);
       currentItems = readItems(response);
-      const selectedCategories = [...new Set(currentItems.map((item) => item.categoryName).filter(Boolean))].sort((a, b) => a.localeCompare(b, "id"));
-      const previousCategory = category;
-      categorySelect.replaceChildren(allCategories.cloneNode(true));
-      for (const name of selectedCategories) { const option = $("option", "", name); option.value = name; categorySelect.append(option); }
-      categorySelect.value = selectedCategories.includes(previousCategory) ? previousCategory : "all";
-      category = categorySelect.value;
+      refreshCategoryOptions();
       if (itemId) {
         const found = currentItems.find((item) => item.id === itemId);
         if (found) { selectedItem = found; showDetail(found); }
