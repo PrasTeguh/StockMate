@@ -164,6 +164,10 @@ function openDialog(root, title, item, onSubmit, onDelete, referenceData = {}, p
       inputs[Object.keys(result.errors)[0]]?.focus();
       return;
     }
+    if (previewOnly) {
+      errors.textContent = "Validasi berhasil. Mode Visual Review tidak mengirim atau menyimpan data.";
+      return;
+    }
     save.disabled = true;
     save.textContent = "Menyimpan…";
     try { await onSubmit(toInventoryPayload(result.value)); dialog.close(); }
@@ -186,9 +190,12 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
   header.append(refresh);
   page.append(header);
 
-  if (!householdId) {
+  if (!householdId && !previewMode) {
     page.append(messagePanel("Inventaris Belum Terhubung", "Data inventaris akan tampil setelah sesi login dan konteks rumah tangga tersedia. Tidak ada data contoh yang ditampilkan."));
     return page;
+  }
+  if (previewMode) {
+    page.append(messagePanel("Mode Visual Review", "Pratinjau UI tanpa akun. Tidak ada data contoh, permintaan API, atau penyimpanan yang digunakan."));
   }
 
   const content = $("section", "inventory-content");
@@ -232,7 +239,7 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
   fab.addEventListener("click", () => openDialog(page, "Tambah Barang", null, async (payload) => {
     await inventoryApi.createItem(householdId, payload);
     await load();
-  }, null, getReferenceData()));
+  }, null, getReferenceData(), previewMode));
   page.append(fab);
 
   function getReferenceData() {
@@ -320,7 +327,13 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
       refresh.disabled = false;
     }
   }
-  refresh.addEventListener("click", load);
-  load();
+  refresh.addEventListener("click", previewMode ? renderList : load);
+  if (previewMode) {
+    refresh.disabled = true;
+    refresh.title = "Data server tidak terhubung pada mode Visual Review";
+    renderList();
+  } else {
+    load();
+  }
   return page;
 }
