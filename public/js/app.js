@@ -1,7 +1,7 @@
 import { createCard, createBadge } from "./components.js";
 import { startRouter } from "./router.js";
-import { applyTheme, getPreferredTheme } from "./theme.js";
-applyTheme(getPreferredTheme());
+import { initTheme } from "./theme.js";
+initTheme();
 const root = document.querySelector("#app");
 function render(route) {
   if (!root) return;
