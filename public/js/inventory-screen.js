@@ -54,31 +54,41 @@ function openDialog(root, title, item, onSubmit, onDelete, referenceData = {}, p
   const form = $("form", "inventory-form");
   form.method = "dialog";
   const header = $("div", "inventory-dialog__header");
-  const heading = $("h2", "ui-card__title", title);
+  const close = createButton({ label: "‹", variant: "soft" });
+  close.setAttribute("aria-label", "Kembali ke inventaris");
+  close.addEventListener("click", () => dialog.close());
+  const heading = $("h1", "inventory-dialog__title", title);
   heading.id = "inventory-dialog-title";
   dialog.setAttribute("aria-labelledby", heading.id);
-  header.append(heading);
-  const close = createButton({ label: "Tutup", variant: "soft" });
-  close.addEventListener("click", () => dialog.close());
-  header.append(close);
+  header.append(close, heading);
   form.append(header);
+  const intro = $("section", "inventory-form__intro");
+  intro.append($("strong", "", item ? "Perbarui informasi barang" : "Lengkapi informasi barang"),
+    $("p", "", "Isi detail barang agar stok rumah tangga tetap tercatat dengan benar."));
+  form.append(intro);
   const fields = [
     ["name", "Nama Barang", "text", true, "Contoh: Beras Premium"],
     ["quantity", "Jumlah Stok", "text", true, "Contoh: 2 atau 1.5"],
     ["unitLabel", "Satuan", "text", true, "Contoh: kg, pcs, liter"],
-    ["minimumStock", "Batas Minimum Stok", "text", false, "Kosongkan untuk menonaktifkan pemantauan"],
-    ["purchasePriceIdr", "Harga Beli per Unit (IDR)", "number", false, "Opsional, Rupiah bulat"],
+    ["categoryId", "Kategori", "select", false, ""],
+    ["storageLocationId", "Lokasi Penyimpanan", "select", false, ""],
+    ["minimumStock", "Batas Minimum Stok", "text", false, "Opsional"],
+    ["purchasePriceIdr", "Harga Beli per Unit (IDR)", "number", false, "Rupiah bulat"],
     ["expiryDate", "Tanggal Kedaluwarsa", "date", false, ""],
-    ["barcode", "Barcode (Input Manual)", "text", false, "8–14 digit; pemindaian kamera belum tersedia"],
+    ["barcode", "Barcode (Input Manual)", "text", false, "8–14 digit"],
     ["notes", "Catatan", "textarea", false, "Catatan tambahan"]
   ];
   const inputs = {};
   const appendTextField = ([name, label, type, required, placeholder]) => {
-    const wrapper = $("label", "ui-field");
+    const wrapper = $("label", `ui-field ui-field--${name}`);
     wrapper.append($("span", "", label + (required ? " *" : "")));
-    const input = type === "textarea" ? $("textarea", "ui-input") : $("input", "ui-input");
+    const input = type === "textarea" ? $("textarea", "ui-input") : type === "select" ? $("select", "ui-input") : $("input", "ui-input");
     input.name = name;
-    input.type = type === "textarea" ? "text" : type;
+    if (type === "select") {
+      const options = name === "categoryId" ? (referenceData.categories ?? []) : (referenceData.locations ?? []);
+      const empty = $("option", "", "Pilih"); empty.value = ""; input.append(empty);
+      for (const optionData of options) { const option = $("option", "", optionData.name); option.value = optionData.id; input.append(option); }
+    } else input.type = type === "textarea" ? "text" : type;
     input.required = required;
     input.placeholder = placeholder;
     if (name === "name") input.maxLength = 120;
@@ -93,40 +103,13 @@ function openDialog(root, title, item, onSubmit, onDelete, referenceData = {}, p
     wrapper.append(input);
     form.append(wrapper);
   };
-  appendTextField(fields[0]);
-  const referenceFields = [
-    ["categoryId", "Kategori", referenceData.categories ?? []],
-    ["storageLocationId", "Lokasi Penyimpanan", referenceData.locations ?? []]
-  ];
-  for (const [name, label, options] of referenceFields) {
-    const wrapper = $("label", "ui-field");
-    wrapper.append($("span", "", label));
-    const select = $("select", "ui-input");
-    select.name = name;
-    const empty = $("option", "", "Tidak dipilih"); empty.value = ""; select.append(empty);
-    for (const optionData of options) {
-      const option = $("option", "", optionData.name);
-      option.value = optionData.id;
-      select.append(option);
-    }
-    select.value = String(item?.[name] ?? "");
-    inputs[name] = select;
-    wrapper.append(select);
-    if (!options.length) {
-      const help = $("span", "ui-field__help", "Pilihan tersedia setelah metadata kategori/lokasi diberikan oleh server.");
-      wrapper.append(help);
-    }
-    form.append(wrapper);
-  }
-  for (const field of fields.slice(1)) appendTextField(field);
+  for (const field of fields) appendTextField(field);
   const errors = $("div", "inventory-form__errors");
   errors.setAttribute("aria-live", "polite");
   form.append(errors);
   const actions = $("div", "inventory-dialog__actions");
-  const cancel = createButton({ label: "Batal" });
-  cancel.addEventListener("click", () => dialog.close());
   const save = createButton({ label: previewOnly ? "Uji Validasi (tanpa simpan)" : (item ? "Simpan Perubahan" : "Tambah Barang"), variant: "primary", type: "submit" });
-  actions.append(cancel, save);
+  actions.append(save);
   if (item && onDelete) {
     const remove = createButton({ label: "Arsipkan Barang", variant: "danger" });
     remove.addEventListener("click", async () => {
@@ -213,12 +196,28 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
   const search = createSearchBar({ placeholder: "Cari nama atau barcode", onInput: (value) => { query = value; renderList(); }, onClear: () => { query = ""; renderList(); } });
   toolbar.append(search.element);
   const filters = $("div", "inventory-filters");
-  const statusSelect = $("select", "ui-input");
-  statusSelect.setAttribute("aria-label", "Filter status stok");
-  for (const [value, label] of [["all", "Semua Status"], ["normal", "Tersedia"], ["low", "Stok Menipis"], ["out", "Habis"]]) {
-    const option = $("option", "", label); option.value = value; statusSelect.append(option);
+  const statusChips = $("div", "inventory-status-chips");
+  statusChips.setAttribute("role", "group");
+  statusChips.setAttribute("aria-label", "Filter status stok");
+  const statusButtons = [];
+  for (const [value, label] of [["all", "Semua"], ["normal", "Tersedia"], ["low", "Menipis"], ["out", "Habis"]]) {
+    const chip = createButton({ label, variant: value === status ? "primary" : "soft" });
+    chip.classList.add("inventory-status-chip");
+    chip.setAttribute("aria-pressed", String(value === status));
+    chip.addEventListener("click", () => {
+      status = value;
+      for (const entry of statusButtons) {
+        const active = entry.dataset.status === status;
+        entry.classList.toggle("ui-button--primary", active);
+        entry.classList.toggle("ui-button--soft", !active);
+        entry.setAttribute("aria-pressed", String(active));
+      }
+      renderList();
+    });
+    chip.dataset.status = value;
+    statusButtons.push(chip);
+    statusChips.append(chip);
   }
-  statusSelect.addEventListener("change", () => { status = statusSelect.value; renderList(); });
   const sortSelect = $("select", "ui-input");
   sortSelect.setAttribute("aria-label", "Urutkan inventaris");
   for (const [value, label] of [["name-asc", "Nama A–Z"], ["name-desc", "Nama Z–A"], ["quantity-asc", "Stok Terendah"], ["quantity-desc", "Stok Tertinggi"]]) {
@@ -229,7 +228,7 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
   categorySelect.setAttribute("aria-label", "Filter kategori");
   const allCategories = $("option", "", "Semua Kategori"); allCategories.value = "all"; categorySelect.append(allCategories);
   categorySelect.addEventListener("change", () => { category = categorySelect.value; renderList(); });
-  filters.append(statusSelect, categorySelect, sortSelect);
+  filters.append(statusChips, categorySelect, sortSelect);
   toolbar.append(filters);
   content.append(toolbar);
   const list = $("div", "inventory-list");
@@ -258,13 +257,18 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
       list.append(messagePanel(currentItems.length ? "Tidak Ada Hasil" : "Belum Ada Barang", currentItems.length ? "Coba ubah kata kunci atau filter." : "Barang akan muncul setelah ditambahkan ke inventaris."));
       return;
     }
-    for (const item of visible) list.append(itemCard(item, () => { selectedItem = item; if (navigate) navigate(`/inventory/${encodeURIComponent(item.id)}`); else showDetail(item); }));
+    const group = $("section", "inventory-list-group");
+    group.setAttribute("aria-label", "Daftar barang");
+    for (const item of visible) group.append(itemCard(item, () => { selectedItem = item; if (navigate) navigate(`/inventory/${encodeURIComponent(item.id)}`); else showDetail(item); }));
+    list.append(group);
   }
   function showDetail(item) {
     const panel = $("section", "inventory-detail");
     const back = createButton({ label: "Kembali ke Inventaris", variant: "soft" });
     back.addEventListener("click", () => { selectedItem = null; if (navigate) navigate("/inventory"); else renderList(); });
-    panel.append(back, $("h2", "inventory-detail__title", item.name), createBadge(statusText[getStockState(item)], statusTone[getStockState(item)]));
+    const hero = $("section", "inventory-detail__hero");
+    hero.append($("h2", "inventory-detail__title", item.name), createBadge(statusText[getStockState(item)], statusTone[getStockState(item)]));
+    panel.append(back, hero);
     const rows = [
       ["Jumlah Stok", formatQuantity(item.quantity, item.unitLabel)],
       ["Kategori", item.categoryName ?? item.category?.name ?? "—"],
@@ -275,9 +279,11 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
       ["Barcode", item.barcode ?? "—"],
       ["Catatan", item.notes ?? "—"]
     ];
+    const detailsCard = $("section", "inventory-detail__card");
     const dl = $("dl", "inventory-detail__grid");
     for (const [label, value] of rows) { dl.append($("dt", "", label), $("dd", "", value)); }
-    panel.append(dl);
+    detailsCard.append(dl);
+    panel.append(detailsCard);
     const actions = $("div", "inventory-dialog__actions");
     const edit = createButton({ label: "Edit Barang", variant: "primary" });
     edit.addEventListener("click", () => openDialog(page, "Edit Barang", item, async (payload) => {
