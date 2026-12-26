@@ -16,7 +16,7 @@ Implement the first inventory-facing PWA screens using the existing Vanilla Java
 - Add Item and Edit Item forms with client-side validation.
 - Delete/archive confirmation and server-confirmed result.
 - Responsive mobile-first layout and light/dark themes.
-- Unit tests for form validation, formatting/filter/sort helpers, and API interaction behavior.
+- Unit tests for form validation, exact decimal formatting/comparison, filter/sort helpers, and household-scoped API request behavior.
 - Update app routing, Service Worker static shell, task/progress documentation.
 
 ## 3. Design mapping
