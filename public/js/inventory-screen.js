@@ -313,7 +313,7 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
     edit.addEventListener("click", () => openDialog(page, "Edit Barang", item, async (payload) => {
       await inventoryApi.updateItem(householdId, item.id, payload, item.version);
       await load();
-    }, async () => {
+    }, previewMode ? null : async () => {
       await inventoryApi.archiveItem(householdId, item.id);
       await load();
       selectedItem = null;
@@ -359,7 +359,7 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
   }
   refresh.addEventListener("click", previewMode ? renderList : load);
   if (previewMode) {
-    refresh.disabled = true;
+    refresh.disabled = false;
     refresh.title = "Data server tidak terhubung pada mode Visual Review";
     renderList();
   } else {
