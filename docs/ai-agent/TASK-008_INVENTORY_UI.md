@@ -123,3 +123,15 @@ The UI can be implemented and validated with mocked API responses in unit tests,
 - The preview supports local search, status/category filters, sorting, item detail, and Add/Edit form validation. Add/Edit submission only validates and displays a no-save notice; archive is not offered in preview.
 - This fixture exists only in the explicit review route; production inventory routes continue to require authenticated household context and server data.
 - These are illustrative synthetic examples, not user or production inventory data.
+
+
+## 12. Final review checkpoint — 2026-12-26
+
+- Fixed category filter options for the account-free review route by sharing unique, locale-sorted category extraction between demo fixtures and server responses.
+- Enabled the custom field-validation submit flow with `form.noValidate = true` while keeping required-field semantics. This lets the form's own accessible error rendering and first-invalid focus execute.
+- Added narrow-viewport CSS safeguards for inventory list rows, badge/quantity alignment, and title wrapping after the 320×844 dark screenshot exposed right-edge clipping.
+- CI run #474 passed for head `3f938765af88f4be24e7c78f038ec385147713f1`: 16 test files and 82 tests; all CI steps passed.
+- Browser evidence: 390×844 populated list reviewed in light theme. 320×844 dark theme review found a responsive defect and motivated the CSS fix. Further Browser Rendering screenshot/script requests were blocked by a Cloudflare rate limit with a reported retry window of 50,851 seconds; the post-fix 320px screenshot, 768px, Detail, Add/Edit, and keyboard/focus browser acceptance are therefore still pending.
+- Current review Preview URL: https://47de259b-stockmate.prasteguh909.workers.dev/__review/inventory. It is public and contains synthetic in-memory demo data only; do not enter personal data.
+- PRD v3.3 TASK-302 permits controlled mocks/contracts for UI validation. Live production CRUD is explicitly deferred until authenticated household context and PRD TASK-501 Inventory API are available; this is not represented as a completed end-to-end integration.
+- TASK-008 remains IN_PROGRESS until the outstanding browser visual checks and owner visual acceptance are completed. PR #7 must not be merged without explicit owner approval.
