@@ -20,10 +20,21 @@ function messagePanel(title, message, action) {
 function itemValue(item, key, fallback = "") {
   return item?.[key] ?? fallback;
 }
+function normalizeItem(item) {
+  return {
+    ...item,
+    unitLabel: item.unitLabel ?? item.unit_label ?? "",
+    minimumStock: item.minimumStock ?? item.minimum_stock ?? null,
+    purchasePriceIdr: item.purchasePriceIdr ?? item.purchase_price_idr ?? null,
+    expiryDate: item.expiryDate ?? item.expiry_date ?? null,
+    categoryName: item.categoryName ?? item.category_name ?? item.category?.name ?? "",
+    storageLocationName: item.storageLocationName ?? item.storage_location_name ?? item.storageLocation?.name ?? ""
+  };
+}
 function readItems(response) {
   const items = response?.data?.items ?? response?.items ?? response?.data ?? [];
   if (!Array.isArray(items)) throw new Error("Format data inventaris tidak dikenali.");
-  return items;
+  return items.map(normalizeItem);
 }
 function itemCard(item, onOpen) {
   const card = $("button", "inventory-item");
@@ -69,7 +80,7 @@ function openDialog(root, title, item, onSubmit, onDelete) {
     input.required = required;
     input.placeholder = placeholder;
     if (name === "quantity" || name === "minimumStock") input.inputMode = "decimal";
-    input.value = item ? String(item[name] ?? (name === "unitLabel" ? item.unit_label : "")) : "";
+    input.value = item ? String(item[name] ?? "") : "";
     if (type === "textarea") input.rows = 3;
     inputs[name] = input;
     wrapper.append(input);
@@ -132,6 +143,7 @@ export function renderInventoryScreen({ householdId, itemId } = {}) {
   let query = "";
   let status = "all";
   let category = "all";
+  let categorySelect;
   let sort = "name-asc";
   let selectedItem = null;
   let busy = false;
@@ -152,7 +164,11 @@ export function renderInventoryScreen({ householdId, itemId } = {}) {
     const option = $("option", "", label); option.value = value; sortSelect.append(option);
   }
   sortSelect.addEventListener("change", () => { sort = sortSelect.value; renderList(); });
-  filters.append(statusSelect, sortSelect);
+  categorySelect = $("select", "ui-input");
+  categorySelect.setAttribute("aria-label", "Filter kategori");
+  const allCategories = $("option", "", "Semua Kategori"); allCategories.value = "all"; categorySelect.append(allCategories);
+  categorySelect.addEventListener("change", () => { category = categorySelect.value; renderList(); });
+  filters.append(statusSelect, categorySelect, sortSelect);
   toolbar.append(filters);
   content.append(toolbar);
   const list = $("div", "inventory-list");
@@ -215,7 +231,21 @@ export function renderInventoryScreen({ householdId, itemId } = {}) {
     try {
       const response = await apiRequest(`/households/${encodeURIComponent(householdId)}/items`);
       currentItems = readItems(response);
-      if (selectedItem) {
+      const selectedCategories = [...new Set(currentItems.map((item) => item.categoryName).filter(Boolean))].sort((a, b) => a.localeCompare(b, "id"));
+      const previousCategory = category;
+      categorySelect.replaceChildren(allCategories.cloneNode(true));
+      for (const name of selectedCategories) { const option = $("option", "", name); option.value = name; categorySelect.append(option); }
+      categorySelect.value = selectedCategories.includes(previousCategory) ? previousCategory : "all";
+      category = categorySelect.value;
+      if (itemId) {
+        const found = currentItems.find((item) => item.id === itemId);
+        if (found) { selectedItem = found; showDetail(found); }
+        else {
+          const detail = await apiRequest(`/households/${encodeURIComponent(householdId)}/items/${encodeURIComponent(itemId)}`);
+          selectedItem = normalizeItem(detail?.data?.item ?? detail?.item ?? detail?.data ?? detail);
+          showDetail(selectedItem);
+        }
+      } else if (selectedItem) {
         selectedItem = currentItems.find((item) => item.id === selectedItem.id) ?? null;
         if (selectedItem) showDetail(selectedItem); else renderList();
       } else renderList();
