@@ -94,6 +94,7 @@ export function createField({ id, label, name, type = "text", required = false, 
   if (required) caption.append(element("span", "ui-field__required", " *"));
   wrapper.append(caption);
   const input = element("input", `ui-input${error ? " is-invalid" : ""}`);
+  input.id = fieldId;
   input.name = name ?? "";
   input.type = type;
   input.required = Boolean(required);
@@ -102,8 +103,8 @@ export function createField({ id, label, name, type = "text", required = false, 
   if (placeholder) input.placeholder = placeholder;
   if (value !== undefined) input.value = String(value);
   const describedBy = [];
-  if (help) describedBy.push(`${input.name || "field"}-help`);
-  if (error) describedBy.push(`${input.name || "field"}-error`);
+  if (help) describedBy.push(`${fieldId}-help`);
+  if (error) describedBy.push(`${fieldId}-error`);
   if (describedBy.length) input.setAttribute("aria-describedby", describedBy.join(" "));
   wrapper.append(input);
   if (help) {
