@@ -85,8 +85,7 @@ The UI can be implemented and validated with mocked API responses in unit tests,
 - Cloudflare account inspection confirmed the `stockmate` Worker has Preview capability enabled, but the account's Cloudflare Access product is not enabled. Preview URLs are public by default.
 - The owner approved protecting Preview with Cloudflare Access (2026-12-26).
 - Attempted to inspect Access applications through the Cloudflare API; the account returned HTTP 403 `access.api.error.not_enabled` and explicitly requires enabling Access from the Cloudflare dashboard. This account-level activation cannot be completed through the available API integration.
-- No new Preview was deployed and no public URL was enabled. The owner must first open the Cloudflare dashboard and click **Enable Access** in the Zero Trust / Access setup. Once activated, we can create a self-hosted Access application and an allow policy for the owner's verified email address, then deploy the branch Preview.
-- Do not create a broad `Everyone` allow policy or expose the preview publicly as a workaround.
+- Cloudflare Access could not be enabled through the API (HTTP 403 `access.api.error.not_enabled`). The owner later explicitly accepted a temporary public Preview for visual review; no personal data should be entered there.
 - PR #7 remains open and unmerged. The latest CI/review status does not establish runtime visual acceptance.
 
 ## Visual Review Preview Route
@@ -104,4 +103,6 @@ The UI can be implemented and validated with mocked API responses in unit tests,
 - Restructured Item Detail into a dark pine hero and a distinct information card to match the reference's visual hierarchy.
 - Reused existing semantic Figma color, spacing, typography, and dark-theme tokens; no full-screen SVG was embedded as production UI.
 - Remaining visual acceptance: compare the deployed branch at 390×844 with the supplied frames, then check 320px and 768px layouts, keyboard/focus behavior, and dark mode. Inventory Detail and edit states still require a real API-backed item to inspect end-to-end; the account-free preview intentionally contains no fixture data.
-- CI must be rerun for the alignment commits before this task can be considered complete.
+- CI run #426 passed for latest documentation-inclusive PR head `b70a85bedef05132f23f2281355b372c35bf03c3` (16 test files, 81 tests; frontend syntax and Worker typecheck passed).
+
+- Latest branch Preview build succeeded for commit `b70a85bedef05132f23f2281355b372c35bf03c3`; stable Preview URL: https://task-008-inventory-ui-stockmate.prasteguh909.workers.dev/__review/inventory. Unique deployment URL: https://4c8e58fb-stockmate.prasteguh909.workers.dev/__review/inventory. Cloudflare build logs confirm `npx wrangler preview` completed successfully; production D1 binding is intentionally absent in Preview.
