@@ -13,9 +13,9 @@
 - **TASK-005 — Frontend Foundation & UI Design System:** DONE / LOCKED; PR #4 merged to `main` (merge commit `a06f2ededd3075a62401189606a20ca0c0cb37bc`).
 - **TASK-006 — Authentication Screens (Login & Registration):** DONE / LOCKED; PR #5 merged to `main` (merge commit `2a604cee43997f6f75dfc5395f24f8fc91e0d44b`); screens, client adapter, validation, tests, user-approved visual review, responsive browser checks, basic keyboard traversal, and light/dark theme colors verified. Owner explicitly waived TalkBack/VoiceOver screen-reader verification; recorded as an accepted exception.
 - **TASK-007 — API Data Access Layer (PRD TASK-301):** DONE / LOCKED; PR #6 merged to `main` (squash commit `1ffb6181cb73988535ab2bd6b116d774c437207d`); CI run #343 passed.
-- **TASK-008 — Inventory UI (PRD TASK-302):** IN_PROGRESS; PR #7 open on `task-008/inventory-ui`. Latest CI run #452 passed for head `32909fee0be9aee660470c32656d72330cf63fc6` (16 test files, 81 tests; frontend syntax, Worker typecheck, and D1 integration passed). Cloudflare Preview build succeeded. Browser screenshots were checked at 390×844 and 320×844; 390px list geometry now tracks the Figma frame closely. Final 768px/dark-theme and Add/Edit/Detail screenshot checks, plus live CRUD, remain pending.
+- **TASK-008 — Inventory UI (PRD TASK-302):** IN_PROGRESS; PR #7 open on `task-008/inventory-ui`. Latest CI run #463 passed for head `f518eb4299f0efd80aa0976ad76bc1f1fc0e9bb0` (16 test files, 81 tests; frontend syntax, Worker typecheck, and D1 integration passed). Cloudflare Preview build succeeded. Browser screenshots were checked at 390×844 and 320×844; 390px list geometry now tracks the Figma frame closely. Final 768px/dark-theme and Add/Edit/Detail screenshot checks, plus live CRUD, remain pending.
 - **Production authentication runtime:** Not implemented. Better Auth + D1 is the selected architecture; Worker handler, email delivery provider, production secrets, and deployment remain separate work.
-- **Cloudflare Preview:** A temporary public Workers Preview for the account-free review route was deployed and reviewed by the owner. Latest Figma-aligned head `32909fe` has passed CI and Cloudflare Preview deployment; stable URL: `https://task-008-inventory-ui-stockmate.prasteguh909.workers.dev/__review/inventory`. Preview URLs are public by default; do not enter personal data.
+- **Cloudflare Preview:** A temporary public Workers Preview for the account-free review route was deployed and reviewed by the owner. Latest demo-fixture commit `f518eb4` passed CI and deployed to the public Preview URL `https://5818fb52-stockmate.prasteguh909.workers.dev/__review/inventory`. The route contains six synthetic in-memory fixtures only; no personal data should be entered. Preview URLs are public by default; do not enter personal data.
 
 ## TASK-005 Completion Checkpoint — 2026-12-26
 
@@ -54,7 +54,7 @@
 - Read PRD v3.3 TASK-302, database quantity/archive/category/location decisions, API transport contract, architecture routes, and the relevant Inventory List/Detail/Add/Edit light and dark SVG references.
 - Created `docs/ai-agent/TASK-008_INVENTORY_UI.md` with screen mapping, form contract, acceptance criteria, and integration boundaries.
 - Implemented the inventory list/detail/form modules, exact decimal validation/filter helpers, household-scoped API adapter, responsive styling, history routing, Service Worker static precache, and unit tests.
-- No demo inventory records or browser persistence were introduced. Inventory requests use `apiRequest` and expected household-scoped `/households/:householdId/items` routes.
+- Production inventory routes use `apiRequest` and expected household-scoped `/households/:householdId/items` routes; they do not use demo records or browser persistence. The isolated `/__review/inventory` route now has six synthetic in-memory fixtures solely for visual review.
 - Current app does not yet expose authenticated household context and Worker domain routes; UI explicitly reports unavailable context/service rather than claiming live CRUD. This is a known dependency, not a passing end-to-end integration test.
 - PR #7 CI run #425 passed for head `e58911d4d0b6dde9e062e838d5300250132cc36f`: 16 test files, 81 tests; frontend syntax and Worker typecheck also passed.
 
@@ -62,14 +62,14 @@
 
 - On `task-008/inventory-ui`, upgraded the Wrangler semver floor to `^4.135.0` and added an empty `previews` config block to keep the production D1 binding out of the Preview configuration.
 - Cloudflare Access is not enabled on the account; Worker Preview URLs are public by default.
-- The owner accepted temporary public exposure for UI-only review. Latest head `32909fe` deployed successfully to `https://task-008-inventory-ui-stockmate.prasteguh909.workers.dev`; route `/__review/inventory` uses no API, sample records, or persistence.
-- CI run #452 passed (16 files, 81 tests). Browser screenshots checked at 390×844 and 320×844; 390px geometry aligns closely, while 320px refresh affordance, 768px, dark theme, form/detail states, and bottom navigation remain outstanding.
+- The owner accepted temporary public exposure for UI-only review. Latest head `f518eb4` deployed successfully to `https://5818fb52-stockmate.prasteguh909.workers.dev/__review/inventory`; route `/__review/inventory` uses six synthetic in-memory fixtures and no API or persistence.
+- CI run #463 passed (16 files, 81 tests). Browser screenshots checked at 390×844 and 320×844 before fixtures were added; 390px geometry aligns closely. Still outstanding: final populated-list/detail/form checks, 768px, dark theme, keyboard/focus, and bottom navigation parity.
 
 ## Next Actions
 
-1. Complete browser visual review of the refreshed Preview at 390×844, then 320–768 px, keyboard/focus, and dark theme.
-2. Complete backend integration when authenticated household context and domain routes are delivered.
-3. Request owner approval before merging.
+1. Complete final browser review of populated list, item detail, Add/Edit, 320–768 px, keyboard/focus, and dark theme.
+2. Keep live CRUD blocked until authenticated household context and inventory Worker routes are implemented by their backend task.
+3. Request owner approval before merging PR #7.
 
 ## Scope Guardrails
 
