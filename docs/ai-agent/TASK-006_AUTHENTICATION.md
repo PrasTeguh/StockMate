@@ -1,6 +1,6 @@
 # TASK-006 — Authentication Screens (Login & Registration)
 
-**Status:** IN PROGRESS — scope and implementation branch initialized; screen implementation and automated validation pending.  
+**Status:** IN PROGRESS — Login/Registration screens, client adapter, validation, styling, and automated tests implemented; final CI and visual/accessibility review pending.  
 **Approved start:** 2026-12-26  
 **Canonical PRD:** [PRD v3.3](../PRD_STOCKMATE.md)  
 **Architecture baseline:** [ARCHITECTURE.md](./ARCHITECTURE.md) — Better Auth + D1 selected; Worker integration and delivery-provider decisions are separate follow-up work.  
@@ -71,17 +71,17 @@ The current Worker returns JSON 404 for unimplemented API routes. That is an exp
 
 | ID | Criterion | Status |
 |---|---|---|
-| A1 | Login screen follows Figma light/dark layout and uses shared tokens/components | Pending |
-| A2 | Registration screen follows Figma light/dark layout and uses shared tokens/components | Pending |
-| A3 | Login has accessible email/password fields, validation, pending, and error states | Pending |
-| A4 | Registration validates name/email/password/confirmation and never submits confirmation as an account field | Pending |
-| A5 | Guest access, social login, premium/paywall, and unsupported reset flows are absent | Pending |
-| A6 | Registration success communicates mandatory email verification and does not auto sign in | Pending |
-| A7 | Login success requires a confirmed server response; no fake session or optimistic redirect | Pending |
-| A8 | Auth client uses same-origin requests with credentials and never persists secrets in browser storage | Pending |
-| A9 | Offline/API failure is visible and recoverable; auth responses are not cached | Pending |
-| A10 | Unit tests cover validation, API requests, response/error handling, and UI state transitions | Pending |
-| A11 | Responsive, keyboard, screen-reader, and 390 px visual checks are recorded | Pending |
+| A1 | Login screen follows Figma light/dark layout and uses shared tokens/components | Implemented — visual review pending |
+| A2 | Registration screen follows Figma light/dark layout and uses shared tokens/components | Implemented — visual review pending |
+| A3 | Login has accessible email/password fields, validation, pending, and error states | Implemented |
+| A4 | Registration validates name/email/password/confirmation and never submits confirmation as an account field | Implemented |
+| A5 | Guest access, social login, premium/paywall, and unsupported reset flows are absent | Implemented |
+| A6 | Registration success communicates mandatory email verification and does not auto sign in | Implemented — backend verification still pending |
+| A7 | Login success requires a confirmed server response; no fake session or optimistic redirect | Implemented — backend verification still pending |
+| A8 | Auth client uses same-origin requests with credentials and never persists secrets in browser storage | Implemented |
+| A9 | Offline/API failure is visible and recoverable; auth responses are not cached | Implemented |
+| A10 | Unit tests cover validation, API requests, response/error handling, and UI state transitions | Implemented — CI validation running |
+| A11 | Responsive, keyboard, screen-reader, and 390 px visual checks are recorded | Pending — latest CI run — browser visual/accessibility review |
 | A12 | CI/typecheck/unit tests pass and implementation documentation is updated | Pending |
 
 ## 8. Definition of done
