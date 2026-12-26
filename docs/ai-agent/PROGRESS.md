@@ -62,7 +62,7 @@
 
 - On `task-008/inventory-ui`, upgraded the Wrangler semver floor to `^4.135.0` and added an empty `previews` config block to keep the production D1 binding out of the Preview configuration.
 - Cloudflare confirms Worker Preview capability is enabled, but Cloudflare Access is not enabled for the account. No Preview deployment or public URL was created.
-- Before deployment, protect the workers.dev Preview hostname with Cloudflare Access or obtain explicit owner approval for public Preview exposure.
+- Owner approved Cloudflare Access protection. Cloudflare API currently returns HTTP 403 `access.api.error.not_enabled`; account-level Access activation requires the owner to click **Enable Access** in the Cloudflare dashboard. No public Preview was deployed. After activation, configure an allow policy for the owner's verified email and then deploy.
 - Existing `stockmate-preview` deployment is stale and must not be used as visual acceptance evidence.
 
 ## Next Actions
