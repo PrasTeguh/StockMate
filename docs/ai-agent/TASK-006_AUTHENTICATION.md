@@ -1,6 +1,6 @@
 # TASK-006 — Authentication Screens (Login & Registration)
 
-**Status:** IN PROGRESS — Login/Registration structure and styling refined against Figma SVG references; latest CI and browser visual/accessibility review pending.  
+**Status:** IN PROGRESS — user-approved visual review; static accessibility/responsive review refinements applied; final PR CI and manual keyboard/screen-reader checks pending.  
 **Approved start:** 2026-12-26  
 **Canonical PRD:** [PRD v3.3](../PRD_STOCKMATE.md)  
 **Architecture baseline:** [ARCHITECTURE.md](./ARCHITECTURE.md) — Better Auth + D1 selected; Worker integration and delivery-provider decisions are separate follow-up work.  
@@ -53,7 +53,7 @@ Implement the production-shaped, accessible, responsive Login and Registration u
 | Shared tokens | `StockMate Color Tokens.svg`, `StockMate Typography.svg`, `StockMate Layout Scale.svg` | Foundation references | Light/dark |
 | Components | `StockMate Component Library.svg` | Component reference | Light/dark |
 
-The frame exports are visual baselines only. Implement semantic HTML/CSS/JS, not full-screen SVG backgrounds. Remove the guest action shown in the Login reference. Preserve layout hierarchy and visual rhythm while translating visible copy into Indonesian and reconciling all behavior with PRD v3.3. The first visual refinement aligns the 390 px content width, top brand row, heading rhythm, field height, and CTA geometry; a real browser screenshot comparison remains a required gate.
+The frame exports are visual baselines only. Implement semantic HTML/CSS/JS, not full-screen SVG backgrounds. Remove the guest action shown in the Login reference. Preserve layout hierarchy and visual rhythm while translating visible copy into Indonesian and reconciling all behavior with PRD v3.3. The visual refinement aligns the 390 px content width, top brand row, heading rhythm, field height, and CTA geometry. The owner reviewed the deployed Login/Registration pages in a browser and confirmed the appearance is appropriate. This is owner visual approval, not a pixel-diff report.
 
 ## 6. API client contract
 
@@ -71,8 +71,8 @@ The current Worker returns JSON 404 for unimplemented API routes. That is an exp
 
 | ID | Criterion | Status |
 |---|---|---|
-| A1 | Login screen follows Figma light/dark layout and uses shared tokens/components | Layout refined against SVG geometry; browser screenshot review pending |
-| A2 | Registration screen follows Figma light/dark layout and uses shared tokens/components | Layout refined against SVG geometry; browser screenshot review pending |
+| A1 | Login screen follows Figma light/dark layout and uses shared tokens/components | Owner reviewed preview appearance and approved; automated screenshot diff not available |
+| A2 | Registration screen follows Figma light/dark layout and uses shared tokens/components | Owner reviewed preview appearance and approved; automated screenshot diff not available |
 | A3 | Login has accessible email/password fields, validation, pending, and error states | Implemented |
 | A4 | Registration validates name/email/password/confirmation and never submits confirmation as an account field | Implemented |
 | A5 | Guest access, social login, premium/paywall, and unsupported reset flows are absent | Implemented |
@@ -81,10 +81,18 @@ The current Worker returns JSON 404 for unimplemented API routes. That is an exp
 | A8 | Auth client uses same-origin requests with credentials and never persists secrets in browser storage | Implemented |
 | A9 | Offline/API failure is visible and recoverable; auth responses are not cached | Implemented |
 | A10 | Unit tests cover validation, API requests, response/error handling, and UI state transitions | Implemented — latest CI passed |
-| A11 | Responsive, keyboard, screen-reader, and 390 px visual checks are recorded | Pending — preview URL available; browser review evidence still required |
+| A11 | Responsive, keyboard, screen-reader, and 390 px visual checks are recorded | Partial — owner visual approval recorded; responsive CSS breakpoints and short-height fallback reviewed; focus/ARIA code fixes applied; actual keyboard and screen-reader session still pending |
 | A12 | CI/typecheck/unit tests pass and implementation documentation is updated | CI passed; preview and scope documentation updated |
 
-## 8. Isolated browser preview
+## 8. Accessibility and responsive review
+
+- Static review found and fixed a literal escaped newline that had joined the Login hint CSS rule to the feedback selector; the feedback styling now has its own valid rule.
+- Field descriptions now preserve helper text while adding/removing validation error descriptions; password visibility buttons reference their controlled input with `aria-controls`.
+- The registration verification state moves focus to its new heading. Dynamic form errors use the alert role without overriding its implicit live-region behavior.
+- Responsive CSS was reviewed for narrow screens (320–359 px), standard mobile (360–599 px), wider layouts (600 px+), and short-height viewports (700 px or less). Short screens reduce vertical gaps to limit unnecessary scrolling.
+- A real keyboard-only and screen-reader pass has not been run in this environment; do not mark A11 fully complete until those checks are performed.
+
+## 9. Isolated browser preview
 
 - Dedicated preview Worker: `stockmate-preview` at https://stockmate-preview.prasteguh909.workers.dev.
 - Build source: branch `task-006/authentication`; build/deploy config: `wrangler.preview.jsonc` (static assets + frontend Worker only; intentionally no D1 binding).
@@ -92,6 +100,6 @@ The current Worker returns JSON 404 for unimplemented API routes. That is an exp
 - Authentication API routes are not implemented in this preview. Login/registration submissions should show the expected recoverable API error; this preview must not be used to test real account creation or sign-in.
 - Cloudflare build completed successfully on 2026-12-26 (build `4334103c-8cfa-4f70-8c3e-fbe4694fd685`). Future commits on the branch are configured to redeploy this preview Worker.
 
-## 9. Definition of done
+## 10. Definition of done
 
 TASK-006 can be marked complete only after all acceptance criteria are evidenced by tests and visual review, a pull request is opened against `main`, CI passes, and the owner explicitly approves merge. This task does not certify that live authentication works until the separate Worker/D1/email-delivery integration is implemented and tested.
