@@ -10,12 +10,14 @@ export function validateInventoryItem(input) {
     purchasePriceIdr: String(input.purchasePriceIdr ?? "").trim(),
     expiryDate: String(input.expiryDate ?? "").trim(),
     barcode: String(input.barcode ?? "").trim(),
-    notes: String(input.notes ?? "").trim()
+    notes: String(input.notes ?? "").trim(),
+    categoryId: String(input.categoryId ?? "").trim(),
+    storageLocationId: String(input.storageLocationId ?? "").trim()
   };
   const errors = {};
   if (!value.name) errors.name = "Nama barang wajib diisi.";
   else if (value.name.length > 120) errors.name = "Nama barang maksimal 120 karakter.";
-  if (!DECIMAL_PATTERN.test(value.quantity)) errors.quantity = "Masukkan jumlah positif dengan maksimal 6 angka desimal.";
+  if (!DECIMAL_PATTERN.test(value.quantity)) errors.quantity = "Masukkan angka non-negatif dengan maksimal 6 angka desimal.";
   if (!value.unitLabel) errors.unitLabel = "Satuan wajib diisi.";
   else if (value.unitLabel.length > 24) errors.unitLabel = "Satuan maksimal 24 karakter.";
   if (value.minimumStock && !DECIMAL_PATTERN.test(value.minimumStock)) errors.minimumStock = "Gunakan angka non-negatif dengan maksimal 6 angka desimal.";
@@ -79,6 +81,8 @@ export function toInventoryPayload(input) {
     purchasePriceIdr: value.purchasePriceIdr || null,
     expiryDate: value.expiryDate || null,
     barcode: value.barcode || null,
-    notes: value.notes || null
+    notes: value.notes || null,
+    categoryId: value.categoryId || null,
+    storageLocationId: value.storageLocationId || null
   };
 }
