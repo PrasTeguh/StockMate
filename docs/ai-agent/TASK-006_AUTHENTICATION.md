@@ -1,6 +1,6 @@
 # TASK-006 — Authentication Screens (Login & Registration)
 
-**Status:** IN PROGRESS — user-approved visual review; static accessibility/responsive review refinements applied; final PR CI and manual keyboard/screen-reader checks pending.  
+**Status:** IN PROGRESS — user-approved visual review; responsive and basic keyboard browser checks recorded; screen-reader verification and final PR review pending.  
 **Approved start:** 2026-12-26  
 **Canonical PRD:** [PRD v3.3](../PRD_STOCKMATE.md)  
 **Architecture baseline:** [ARCHITECTURE.md](./ARCHITECTURE.md) — Better Auth + D1 selected; Worker integration and delivery-provider decisions are separate follow-up work.  
@@ -81,7 +81,7 @@ The current Worker returns JSON 404 for unimplemented API routes. That is an exp
 | A8 | Auth client uses same-origin requests with credentials and never persists secrets in browser storage | Implemented |
 | A9 | Offline/API failure is visible and recoverable; auth responses are not cached | Implemented |
 | A10 | Unit tests cover validation, API requests, response/error handling, and UI state transitions | Implemented — latest CI passed |
-| A11 | Responsive, keyboard, screen-reader, and 390 px visual checks are recorded | Partial — owner visual approval recorded; responsive CSS breakpoints and short-height fallback reviewed; focus/ARIA code fixes applied; actual keyboard and screen-reader session still pending |
+| A11 | Responsive, keyboard, screen-reader, and 390 px visual checks are recorded | Partial — owner visual approval; browser widths 320–768 px with no horizontal overflow; basic Tab traversal/focus indicator checked; screen-reader session remains pending |
 | A12 | CI/typecheck/unit tests pass and implementation documentation is updated | CI passed on latest PR run #290; preview and scope documentation updated |
 
 ## 8. Accessibility and responsive review
@@ -90,7 +90,7 @@ The current Worker returns JSON 404 for unimplemented API routes. That is an exp
 - Field descriptions now preserve helper text while adding/removing validation error descriptions; password visibility buttons reference their controlled input with `aria-controls`.
 - The registration verification state moves focus to its new heading. Dynamic form errors use the alert role without overriding its implicit live-region behavior.
 - Responsive CSS was reviewed for narrow screens (320–359 px), standard mobile (360–599 px), wider layouts (600 px+), and short-height viewports (700 px or less). Short screens reduce vertical gaps to limit unnecessary scrolling.
-- A real keyboard-only and screen-reader pass has not been run in this environment; do not mark A11 fully complete until those checks are performed.
+- Browser automation verified basic Tab traversal from the brand link to email/password fields and visible focus styling. This is not a complete keyboard-only audit. A real VoiceOver/TalkBack screen-reader session remains outstanding; do not mark A11 fully complete until it is performed.
 
 ## 9. Isolated browser preview
 
@@ -99,6 +99,7 @@ The current Worker returns JSON 404 for unimplemented API routes. That is an exp
 - The preview Worker is separate from production Worker `stockmate`; it does not bind to or access production D1. It is intended for visual/UI review only.
 - Authentication API routes are not implemented in this preview. Login/registration submissions should show the expected recoverable API error; this preview must not be used to test real account creation or sign-in.
 - Cloudflare build completed successfully on 2026-12-26 (build `4334103c-8cfa-4f70-8c3e-fbe4694fd685`). Future commits on the branch are configured to redeploy this preview Worker.
+- A browser check found the deployed dark-theme primary CTA still using the light-theme color. The CSS correctly references semantic tokens; the likely cause is the unchanged Service Worker cache key retaining an older stylesheet. The app-shell cache was versioned to `stockmate-shell-v2` to force a fresh static asset cache. Recheck both themes after deployment before closing this finding.
 
 ## 10. Definition of done
 
