@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterAndSortItems, formatQuantity, getStockState, toInventoryPayload, validateInventoryItem } from "../../public/js/inventory-validation.js";
+import { compareDecimalStrings, filterAndSortItems, formatQuantity, getStockState, toInventoryPayload, validateInventoryItem } from "../../public/js/inventory-validation.js";
 
 describe("inventory validation", () => {
   it("accepts required fields and up to six decimal places", () => {
@@ -40,6 +40,20 @@ describe("inventory presentation helpers", () => {
     expect(filterAndSortItems(items, { query: "beras" }).map((item) => item.id)).toEqual(["b"]);
     expect(filterAndSortItems(items, { status: "low" }).map((item) => item.id)).toEqual(["b"]);
     expect(filterAndSortItems(items, { category: "Pokok", sort: "quantity-desc" }).map((item) => item.id)).toEqual(["c", "b"]);
+  });
+  it("compares large decimal quantities without floating-point precision loss", () => {
+    expect(compareDecimalStrings("9007199254740993.000001", "9007199254740992.999999")).toBe(1);
+    expect(compareDecimalStrings("1.500000", "1.5")).toBe(0);
+    expect(compareDecimalStrings("0.000001", "0.00001")).toBe(-1);
+  });
+  it("classifies and sorts large decimal quantities exactly", () => {
+    const precise = [
+      { id: "a", name: "A", quantity: "9007199254740993", minimumStock: "9007199254740992" },
+      { id: "b", name: "B", quantity: "9007199254740992", minimumStock: "9007199254740992" }
+    ];
+    expect(getStockState(precise[0])).toBe("normal");
+    expect(getStockState(precise[1])).toBe("low");
+    expect(filterAndSortItems(precise, { sort: "quantity-asc" }).map((item) => item.id)).toEqual(["b", "a"]);
   });
   it("formats decimal strings without floating-point arithmetic", () => {
     expect(formatQuantity("1.500000", "kg")).toBe("1.5 kg");
