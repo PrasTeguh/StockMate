@@ -14,8 +14,18 @@ function render(route) {
     root.replaceChildren(renderAuthScreen({ ...route, path }, { navigate }));
     return;
   }
-  if (path === "/inventory" || path.startsWith("/inventory/")) {
-    const itemId = path.startsWith("/inventory/") ? decodeURIComponent(path.slice("/inventory/".length)) : null;
+  const inventoryDetailMatch = /^\\/inventory\\/([^/]+)$/.exec(path);
+  if (path === "/inventory" || inventoryDetailMatch) {
+    let itemId = null;
+    if (inventoryDetailMatch) {
+      try { itemId = decodeURIComponent(inventoryDetailMatch[1]); }
+      catch { itemId = null; }
+      if (!itemId) {
+        const invalid = createCard({ title: "Alamat Inventaris Tidak Valid", description: "ID barang pada alamat ini tidak dapat dibaca." });
+        root.replaceChildren(invalid);
+        return;
+      }
+    }
     root.replaceChildren(renderInventoryScreen({
       householdId: document.documentElement.dataset.householdId || null,
       itemId,
