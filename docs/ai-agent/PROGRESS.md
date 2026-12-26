@@ -11,7 +11,7 @@
 - **TASK-003 — Database Planning:** DONE / LOCKED; PR #1 merged.
 - **TASK-004 — GitHub Repository Setup:** DONE / LOCKED; PR #2 merged.
 - **TASK-005 — Frontend Foundation & UI Design System:** DONE / LOCKED; PR #4 merged to `main` (merge commit `a06f2ededd3075a62401189606a20ca0c0cb37bc`).
-- **TASK-006 — Authentication Screens (Login & Registration):** IN PROGRESS on `task-006/authentication`; screens, client adapter, validation, tests, user-approved visual review, responsive browser checks, and basic keyboard traversal verified; screen-reader review pending; light/dark theme colors rechecked successfully after CSS transition settles.
+- **TASK-006 — Authentication Screens (Login & Registration):** IN PROGRESS on `task-006/authentication`; screens, client adapter, validation, tests, user-approved visual review, responsive browser checks, and basic keyboard traversal verified; screen-reader review pending; responsive, keyboard traversal, and light/dark theme colors rechecked successfully.
 - **Production authentication runtime:** Not implemented. Better Auth + D1 is the selected architecture; Worker handler, email delivery provider, production secrets, and deployment remain separate work.
 - **Cloudflare preview:** dedicated `stockmate-preview` Worker is deployed from TASK-006 branch for visual review; it has no D1 binding and does not touch production resources. Auth API is intentionally not implemented in this preview.
 
@@ -40,8 +40,8 @@
 ## Next Actions
 
 1. Perform a real screen-reader session (VoiceOver/TalkBack) or obtain owner confirmation to defer it.
-2. Obtain a fresh CI result for the latest documentation-only update if the repository workflow triggers on the new commit.
-3. Obtain owner PR review. Do not merge or lock TASK-006 without explicit approval.
+2. Obtain owner PR review and decide whether the remaining manual screen-reader check can be deferred.
+3. Do not merge or lock TASK-006 without explicit approval.
 
 ## Scope Guardrails
 
