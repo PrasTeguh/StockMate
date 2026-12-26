@@ -49,7 +49,7 @@ function itemCard(item, onOpen) {
   return card;
 }
 
-function openDialog(root, title, item, onSubmit, onDelete, referenceData = {}) {
+function openDialog(root, title, item, onSubmit, onDelete, referenceData = {}, previewOnly = false) {
   const dialog = $("dialog", "inventory-dialog");
   const form = $("form", "inventory-form");
   form.method = "dialog";
@@ -125,7 +125,7 @@ function openDialog(root, title, item, onSubmit, onDelete, referenceData = {}) {
   const actions = $("div", "inventory-dialog__actions");
   const cancel = createButton({ label: "Batal" });
   cancel.addEventListener("click", () => dialog.close());
-  const save = createButton({ label: item ? "Simpan Perubahan" : "Tambah Barang", variant: "primary", type: "submit" });
+  const save = createButton({ label: previewOnly ? "Uji Validasi (tanpa simpan)" : (item ? "Simpan Perubahan" : "Tambah Barang"), variant: "primary", type: "submit" });
   actions.append(cancel, save);
   if (item && onDelete) {
     const remove = createButton({ label: "Arsipkan Barang", variant: "danger" });
@@ -175,7 +175,7 @@ function openDialog(root, title, item, onSubmit, onDelete, referenceData = {}) {
   dialog.showModal();
 }
 
-export function renderInventoryScreen({ householdId, itemId, navigate } = {}) {
+export function renderInventoryScreen({ householdId, itemId, navigate, previewMode = false } = {}) {
   const inventoryApi = createInventoryApi();
   const page = $("main", "inventory-page");
   const header = $("header", "inventory-header");
