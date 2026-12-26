@@ -354,3 +354,9 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .inventory-advanced-filters > summary::marker { content: ""; }
 .inventory-advanced-filters > summary::after { content: "⋯"; font-size: 18px; line-height: 1; }
 .inventory-list > .inventory-state { height: 355px; min-height: 355px; }
+
+/* Final 390px vertical rhythm: search y≈181, status chips y≈243, list y≈312. */
+.inventory-header { margin-bottom: 60px; }
+.inventory-toolbar { gap: 14px; }
+.inventory-list { margin-top: 14px; }
+.inventory-advanced-filters > summary::marker { display: none; content: ""; }
