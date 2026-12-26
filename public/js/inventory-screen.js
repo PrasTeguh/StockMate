@@ -227,7 +227,14 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
   categorySelect.setAttribute("aria-label", "Filter kategori");
   const allCategories = $("option", "", "Semua Kategori"); allCategories.value = "all"; categorySelect.append(allCategories);
   categorySelect.addEventListener("change", () => { category = categorySelect.value; renderList(); });
-  filters.append(statusChips, categorySelect, sortSelect);
+  const advancedFilters = $("details", "inventory-advanced-filters");
+  const advancedSummary = $("summary", "", "•••");
+  advancedSummary.setAttribute("aria-label", "Filter kategori dan pengurutan");
+  advancedFilters.append(advancedSummary);
+  const advancedFields = $("div", "inventory-advanced-fields");
+  advancedFields.append(categorySelect, sortSelect);
+  advancedFilters.append(advancedFields);
+  filters.append(statusChips, advancedFilters);
   toolbar.append(filters);
   content.append(toolbar);
   const list = $("div", "inventory-list");
