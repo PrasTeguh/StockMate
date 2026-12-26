@@ -212,7 +212,8 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .auth-password { position: relative; display: flex; align-items: center; }
 .auth-password .ui-input { padding-right: 6.5rem; }
 .auth-password__toggle { position: absolute; right: 8px; min-height: 40px; padding-inline: 8px; border: 0; border-radius: 8px; background: transparent; color: var(--color-primary); font-size: var(--type-caption-size); font-weight: 650; }
-.auth-login-hint { display: flex; align-items: center; min-height: 56px; margin: 5px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--color-tint); color: var(--color-text-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }\n.auth-feedback { padding: var(--space-3); border: 1px solid var(--color-danger-bg); border-radius: var(--radius-control); background: var(--color-danger-bg); color: var(--color-danger); font-size: var(--type-caption-size); }
+.auth-login-hint { display: flex; align-items: center; min-height: 56px; margin: 5px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--color-tint); color: var(--color-text-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+.auth-feedback { padding: var(--space-3); border: 1px solid var(--color-danger-bg); border-radius: var(--radius-control); background: var(--color-danger-bg); color: var(--color-danger); font-size: var(--type-caption-size); }
 .auth-feedback[hidden] { display: none; }
 .auth-submit { width: 100%; min-height: 52px; margin-top: 0; border-radius: 14px; }
 .auth-form--login .auth-submit { margin-top: 144px; }
@@ -226,6 +227,11 @@ button:disabled { cursor: not-allowed; opacity: .55; }
  .auth-heading h1 { font-size: 1.5rem; }
  .auth-form--login .auth-submit { margin-top: 72px; }
  .auth-form--register .auth-submit { margin-top: 36px; }
+}
+@media (max-height: 700px) {
+ .auth-page { padding-top: 28px; }
+ .auth-form--login .auth-submit { margin-top: 64px; }
+ .auth-form--register .auth-submit { margin-top: 32px; }
 }
 @media (min-width: 600px) {
  .auth-page { padding-top: 64px; }
