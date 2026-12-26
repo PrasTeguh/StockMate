@@ -52,14 +52,14 @@ Quantity and minimum stock accept non-negative decimal strings with at most six 
 
 ## 6. Acceptance criteria
 - [ ] List/detail/add/edit/archive UI follows Figma layout and shared tokens.
-- [ ] Search/filter/sort operate on the current server response only.
-- [ ] No fake or locally persisted inventory records.
-- [ ] API errors, 401, 404, empty, loading, and retry states are accessible and truthful.
-- [ ] Form validation matches approved quantity, unit, price, barcode, and expiry constraints.
+- [x] Search/filter/sort operate on the current server response only.
+- [x] No fake or locally persisted inventory records.
+- [x] API errors, 401, 404, empty, loading, and retry states are accessible and truthful.
+- [x] Form validation matches approved quantity, unit, price, barcode, and expiry constraints.
 - [ ] Mutations use server confirmation; archive uses the API and preserves history.
 - [ ] Responsive layout at 320–768 px, keyboard interaction, focus visibility, light/dark themes.
-- [ ] Unit tests, syntax checks, typecheck, and CI pass.
-- [ ] PR review and progress checkpoint completed.
+- [x] Unit tests, syntax checks, typecheck, and CI pass (PR workflow run #386).
+- [x] Internal code review and progress checkpoint recorded; owner visual review remains outstanding.
 
 ## 7. Explicit exclusions / dependencies
 - Production Worker domain endpoints and D1 runtime are not implemented by TASK-007 and remain a backend dependency.
@@ -71,3 +71,12 @@ Quantity and minimum stock accept non-negative decimal strings with at most six 
 
 ## 8. Risks and integration notes
 The UI can be implemented and validated with mocked API responses in unit tests, but end-to-end live inventory CRUD cannot pass until the authenticated household context and domain Worker routes exist. Preview 404s are expected and must not be represented as successful functionality.
+
+
+## 9. Verification checkpoint — 2026-12-26
+
+- PR #7 CI workflow run #386 passed for head `ebcb4f1251fd7a971e291e6ecbefa1792105ecde`: SQLite integrity, D1 migrations, frontend syntax, TypeScript check, unit tests, and D1/workerd integration.
+- Added exact decimal-string comparison for stock state and sorting; no binary floating-point arithmetic is used for inventory quantity comparisons.
+- Added a household-scoped API adapter and request-contract tests for list/detail/create/update/archive, including encoded path segments and missing household context.
+- Item list/detail navigation now uses application history. Form validation exposes field-level errors and focus, and the dialog is labelled for assistive technology.
+- Not yet verified: visual parity against Figma at runtime, responsive browser checks at 320–768 px, and real API CRUD. The currently deployed `stockmate-preview` Worker is an older version, and this PR's inventory domain endpoints plus authenticated household context are not implemented. These checks must not be marked as passed.
