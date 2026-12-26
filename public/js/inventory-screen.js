@@ -24,6 +24,8 @@ function normalizeItem(item) {
     minimumStock: item.minimumStock ?? item.minimum_stock ?? null,
     purchasePriceIdr: item.purchasePriceIdr ?? item.purchase_price_idr ?? null,
     expiryDate: item.expiryDate ?? item.expiry_date ?? null,
+    categoryId: item.categoryId ?? item.category_id ?? item.category?.id ?? "",
+    storageLocationId: item.storageLocationId ?? item.storage_location_id ?? item.storageLocation?.id ?? "",
     categoryName: item.categoryName ?? item.category_name ?? item.category?.name ?? "",
     storageLocationName: item.storageLocationName ?? item.storage_location_name ?? item.storageLocation?.name ?? ""
   };
@@ -47,7 +49,7 @@ function itemCard(item, onOpen) {
   return card;
 }
 
-function openDialog(root, title, item, onSubmit, onDelete) {
+function openDialog(root, title, item, onSubmit, onDelete, referenceData = {}) {
   const dialog = $("dialog", "inventory-dialog");
   const form = $("form", "inventory-form");
   form.method = "dialog";
@@ -81,6 +83,26 @@ function openDialog(root, title, item, onSubmit, onDelete) {
     if (type === "textarea") input.rows = 3;
     inputs[name] = input;
     wrapper.append(input);
+    form.append(wrapper);
+  }
+  const referenceFields = [
+    ["categoryId", "Kategori", referenceData.categories ?? []],
+    ["storageLocationId", "Lokasi Penyimpanan", referenceData.locations ?? []]
+  ];
+  for (const [name, label, options] of referenceFields) {
+    const wrapper = $("label", "ui-field");
+    wrapper.append($("span", "", label));
+    const select = $("select", "ui-input");
+    select.name = name;
+    const empty = $("option", "", "Tidak dipilih"); empty.value = ""; select.append(empty);
+    for (const optionData of options) {
+      const option = $("option", "", optionData.name);
+      option.value = optionData.id;
+      select.append(option);
+    }
+    select.value = String(item?.[name] ?? "");
+    inputs[name] = select;
+    wrapper.append(select);
     form.append(wrapper);
   }
   const errors = $("div", "inventory-form__errors");
@@ -175,9 +197,18 @@ export function renderInventoryScreen({ householdId, itemId } = {}) {
   fab.addEventListener("click", () => openDialog(page, "Tambah Barang", null, async (payload) => {
     await apiRequest(`/households/${encodeURIComponent(householdId)}/items`, { method: "POST", body: payload });
     await load();
-  }));
+  }, null, getReferenceData()));
   page.append(fab);
 
+  function getReferenceData() {
+    const categories = new Map();
+    const locations = new Map();
+    for (const item of currentItems) {
+      if (item.categoryId && item.categoryName) categories.set(item.categoryId, { id: item.categoryId, name: item.categoryName });
+      if (item.storageLocationId && item.storageLocationName) locations.set(item.storageLocationId, { id: item.storageLocationId, name: item.storageLocationName });
+    }
+    return { categories: [...categories.values()], locations: [...locations.values()] };
+  }
   function renderList() {
     list.replaceChildren();
     const visible = filterAndSortItems(currentItems, { query, status, category, sort });
@@ -215,7 +246,7 @@ export function renderInventoryScreen({ householdId, itemId } = {}) {
       await load();
       selectedItem = null;
       renderList();
-    }));
+    }, getReferenceData()));
     actions.append(edit);
     panel.append(actions);
     list.replaceChildren(panel);
