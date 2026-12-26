@@ -82,7 +82,7 @@ The current Worker returns JSON 404 for unimplemented API routes. That is an exp
 | A9 | Offline/API failure is visible and recoverable; auth responses are not cached | Implemented |
 | A10 | Unit tests cover validation, API requests, response/error handling, and UI state transitions | Implemented — latest CI passed |
 | A11 | Responsive, keyboard, screen-reader, and 390 px visual checks are recorded | Partial — owner visual approval recorded; responsive CSS breakpoints and short-height fallback reviewed; focus/ARIA code fixes applied; actual keyboard and screen-reader session still pending |
-| A12 | CI/typecheck/unit tests pass and implementation documentation is updated | CI passed; preview and scope documentation updated |
+| A12 | CI/typecheck/unit tests pass and implementation documentation is updated | CI passed on latest PR run #290; preview and scope documentation updated |
 
 ## 8. Accessibility and responsive review
 
