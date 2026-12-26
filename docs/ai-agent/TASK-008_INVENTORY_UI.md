@@ -106,3 +106,12 @@ The UI can be implemented and validated with mocked API responses in unit tests,
 - CI run #426 passed for latest documentation-inclusive PR head `b70a85bedef05132f23f2281355b372c35bf03c3` (16 test files, 81 tests; frontend syntax and Worker typecheck passed).
 
 - Latest branch Preview build succeeded for commit `b70a85bedef05132f23f2281355b372c35bf03c3`; stable Preview URL: https://task-008-inventory-ui-stockmate.prasteguh909.workers.dev/__review/inventory. Unique deployment URL: https://4c8e58fb-stockmate.prasteguh909.workers.dev/__review/inventory. Cloudflare build logs confirm `npx wrangler preview` completed successfully; production D1 binding is intentionally absent in Preview.
+
+
+### Browser visual review after alignment
+- Cloudflare Browser Rendering screenshot of the current branch Preview at 390×844 confirms the Inventory List vertical rhythm now closely tracks the SVG frame: search starts around y=181, status chips around y=243, empty-state panel around y=312, and primary add action around y=688.
+- A 320×844 capture was also inspected. Main content remains within the viewport; the refresh affordance is not consistently visible at this narrow width and remains a minor responsive issue.
+- The account-free preview intentionally contains no sample inventory rows, so populated row anatomy and Item Detail cannot be validated there. No fake records were added.
+- Full-screen Add/Edit form styling and Item Detail hero/card hierarchy are implemented, but the final browser screenshot comparison for those states, the 768px viewport, and dark theme remains outstanding.
+- Figma's bottom navigation is not wired in this task because the other destination screens are not implemented yet; this remains a known parity gap rather than a fake navigation affordance.
+- Latest code head: `32909fee0be9aee660470c32656d72330cf63fc6`. CI run #452 passed (16 test files, 81 tests, frontend syntax, Worker typecheck, D1 integration); Cloudflare Preview build completed successfully.
