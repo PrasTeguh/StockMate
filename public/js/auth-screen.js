@@ -33,6 +33,8 @@ function makeField({ id, label, type = "text", autocomplete, placeholder, requir
 function passwordField(options) {
   const field = makeField(options);
   const control = node("div", "auth-password");
+  const input = field.input;
+  field.wrap.replaceChild(control, input);
   const toggle = node("button", "auth-password__toggle", "Tampilkan");
   toggle.type = "button";
   toggle.setAttribute("aria-label", "Tampilkan kata sandi");
@@ -45,8 +47,7 @@ function passwordField(options) {
     toggle.setAttribute("aria-pressed", String(visible));
     field.input.focus();
   });
-  control.append(field.input, toggle);
-  field.wrap.replaceChild(control, field.input);
+  control.append(input, toggle);
   return field;
 }
 
