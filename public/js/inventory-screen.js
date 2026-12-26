@@ -41,7 +41,7 @@ function itemCard(item, onOpen) {
   card.addEventListener("click", onOpen);
   const copy = $("span", "inventory-item__copy");
   copy.append($("strong", "inventory-item__name", item.name), $("span", "inventory-item__meta",
-    [item.categoryName ?? item.category?.name, formatQuantity(item.quantity, item.unitLabel)].filter(Boolean).join(" · ")));
+    [item.categoryName ?? item.category?.name].filter(Boolean).join(" · ")));
   const side = $("span", "inventory-item__side");
   const state = getStockState(item);
   side.append(createBadge(statusText[state], statusTone[state]), $("span", "inventory-item__quantity", formatQuantity(item.quantity, item.unitLabel)));
@@ -73,7 +73,7 @@ function openDialog(root, title, item, onSubmit, onDelete, referenceData = {}) {
     ["notes", "Catatan", "textarea", false, "Catatan tambahan"]
   ];
   const inputs = {};
-  for (const [name, label, type, required, placeholder] of fields) {
+  const appendTextField = ([name, label, type, required, placeholder]) => {
     const wrapper = $("label", "ui-field");
     wrapper.append($("span", "", label + (required ? " *" : "")));
     const input = type === "textarea" ? $("textarea", "ui-input") : $("input", "ui-input");
@@ -92,7 +92,8 @@ function openDialog(root, title, item, onSubmit, onDelete, referenceData = {}) {
     inputs[name] = input;
     wrapper.append(input);
     form.append(wrapper);
-  }
+  };
+  appendTextField(fields[0]);
   const referenceFields = [
     ["categoryId", "Kategori", referenceData.categories ?? []],
     ["storageLocationId", "Lokasi Penyimpanan", referenceData.locations ?? []]
@@ -111,8 +112,13 @@ function openDialog(root, title, item, onSubmit, onDelete, referenceData = {}) {
     select.value = String(item?.[name] ?? "");
     inputs[name] = select;
     wrapper.append(select);
+    if (!options.length) {
+      const help = $("span", "ui-field__help", "Pilihan tersedia setelah metadata kategori/lokasi diberikan oleh server.");
+      wrapper.append(help);
+    }
     form.append(wrapper);
   }
+  for (const field of fields.slice(1)) appendTextField(field);
   const errors = $("div", "inventory-form__errors");
   errors.setAttribute("aria-live", "polite");
   form.append(errors);
