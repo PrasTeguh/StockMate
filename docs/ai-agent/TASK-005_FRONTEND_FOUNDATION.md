@@ -170,14 +170,14 @@ Inspected screen frames use a 390 px mobile width (Splash/Login/Registration hei
 | Typography scale | Pass with dependency note | CSS uses exported 32/38, 28/34, 20/26, 15/22, 13/18 and 11/16 px scale. Inter is declared but no font binary is included; system sans fallback is expected until a licensed font asset is supplied. |
 | Spacing and geometry | Pass | CSS defines 4–48 px spacing, 12/16/20 px control/card/sheet radii, 48 px touch target and 56 px FAB. Responsive gutters are 16/20/24 px. |
 | Component foundation | Partial pass | Reusable primitives exist for shared patterns. This validates coverage, not exact screenshot parity for every component variant/state in the SVG library. |
-| Light/dark behavior | Partial pass | Theme preference and system-change behavior exist. Browser `theme-color` metadata is fixed to the light canvas in `public/index.html`; dark-mode browser chrome may remain inconsistent. |
+| Light/dark behavior | Partial pass | Theme preference and system-change behavior exist. `public/js/theme.js` now synchronizes the browser `theme-color` metadata with the active theme (`#F5F6F1` light / `#101C18` dark); unit coverage verifies both values. |
 | Screen-level visual parity | Not in scope / not passed | `/`, `/login`, and `/register` currently render foundation placeholders, not the Splash/Login/Registration/Dashboard frames. This matches TASK-005's foundation-only scope; screen implementation belongs to subsequent tasks. |
 | Product-rule reconciliation | Pass at foundation boundary | Do not implement guest access, offline data, subscription/premium, or illustrative sample data from conflicting exports. PRD v3.3 takes precedence. |
 
 ### 7.3 Findings and follow-up
 
 1. Keep TASK-005 limited to the frontend foundation; do not silently expand it into complete authentication or dashboard screens.
-2. Add a small theme metadata follow-up so `meta[name="theme-color"]` follows the active theme, then verify light and dark browser chrome.
+2. **Completed:** `applyTheme()` updates `meta[name="theme-color"]` for light/dark/system selection; unit tests cover both explicit theme colors and system resolution.
 3. For Login/Registration, use the SVGs as visual baselines but remove guest access and unsupported promises per PRD v3.3.
 4. For Dashboard, use the light/dark Home Dashboard frames; replace illustrative sample values with an explicit empty/loading state until authenticated API data exists.
 5. Validate component variants and screen parity with browser screenshots at the SVG's 390 px viewport when each screen task is implemented. No pixel-parity claim is made in this foundation review because current routes are placeholders.
