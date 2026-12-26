@@ -363,3 +363,5 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 
 .inventory-advanced-filters > summary { font-size: 18px; }
 .inventory-advanced-filters > summary::after { content: none; }
+
+.inventory-header { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 12px; }
