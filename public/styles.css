@@ -328,3 +328,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .inventory-form { width: min(100%, 430px); }
   .inventory-add { justify-self: end; width: auto; min-width: 220px; }
 }
+
+.inventory-header > div { flex: 1 1 auto; min-width: 0; }
+.inventory-title { white-space: nowrap; font-size: clamp(1.45rem, 6vw, var(--type-title-size)); }
+.inventory-refresh { flex: 0 0 44px; width: 44px; min-width: 44px; min-height: 44px; padding: 0; font-size: 1.5rem; line-height: 1; }
