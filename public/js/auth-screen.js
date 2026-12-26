@@ -95,7 +95,7 @@ export function renderAuthScreen(route, { navigate } = {}) {
     node("h1", "", isRegister ? "Buat Akun" : "Selamat Datang Kembali"),
     node("p", "auth-subtitle", isRegister
       ? "Daftar untuk mulai mengelola persediaan rumah tangga Anda."
-      : "Masuk untuk melanjutkan ke StockMate.")
+      : "Masuk untuk melanjutkan.")
   );
 
   const form = node("form", `auth-form${isRegister ? " auth-form--register" : " auth-form--login"}`);
