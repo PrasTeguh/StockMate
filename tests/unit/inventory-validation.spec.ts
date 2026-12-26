@@ -56,6 +56,7 @@ describe("inventory presentation helpers", () => {
     expect(filterAndSortItems(precise, { sort: "quantity-asc" }).map((item) => item.id)).toEqual(["b", "a"]);
   });
   it("formats decimal strings without floating-point arithmetic", () => {
-    expect(formatQuantity("1.500000", "kg")).toBe("1.5 kg");
+    expect(formatQuantity("1.500000", "kg")).toBe("1,5 kg");
+    expect(formatQuantity("12345.250000", "pcs")).toBe("12.345,25 pcs");
   });
 });
