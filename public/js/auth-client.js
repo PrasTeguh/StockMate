@@ -33,10 +33,16 @@ async function send(path, payload, fetchImpl = fetch) {
 
   if (!response.ok) {
     const code = data?.code ?? data?.error?.code ?? "AUTH_REQUEST_FAILED";
-    const message = data?.message ?? data?.error?.message ??
+    const safeMessages = {
+      INVALID_EMAIL_OR_PASSWORD: "Email atau kata sandi salah.",
+      EMAIL_NOT_VERIFIED: "Verifikasi email Anda sebelum masuk.",
+      EMAIL_VERIFICATION_REQUIRED: "Verifikasi email Anda sebelum masuk.",
+      USER_ALREADY_EXISTS: "Email sudah terdaftar. Silakan masuk."
+    };
+    const message = safeMessages[code] ??
       (response.status >= 500
         ? "Layanan autentikasi sedang bermasalah. Coba lagi nanti."
-        : "Email atau kata sandi tidak dapat diproses. Periksa kembali data Anda.");
+        : "Permintaan tidak dapat diproses. Periksa data Anda lalu coba lagi.");
     throw new AuthApiError(message, { status: response.status, code });
   }
 
