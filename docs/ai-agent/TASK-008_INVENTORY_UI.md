@@ -58,7 +58,7 @@ Quantity and minimum stock accept non-negative decimal strings with at most six 
 - [x] Form validation matches approved quantity, unit, price, barcode, and expiry constraints.
 - [ ] Mutations use server confirmation; archive uses the API and preserves history.
 - [ ] Responsive layout at 320–768 px, keyboard interaction, focus visibility, light/dark themes.
-- [x] Unit tests, syntax checks, typecheck, and CI pass (PR workflow run #386).
+- [x] Unit tests, syntax checks, typecheck, and CI pass (latest verified run #402).
 - [x] Internal code review and progress checkpoint recorded; owner visual review remains outstanding.
 
 ## 7. Explicit exclusions / dependencies
@@ -72,11 +72,16 @@ Quantity and minimum stock accept non-negative decimal strings with at most six 
 ## 8. Risks and integration notes
 The UI can be implemented and validated with mocked API responses in unit tests, but end-to-end live inventory CRUD cannot pass until the authenticated household context and domain Worker routes exist. Preview 404s are expected and must not be represented as successful functionality.
 
-
 ## 9. Verification checkpoint — 2026-12-26
-
-- PR #7 CI workflow run #386 passed for head `ebcb4f1251fd7a971e291e6ecbefa1792105ecde`: SQLite integrity, D1 migrations, frontend syntax, TypeScript check, unit tests, and D1/workerd integration.
+- PR #7 CI run #402 passed for head `8da9ee799889a4ce8b7a0d3e625ba74a3d7efbdd`: SQLite integrity, D1 migrations, dependency install, frontend syntax, Worker typecheck, unit tests, and D1/workerd integration tests (16 test files, 81 tests).
 - Added exact decimal-string comparison for stock state and sorting; no binary floating-point arithmetic is used for inventory quantity comparisons.
 - Added a household-scoped API adapter and request-contract tests for list/detail/create/update/archive, including encoded path segments and missing household context.
 - Item list/detail navigation now uses application history. Form validation exposes field-level errors and focus, and the dialog is labelled for assistive technology.
-- Not yet verified: visual parity against Figma at runtime, responsive browser checks at 320–768 px, and real API CRUD. The currently deployed `stockmate-preview` Worker is an older version, and this PR's inventory domain endpoints plus authenticated household context are not implemented. These checks must not be marked as passed.
+- Not yet verified: visual parity against Figma at runtime, responsive browser checks at 320–768 px, and real API CRUD. The existing `stockmate-preview` deployment predates this PR; the current Worker domain endpoints plus authenticated household context are not implemented. These checks must not be marked as passed.
+
+## 10. Workers Preview preparation — 2026-12-26
+- Updated project Wrangler requirement from `^4.20.0` to `^4.135.0`, the minimum version required by Cloudflare Workers Previews.
+- Added an empty `previews` block to `wrangler.jsonc`. Preview configuration therefore does not inherit the production D1 binding; do not add production database IDs or production secrets to this block.
+- Cloudflare account inspection confirmed the `stockmate` Worker has Preview capability enabled, but the account's Cloudflare Access product is not enabled. Preview URLs are public by default.
+- No new Preview was deployed and no public URL was enabled. Deployment is intentionally paused until Preview access is protected with Cloudflare Access or the owner explicitly authorizes a public workers.dev Preview URL.
+- PR #7 remains open and unmerged. The latest CI/review status does not establish runtime visual acceptance.
