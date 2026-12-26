@@ -360,3 +360,6 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .inventory-toolbar { gap: 14px; }
 .inventory-list { margin-top: 14px; }
 .inventory-advanced-filters > summary::marker { display: none; content: ""; }
+
+.inventory-advanced-filters > summary { font-size: 18px; }
+.inventory-advanced-filters > summary::after { content: none; }
