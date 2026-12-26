@@ -1,5 +1,6 @@
 const STORAGE_KEY = "stockmate-theme";
 const VALID_PREFERENCES = new Set(["light", "dark", "system"]);
+const THEME_COLORS = Object.freeze({ light: "#F5F6F1", dark: "#101C18" });
 let systemMediaQuery;
 let systemListenerAttached = false;
 
@@ -29,6 +30,7 @@ export function applyTheme(theme = "system") {
   const selected = theme === "system" ? (prefersDark() ? "dark" : "light") : theme === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = selected;
   document.documentElement.style.colorScheme = selected;
+  document.querySelector?.('meta[name="theme-color"]')?.setAttribute("content", THEME_COLORS[selected]);
   return selected;
 }
 
