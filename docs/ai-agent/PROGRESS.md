@@ -1,46 +1,50 @@
 # StockMate — Project Progress
 
 **Last Updated:** 2026-12-26  
-**Canonical PRD:** [PRD_STOCKMATE.md](../PRD_STOCKMATE.md) v3.2 — approved and merged to `main` via PR #3.
+**Canonical PRD:** [PRD_STOCKMATE.md](../PRD_STOCKMATE.md) v3.3 — approved and current on `main`.
 
 ## Current Status
 
-- **Phase:** 1 — Frontend Foundation.
+- **Phase:** 2 — Authentication Screens.
 - **TASK-001 — PRD Analysis:** DONE / LOCKED.
 - **TASK-002 — Technical Architecture:** DONE / LOCKED.
 - **TASK-003 — Database Planning:** DONE / LOCKED; PR #1 merged.
 - **TASK-004 — GitHub Repository Setup:** DONE / LOCKED; PR #2 merged.
-- **PRD v3.2:** Approved and merged to `main` via PR #3.
-- **TASK-005 — Frontend Foundation & UI Design System:** IMPLEMENTATION COMPLETE; owner visual review and PR approval pending on `task-005/frontend-foundation`; see [TASK-005](./TASK-005_FRONTEND_FOUNDATION.md).
-- **Production Cloudflare resources/deployment:** Not created.
+- **TASK-005 — Frontend Foundation & UI Design System:** DONE / LOCKED; PR #4 merged to `main` (merge commit `a06f2ededd3075a62401189606a20ca0c0cb37bc`).
+- **TASK-006 — Authentication Screens (Login & Registration):** IN PROGRESS on `task-006/authentication`; scope and task record initialized.
+- **Production authentication runtime:** Not implemented. Better Auth + D1 is the selected architecture; Worker handler, email delivery provider, production secrets, and deployment remain separate work.
+- **Cloudflare preview:** `stockmate-preview` is available for frontend review; production Worker must not be described as the completed application.
 
-## TASK-005 Checkpoint — 2026-12-26
+## TASK-005 Completion Checkpoint — 2026-12-26
 
-- Owner approved the scope: Vanilla JS ES-module foundation, semantic UI component/token contracts, router, PWA shell, static-only Service Worker cache, and Figma-to-code mapping.
-- Added PWA document/manifest/Service Worker, frontend bootstrap/router/theme modules, and accessible base DOM primitives.
-- Added a task record with acceptance criteria and explicit design-source traceability.
-- GitHub Actions CI runs [51871276636](https://github.com/PrasTeguh/StockMate/actions/runs/51871276636) (PR) and [51871274400](https://github.com/PrasTeguh/StockMate/actions/runs/51871274400) (push) passed after the latest component/token changes: SQLite integrity, ordered local D1 migrations, frontend JavaScript syntax, Worker typecheck, and unit/workerd tests.
-- The supplied SVG export was inspected directly: light/dark semantic colors, typography, spacing/radius/touch-target scales, and the component-library reference were reviewed. The verified foundation tokens are applied in CSS; component primitives now include accessible checkbox/switch controls, dividers, validated select fields, and bounded progress indicators. Theme behavior supports explicit light/dark and live OS-driven system preference.\n- Added automated theme preference tests. Screen-specific visual parity and screenshot comparison are deferred to screen-level tasks because production screens are outside TASK-005 approved scope; no sample inventory records or unauthorized product flows were introduced.
-- Changes are isolated on `task-005/frontend-foundation`; nothing has been merged to `main`.
+- Vanilla JavaScript ES-module frontend foundation, design tokens, accessible component primitives, router, PWA shell, and static-only Service Worker cache were merged through PR #4.
+- Light/dark/system theme behavior and browser theme metadata are covered by unit tests.
+- Figma SVG exports are committed under `docs/figma-export/assets/`; PRD v3.3 identifies these as the operational design source.
+- Foundation-level visual review passed. Full Login/Registration/Dashboard screen parity was explicitly outside TASK-005 and belongs to subsequent screen tasks.
+- Latest TASK-005 CI and typecheck passed before merge. Cloudflare Workers Builds Preview still has a separate preview-D1 configuration limitation; this is not represented as a passing deployment test.
 
-## Prior Completed Work
+## TASK-006 Checkpoint — 2026-12-26
 
-- TASK-001 PRD Analysis approved and locked.
-- TASK-002 Better Auth + D1 architecture approved and locked.
-- TASK-003 database schema DB-301–DB-319 approved and merged via PR #1; CI passed.
-- TASK-004 repository setup approved and merged via PR #2; CI passed.
-- PRD v3.2 with the official Figma source of truth was approved and merged via PR #3.
-- No remote D1, production secrets, or Cloudflare deployment has been created.
+- Created branch `task-006/authentication` from current `main`.
+- Added [TASK-006 scope and acceptance criteria](./TASK-006_AUTHENTICATION.md).
+- Scope covers responsive Login and Registration screens, accessible form validation/states, and a centralized same-origin Better Auth frontend client contract.
+- Mandatory email verification and no auto-sign-in after registration are explicit requirements.
+- Guest access, social login, unsupported password-reset UX, fake sessions, local credential persistence, and offline auth/API caching are excluded.
+- Backend Worker handler, D1 runtime wiring, email delivery provider, production secrets, and deployment remain separate integration work; the frontend must not claim auth works until that integration exists.
 
 ## Next Actions
 
-1. Complete frame-by-frame screen comparison and close remaining component-library parity gaps using the checked-in SVG references.
-2. Run CI and runtime checks on the latest component/token commits; resolve the pending GitHub Actions approval/check state and fix any regressions.
-3. Submit TASK-005 for owner review. Do not merge before explicit approval.
+1. Inspect the Login/Registration SVGs and shared Figma component/token references while implementing semantic responsive screens.
+2. Implement the centralized authentication client and screen state handling without fabricating API success.
+3. Add automated tests for validation, request construction, error mapping, and state transitions.
+4. Run CI/typecheck and perform visual/accessibility review at the 390 px reference viewport plus responsive breakpoints.
+5. Open a PR for owner review. Do not merge or lock TASK-006 without explicit approval.
 
 ## Scope Guardrails
 
-- Online First; no guest access or offline application-data source of truth.
-- Service Worker cache is restricted to app shell and static assets; no API caching or offline write queue.
-- All product features are free; security rate limits are not product usage caps.
-- No production resources, secrets, or deployment are authorized by TASK-005.
+- PRD v3.3 and approved owner decisions override conflicting Figma artwork.
+- Login/registration is mandatory; no Guest Mode.
+- Online First; no offline application-data source of truth.
+- Service Worker cache is restricted to app shell/static assets; never cache auth/API responses or queue writes.
+- All product features remain free and unlimited; security rate limits are not product usage caps.
+- Never commit secrets or store passwords/session tokens in browser storage.
