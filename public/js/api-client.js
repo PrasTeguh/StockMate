@@ -1,4 +1,5 @@
 const API_BASE = "/api/v1";
+const PATH_ORIGIN = "https://stockmate.invalid";
 
 const SAFE_MESSAGES = {
   400: "Permintaan tidak dapat diproses. Periksa data Anda.",
@@ -21,19 +22,47 @@ export class ApiError extends Error {
 }
 
 function normalizePath(path) {
-  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.includes("\\") || path.split("/").includes("..")) {
+  if (typeof path !== "string" || !path.startsWith("/") ||
+      path.startsWith("//") || path.includes("\\\\") || path.includes("#")) {
     throw new TypeError("API path must be a safe absolute path.");
   }
-  return `${API_BASE}${path}`;
+
+  // Reject traversal after decoding each segment, including repeatedly encoded dots.
+  // Encoded separators are rejected because intermediaries may decode them differently.
+  if (/%(?:2f|5c)/i.test(path)) {
+    throw new TypeError("API path must be a safe absolute path.");
+  }
+  for (const rawSegment of path.split(/[/?]/, 1)[0].split("/")) {
+    let segment = rawSegment;
+    for (let pass = 0; pass < 4; pass += 1) {
+      try {
+        const decoded = decodeURIComponent(segment);
+        if (decoded === segment) break;
+        segment = decoded;
+      } catch {
+        throw new TypeError("API path must be a safe absolute path.");
+      }
+    }
+    if (segment === "." || segment === ".." || segment.includes("/") || segment.includes("\\\\")) {
+      throw new TypeError("API path must be a safe absolute path.");
+    }
+  }
+
+  const resolved = new URL(`${API_BASE}${path}`, PATH_ORIGIN);
+  if (resolved.origin !== PATH_ORIGIN ||
+      !(resolved.pathname === API_BASE || resolved.pathname.startsWith(`${API_BASE}/`))) {
+    throw new TypeError("API path must remain inside the versioned API.");
+  }
+  return `${resolved.pathname}${resolved.search}`;
 }
 
-function safeError(status, code) {
+function safeError(status) {
   if (status >= 500) return "Layanan sedang bermasalah. Coba lagi nanti.";
   return SAFE_MESSAGES[status] ?? "Permintaan tidak dapat diproses. Coba lagi.";
 }
 
-async function readJson(response) {
-  if (response.status === 204) return null;
+async function readJson(response, method) {
+  if (method === "HEAD" || response.status === 204) return null;
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.toLowerCase().includes("application/json")) {
     throw new ApiError("Respons layanan tidak valid. Silakan coba lagi.", {
@@ -66,7 +95,8 @@ export async function apiRequest(path, {
 } = {}) {
   const url = normalizePath(path);
   const verb = String(method).toUpperCase();
-  const requestHeaders = new Headers({ Accept: "application/json", ...headers });
+  const requestHeaders = new Headers(headers);
+  if (!requestHeaders.has("Accept")) requestHeaders.set("Accept", "application/json");
   const options = {
     method: verb,
     credentials: "include",
@@ -95,7 +125,7 @@ export async function apiRequest(path, {
 
   let data;
   try {
-    data = await readJson(response);
+    data = await readJson(response, verb);
   } catch (error) {
     if (response.ok) throw error;
     data = null;
@@ -103,7 +133,7 @@ export async function apiRequest(path, {
 
   if (!response.ok) {
     const code = typeof data?.error?.code === "string" ? data.error.code : `HTTP_${response.status}`;
-    const error = new ApiError(safeError(response.status, code), {
+    const error = new ApiError(safeError(response.status), {
       status: response.status,
       code,
       retryable: response.status >= 500 && (verb === "GET" || verb === "HEAD")
