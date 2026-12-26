@@ -1,4 +1,4 @@
-const DECIMAL_PATTERN = /^\\d+(?:\\.\\d{1,6})?$/;
+const DECIMAL_PATTERN = /^\d+(?:\.\d{1,6})?$/;
 const BARCODE_PATTERN = /^[0-9]{8,14}$/;
 
 export function validateInventoryItem(input) {
@@ -19,11 +19,11 @@ export function validateInventoryItem(input) {
   if (!value.unitLabel) errors.unitLabel = "Satuan wajib diisi.";
   else if (value.unitLabel.length > 24) errors.unitLabel = "Satuan maksimal 24 karakter.";
   if (value.minimumStock && !DECIMAL_PATTERN.test(value.minimumStock)) errors.minimumStock = "Gunakan angka non-negatif dengan maksimal 6 angka desimal.";
-  if (value.purchasePriceIdr && (!/^\\d+$/.test(value.purchasePriceIdr) || !Number.isSafeInteger(Number(value.purchasePriceIdr)))) {
+  if (value.purchasePriceIdr && (!/^\d+$/.test(value.purchasePriceIdr) || !Number.isSafeInteger(Number(value.purchasePriceIdr)))) {
     errors.purchasePriceIdr = "Harga harus berupa bilangan bulat Rupiah yang valid.";
   }
   if (value.expiryDate) {
-    const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value.expiryDate);
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.expiryDate);
     if (!match) errors.expiryDate = "Gunakan tanggal yang valid.";
     else {
       const [, year, month, day] = match.map(Number);
@@ -37,7 +37,7 @@ export function validateInventoryItem(input) {
 
 export function formatQuantity(value, unit = "") {
   const raw = String(value ?? "0");
-  const normalized = raw.replace(/(\\.\\d*?)0+$/, "$1").replace(/\\.$/, "");
+  const normalized = raw.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
   return unit ? `${normalized} ${unit}` : normalized;
 }
 
