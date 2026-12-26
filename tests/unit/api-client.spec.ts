@@ -87,7 +87,9 @@ describe("authenticated API data access layer", () => {
       "/%2e%2e/private",
       "/%2E%2E/private",
       "/%252e%252e/private",
+      "/%252525252525252e%252525252525252e/private",
       "/%2e./private",
+      "/\\private",
       "/%2Fattacker.example/path",
       "/%5cattacker.example/path"
     ]) {
