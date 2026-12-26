@@ -1,17 +1,61 @@
 const STORAGE_KEY = "stockmate-theme";
-export function getPreferredTheme() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved === "light" || saved === "dark") return saved;
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+const VALID_PREFERENCES = new Set(["light", "dark", "system"]);
+let systemMediaQuery;
+let systemListenerAttached = false;
+
+function readPreference() {
+  try {
+    const saved = globalThis.localStorage?.getItem(STORAGE_KEY);
+    return saved === "light" || saved === "dark" ? saved : "system";
+  } catch {
+    return "system";
+  }
 }
-export function applyTheme(theme) {
-  const selected = theme === "dark" ? "dark" : "light";
+
+function prefersDark() {
+  return Boolean(globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches);
+}
+
+export function getThemePreference() {
+  return readPreference();
+}
+
+export function getPreferredTheme() {
+  const preference = readPreference();
+  return preference === "system" ? (prefersDark() ? "dark" : "light") : preference;
+}
+
+export function applyTheme(theme = "system") {
+  const selected = theme === "system" ? (prefersDark() ? "dark" : "light") : theme === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = selected;
   document.documentElement.style.colorScheme = selected;
+  return selected;
 }
+
 export function setThemePreference(theme) {
-  if (theme !== "light" && theme !== "dark" && theme !== "system") return;
-  if (theme === "system") localStorage.removeItem(STORAGE_KEY);
-  else localStorage.setItem(STORAGE_KEY, theme);
-  applyTheme(getPreferredTheme());
+  if (!VALID_PREFERENCES.has(theme)) return false;
+  try {
+    if (theme === "system") globalThis.localStorage?.removeItem(STORAGE_KEY);
+    else globalThis.localStorage?.setItem(STORAGE_KEY, theme);
+  } catch {
+    // Theme still applies for this session when storage is unavailable.
+  }
+  applyTheme(theme);
+  return true;
+}
+
+export function watchSystemTheme() {
+  if (systemListenerAttached || typeof globalThis.matchMedia !== "function") return;
+  systemMediaQuery = globalThis.matchMedia("(prefers-color-scheme: dark)");
+  const update = () => {
+    if (readPreference() === "system") applyTheme("system");
+  };
+  if (typeof systemMediaQuery.addEventListener === "function") systemMediaQuery.addEventListener("change", update);
+  else systemMediaQuery.addListener?.(update);
+  systemListenerAttached = true;
+}
+
+export function initTheme() {
+  watchSystemTheme();
+  return applyTheme(getThemePreference());
 }
