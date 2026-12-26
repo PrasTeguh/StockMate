@@ -1,16 +1,17 @@
 # PRODUCT REQUIREMENTS DOCUMENT (PRD)
 # STOCKMATE — HOUSEHOLD INVENTORY MANAGEMENT
 
-**PRD Version:** 3.2  
-**Revision Note:** Adds the official StockMate Figma design reference and aligns UI/screen/form requirements with owner decisions Q-001–Q-015 and the approved online-first architecture.  
-**Status:** Proposed Revision — v3.2 (Figma reference and UI alignment; pending owner review)  
+**PRD Version:** 3.3  
+**Revision Note:** Establishes the committed Figma export in GitHub as the operational design-asset source for implementation, while retaining the official Figma file as design provenance; aligns UI/screen/form requirements with owner decisions Q-001–Q-015 and the approved online-first architecture.  
+**Status:** Approved — v3.3 (GitHub-hosted Figma asset source and implementation workflow)  
 **Product Category:** Household Inventory Management  
 **Target Market:** Indonesia & Global  
 **Platform:** Browser-based PWA first; Android APK / Google Play distribution later  
 **Business Model:** Fully free; all features available without feature or usage limits; no subscription or billing in current scope  
 **UI Design Tool:** Figma  
 **Official Figma Design Reference:** https://www.figma.com/design/H1tZg4D5ylhHbzq4TSqqg5/StockMate?node-id=0-1&t=rCSGJfLTVd85BD5u-1  
-**Official Figma Design Reference:** https://www.figma.com/design/H1tZg4D5ylhHbzq4TSqqg5/StockMate?node-id=0-1&t=rCSGJfLTVd85BD5u-1  
+**Repository Design Asset Source:** `docs/figma-export/assets/` (62 individually versioned SVG exports)  
+**Original Design Export:** `Figma StockMate.zip` (repository root)  
 **AI Development Agent:** ChatGPT  
 **Source Code & Version Control:** GitHub  
 **Cloud Infrastructure:** Cloudflare  
@@ -156,19 +157,34 @@ Menggunakan Cloudflare:
 
 # PART 3 — UI/UX DESIGN SYSTEM
 
-## 3.0 Official Figma Source of Truth
+## 3.0 Official Design Source & GitHub Asset Source of Truth
 
-**Official design file:** [StockMate — Figma](https://www.figma.com/design/H1tZg4D5ylhHbzq4TSqqg5/StockMate?node-id=0-1&t=rCSGJfLTVd85BD5u-1)
+**Original design file:** [StockMate — Figma](https://www.figma.com/design/H1tZg4D5ylhHbzq4TSqqg5/StockMate?node-id=0-1&t=rCSGJfLTVd85BD5u-1)  
+**Operational implementation asset source:** [`docs/figma-export/assets/`](https://github.com/PrasTeguh/StockMate/tree/main/docs/figma-export/assets)  
+**Asset export index:** [`docs/figma-export/README.md`](https://github.com/PrasTeguh/StockMate/blob/main/docs/figma-export/README.md)  
+**Original export archive:** [`Figma StockMate.zip`](https://github.com/PrasTeguh/StockMate/blob/main/Figma%20StockMate.zip)
 
-The Figma file above is the canonical visual and interaction reference for StockMate. All implementation work must inspect and reuse its existing pages, frames, components, variables/tokens, typography, layout rules, and interaction patterns before creating or changing UI.
+The committed GitHub export is the default, directly accessible source for day-to-day UI implementation, visual inspection, asset lookup, and design-to-code work. The original Figma file remains the upstream design-authoring source and provenance reference. Developers and AI agents MUST use the committed repository assets first; access to Figma MCP is not a prerequisite for implementing or reviewing screens covered by the committed export.
+
+The repository currently contains 62 individually versioned SVG exports under `docs/figma-export/assets/`, including design foundations, the component-library reference, handoff reference, and light/dark screen references. `docs/figma-export/README.md` is the index. The original ZIP is retained for provenance and re-extraction; it is not necessary to unpack it for normal implementation work.
+
+### 3.0.1 Asset classification and usage
+
+- **Foundation references** (`StockMate Color Tokens.svg`, `StockMate Typography.svg`, `StockMate Layout Scale.svg`): inspect and translate into semantic CSS variables/design tokens. Do not invent parallel token values.
+- **Component reference** (`StockMate Component Library.svg`): use to identify component anatomy, variants, dimensions, states, and visual patterns. Implement these as accessible, reusable HTML/CSS/Vanilla JS components.
+- **Screen/frame exports** (for example `Login.svg`, `Home Dashboard.svg`, `Inventory List.svg`, and their `Dark · ...` counterparts): use as visual baselines for layout, hierarchy, spacing, content placement, and screen-specific states. These full-frame SVGs are reference artwork, not substitutes for semantic, responsive, interactive application screens; do not simply embed a full-screen export as the production UI.
+- **Handoff reference** (`StockMate Handoff.svg`): consult for interaction and implementation notes, while applying the approved PRD decisions whenever the handoff conflicts with product requirements.
+- **Individual reusable graphics/icons**: when an exported file is genuinely a standalone asset, reference it by its exact repository path and reuse it rather than redrawing it. Do not assume a full-screen/frame export is an individual icon or component asset.
 
 Implementation rules:
-- Do not invent a replacement visual direction or independently redesign existing screens when a corresponding Figma design exists.
-- Reuse the Figma component library and design tokens; translate them into maintainable CSS variables and reusable Vanilla JavaScript components.
-- Preserve the design's mobile-first layout while making it responsive for wider screens; validate touch targets, scrolling, safe areas, and keyboard behavior.
-- Treat Figma as the visual source of truth and this PRD as the product/behavior source of truth. When a Figma element conflicts with an approved product decision or architecture rule, follow the PRD and record the required design adaptation.
-- Before implementing a screen, record its Figma frame/node reference, required states, form fields, validation, and corresponding task/acceptance criteria.
-- If a required state or interaction is missing from Figma, document the gap and seek owner approval before making a significant visual or product assumption.
+- Do not invent a replacement visual direction or independently redesign an existing screen when a corresponding repository frame exists.
+- Inspect the relevant SVG directly from the repository before implementing or reviewing a screen; use its exact filename and record that path in the task's design mapping.
+- Reuse the Figma component patterns and tokens, translating them into maintainable CSS variables and reusable Vanilla JavaScript components.
+- Preserve the mobile-first composition while implementing responsive behavior for wider screens; validate touch targets, scrolling, safe areas, and keyboard behavior.
+- The repository export is the operational visual reference; this PRD and approved product decisions remain authoritative for product behavior. If an asset conflicts with an approved product decision or architecture rule, follow the PRD and record the adaptation.
+- Before implementing a screen, record its repository SVG path, corresponding Figma frame/node reference when known, required states, form fields, validation, and task/acceptance criteria.
+- If a required state or interaction is missing from the committed export, inspect the original Figma file when available; if still unresolved, document the gap and seek owner approval before making a significant visual or product assumption.
+- When the upstream Figma design changes, update the relevant exported SVG(s), the README index if needed, and the GitHub commit together. Review the asset diff and record the source/update date; do not silently replace the committed reference.
 
 ## 3.1 Design Direction
 
@@ -333,21 +349,24 @@ Daftar berikut menjadi peta cakupan layar. Gunakan frame yang sudah tersedia di 
 
 Tidak semua halaman harus masuk MVP. Desain harus disusun berdasarkan prioritas implementasi.
 
-## 3.7 Figma Handoff & Implementation Rules
+## 3.7 GitHub Asset Handoff & Implementation Workflow
 
-Figma menjadi sumber referensi visual utama. Karena file desain sudah tersedia, AI Agent tidak boleh menganggap pekerjaan berikut sebagai pembuatan ulang desain dari nol. Tugas implementasi adalah mengaudit, memetakan, dan menerjemahkan desain yang ada ke source code.
+GitHub merupakan tempat distribusi dan versioning aset desain untuk pekerjaan implementasi. AI Agent/developer wajib menggunakan `docs/figma-export/README.md` untuk menemukan aset dan `docs/figma-export/assets/` untuk membaca SVG sumber.
 
-Sebelum coding UI, dokumentasikan:
-- Figma page/frame/node yang menjadi acuan setiap layar.
-- Design tokens: warna, typography, spacing, radius, shadow, ukuran ikon, dan semantic states.
-- Komponen reusable beserta variants dan states.
-- Layout constraints, responsive behavior, scroll behavior, dan safe-area handling.
-- Navigasi dan interaksi antar-layar.
-- Light Theme dan Dark Theme.
-- Aset yang perlu diekspor beserta format dan lisensinya.
-- Form fields, required/optional status, input types, defaults, validation, error/help text, dan submit/cancel behavior.
+Sebelum coding atau melakukan visual review pada setiap layar:
+- Buka SVG layar yang relevan dari repository dan catat exact path-nya pada task/design mapping.
+- Buka foundation SVG untuk memastikan token warna, typography, dan layout scale yang berlaku.
+- Buka component-library reference untuk memeriksa anatomi, variants, states, dan proporsi komponen.
+- Catat ukuran/viewBox frame dan gunakan sebagai baseline screenshot comparison pada viewport yang sesuai.
+- Petakan setiap komponen/area visual ke reusable HTML/CSS/Vanilla JS; jangan mengganti layar aplikasi dengan gambar full-frame SVG.
+- Catat Light Theme dan Dark Theme secara terpisah jika keduanya tersedia.
+- Dokumentasikan perbedaan, alasan penyesuaian berdasarkan PRD, dan bukti pengujian visual pada task/PR.
 
-Implementasi wajib mempertahankan struktur dan hierarki visual Figma selama tidak bertentangan dengan aturan produk. Penyesuaian untuk PRD harus dicatat dalam design-to-requirement mapping sehingga alasan perubahan dapat ditelusuri.
+Design-to-code mapping minimal berisi: screen/task ID, repository SVG path, frame/node reference bila diketahui, viewport target, komponen terkait, token yang dipakai, state yang diuji, hasil visual review, dan daftar gap/perbaikan.
+
+Jika file SVG yang dibutuhkan belum ada atau tidak dapat dibaca, periksa README dan arsip `Figma StockMate.zip`. Jangan membuat ulang aset dari asumsi. Jika upstream Figma berubah, perubahan harus diekspor dan dikomit ke repository sebelum dianggap sebagai referensi implementasi terbaru.
+
+Form fields, required/optional status, input types, defaults, validation, error/help text, dan submit/cancel behavior harus didokumentasikan berdasarkan frame yang relevan serta aturan data/API pada PRD.
 
 ### 3.8 Figma-to-PRD Alignment Rules
 
@@ -1509,7 +1528,7 @@ Struktur ini merupakan rancangan awal dan boleh disesuaikan berdasarkan keputusa
 # PART 11 — FINAL DEVELOPMENT RULES
 
 1. PRD merupakan acuan utama pengembangan.
-2. Figma merupakan acuan utama desain.
+2. Repository GitHub `docs/figma-export/assets/` merupakan sumber aset desain operasional untuk implementasi; file Figma asli tetap menjadi sumber authoring/upstream.
 3. GitHub merupakan sumber utama source code dan progress.
 4. Cloudflare merupakan infrastruktur backend dan deployment.
 5. ChatGPT bertindak sebagai AI Development Agent.
