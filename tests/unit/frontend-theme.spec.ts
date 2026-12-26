@@ -11,11 +11,15 @@ function createStorage() {
 }
 
 describe("frontend theme foundation", () => {
+  let themeColorMeta: { setAttribute: ReturnType<typeof vi.fn> };
+
   beforeEach(() => {
     vi.stubGlobal("localStorage", createStorage());
     vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false })));
+    themeColorMeta = { setAttribute: vi.fn() };
     vi.stubGlobal("document", {
-      documentElement: { dataset: {}, style: {} }
+      documentElement: { dataset: {}, style: {} },
+      querySelector: vi.fn((selector: string) => selector === 'meta[name="theme-color"]' ? themeColorMeta : null)
     });
   });
 
@@ -44,9 +48,17 @@ describe("frontend theme foundation", () => {
     expect(setThemePreference("auto")).toBe(false);
   });
 
+  it("updates browser theme-color metadata for light and dark themes", () => {
+    expect(applyTheme("light")).toBe("light");
+    expect(themeColorMeta.setAttribute).toHaveBeenLastCalledWith("content", "#F5F6F1");
+    expect(applyTheme("dark")).toBe("dark");
+    expect(themeColorMeta.setAttribute).toHaveBeenLastCalledWith("content", "#101C18");
+  });
+
   it("applies system theme and updates browser color-scheme metadata", () => {
     vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: true })));
     expect(applyTheme("system")).toBe("dark");
     expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(themeColorMeta.setAttribute).toHaveBeenCalledWith("content", "#101C18");
   });
 });
