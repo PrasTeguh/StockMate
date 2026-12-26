@@ -11,7 +11,7 @@
 - **TASK-003 — Database Planning:** DONE / LOCKED; PR #1 merged.
 - **TASK-004 — GitHub Repository Setup:** DONE / LOCKED; PR #2 merged.
 - **TASK-005 — Frontend Foundation & UI Design System:** DONE / LOCKED; PR #4 merged to `main` (merge commit `a06f2ededd3075a62401189606a20ca0c0cb37bc`).
-- **TASK-006 — Authentication Screens (Login & Registration):** IN PROGRESS on `task-006/authentication`; scope and task record initialized.
+- **TASK-006 — Authentication Screens (Login & Registration):** IN PROGRESS on `task-006/authentication`; screens, client adapter, validation, tests, and first Figma-alignment refinement implemented; browser review and latest CI pending.
 - **Production authentication runtime:** Not implemented. Better Auth + D1 is the selected architecture; Worker handler, email delivery provider, production secrets, and deployment remain separate work.
 - **Cloudflare preview:** `stockmate-preview` is available for frontend review; production Worker must not be described as the completed application.
 
@@ -28,19 +28,19 @@
 - Created branch `task-006/authentication` from current `main`.
 - Added [TASK-006 scope and acceptance criteria](./TASK-006_AUTHENTICATION.md).
 - Implemented responsive Login and Registration route screens, accessible form validation/pending/error states, password visibility controls, and a centralized same-origin Better Auth frontend client contract.
+- Refined auth layout against the repository's 390×844 Figma SVG frames: removed the generic outer card treatment, aligned the 43 px brand mark, 49 px inputs, field rhythm, and 52 px primary CTA, while retaining shared light/dark semantic tokens. The browser-rendered screenshot comparison is still pending.
 - Added unit coverage for email/password validation, registration confirmation behavior, request paths/credentials, server/network errors, and safe error-message mapping.
 - Updated Service Worker static app-shell list to include the new authentication ES modules; API/auth responses remain excluded from caching.
-- First CI attempt exposed an over-escaped email-validation regex; corrected it. The subsequent run for commit `9810b299` passed full CI, including syntax, typecheck, and 55 tests. Newer error-sanitization changes are under CI validation.
+- First CI attempt exposed an over-escaped email-validation regex; corrected it. Earlier CI passed syntax, typecheck, and 55 tests; the latest visual refinement now requires a fresh CI run.
 - Mandatory email verification and no auto-sign-in after registration are explicit requirements.
 - Guest access, social login, unsupported password-reset UX, fake sessions, local credential persistence, and offline auth/API caching are excluded.
 - Backend Worker handler, D1 runtime wiring, email delivery provider, production secrets, and deployment remain separate integration work; the frontend must not claim auth works until that integration exists.
 
 ## Next Actions
 
-1. Inspect the Login/Registration SVGs and shared Figma component/token references while implementing semantic responsive screens.
-2. Complete final CI validation for the latest error-sanitization changes.
-3. Perform browser visual/accessibility review at the 390 px reference viewport plus responsive breakpoints and refine any differences from the SVG references.
-4. Open a PR for owner review. Do not merge or lock TASK-006 without explicit approval.
+1. Complete CI validation for the latest visual refinement.
+2. Perform browser screenshot and accessibility review at the 390×844 reference viewport, both themes, and responsive breakpoints; refine any measured differences.
+3. Open a PR for owner review after the review gates pass. Do not merge or lock TASK-006 without explicit approval.
 
 ## Scope Guardrails
 
