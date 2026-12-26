@@ -1,6 +1,6 @@
 # TASK-007 — API Data Access Layer (PRD TASK-301)
 
-**Status:** IN_PROGRESS — implementation committed; local Node.js smoke checks passed; repository Vitest/CI validation and review remain pending.  
+**Status:** IN_PROGRESS — three review findings fixed on the TASK-007 branch; regression tests added; CI and follow-up review pending.  
 **Execution task:** TASK-007 (sequential project tracking)  
 **Canonical PRD mapping:** Phase 3 / TASK-301 — API Data Access Layer  
 **Dependency:** TASK-006 merged to main via PR #5; TASK-002 API conventions and TASK-003 data model are available.  
@@ -18,7 +18,7 @@ Create a reusable, authenticated same-origin JSON API client for future MVP scre
 - Support caller-supplied idempotency keys for mutations; do not invent keys or retry mutations automatically.
 - Mark only safe GET/HEAD failures as retryable; do not automatically retry any request.
 - Disable HTTP cache for API requests and never persist response data in browser storage.
-- Add unit tests for request construction, response handling, error mapping, retry classification, and unsafe path rejection.
+- Add unit tests for request construction (including Fetch `HeadersInit` forms), HEAD/204 response handling, error mapping, retry classification, and literal/encoded path traversal rejection.
 
 ## 3. Explicit exclusions
 - No production API routes, D1 runtime wiring, or domain CRUD.
@@ -29,7 +29,7 @@ Create a reusable, authenticated same-origin JSON API client for future MVP scre
 
 ## 4. API contract
 - Base path: same-origin `/api/v1`.
-- JSON success responses are returned to the caller; HTTP 204 returns `null`.
+- JSON success responses are returned to the caller; HTTP 204 and successful HEAD responses return `null`.
 - Errors use `ApiError` with safe Indonesian messages, HTTP status, stable code, and retryability metadata.
 - Raw server messages, stack traces, SQL, and sensitive payloads must never be exposed in user-facing errors.
 - Request body is JSON only. Cookie/session state remains server-managed.
