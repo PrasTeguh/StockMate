@@ -1,6 +1,6 @@
 # TASK-006 — Authentication Screens (Login & Registration)
 
-**Status:** IMPLEMENTATION COMPLETE — owner explicitly waived TalkBack/VoiceOver screen-reader verification for this task; PR #5 is ready for final review and merge approval.  
+**Status:** DONE / LOCKED — merged to `main` via PR #5 (merge commit `2a604cee43997f6f75dfc5395f24f8fc91e0d44b`). Owner explicitly waived TalkBack/VoiceOver screen-reader verification; this remains an accepted exception, not a passed test.  
 **Approved start:** 2026-12-26  
 **Canonical PRD:** [PRD v3.3](../PRD_STOCKMATE.md)  
 **Architecture baseline:** [ARCHITECTURE.md](./ARCHITECTURE.md) — Better Auth + D1 selected; Worker integration and delivery-provider decisions are separate follow-up work.  
