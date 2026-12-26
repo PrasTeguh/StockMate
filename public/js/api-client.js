@@ -23,7 +23,7 @@ export class ApiError extends Error {
 
 function normalizePath(path) {
   if (typeof path !== "string" || !path.startsWith("/") ||
-      path.startsWith("//") || path.includes("\\\\") || path.includes("#")) {
+      path.startsWith("//") || path.includes("\\") || path.includes("#")) {
     throw new TypeError("API path must be a safe absolute path.");
   }
 
@@ -32,7 +32,7 @@ function normalizePath(path) {
   if (/%(?:2f|5c)/i.test(path)) {
     throw new TypeError("API path must be a safe absolute path.");
   }
-  for (const rawSegment of path.split(/[/?]/, 1)[0].split("/")) {
+  for (const rawSegment of path.split("?", 1)[0].split("/")) {
     let segment = rawSegment;
     for (let pass = 0; pass < 4; pass += 1) {
       try {
@@ -43,7 +43,7 @@ function normalizePath(path) {
         throw new TypeError("API path must be a safe absolute path.");
       }
     }
-    if (segment === "." || segment === ".." || segment.includes("/") || segment.includes("\\\\")) {
+    if (segment === "." || segment === ".." || segment.includes("/") || segment.includes("\\")) {
       throw new TypeError("API path must be a safe absolute path.");
     }
   }
