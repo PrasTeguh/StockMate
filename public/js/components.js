@@ -234,18 +234,61 @@ export function createLoadingState(label = "Memuat…") {
   return state;
 }
 
-export function createProgress({ label, value = 0, max = 100 } = {}) {
+export function createCheckboxField({ label, checked = false, disabled = false, name, value = "on", onChange } = {}) {
+  const wrapper = element("label", "ui-choice");
+  const input = element("input", "ui-choice__control");
+  input.type = "checkbox";
+  input.checked = Boolean(checked);
+  input.disabled = Boolean(disabled);
+  input.name = name ?? "";
+  input.value = value;
+  input.addEventListener("change", () => onChange?.(input.checked));
+  const copy = element("span", "ui-choice__label", label ?? "");
+  wrapper.append(input, copy);
+  return { element: wrapper, input };
+}
+
+export function createSwitchField({ label, checked = false, disabled = false, name, onChange } = {}) {
+  const wrapper = element("label", "ui-switch");
+  const input = element("input", "ui-switch__input");
+  input.type = "checkbox";
+  input.role = "switch";
+  input.checked = Boolean(checked);
+  input.disabled = Boolean(disabled);
+  input.name = name ?? "";
+  const track = element("span", "ui-switch__track");
+  track.setAttribute("aria-hidden", "true");
+  wrapper.append(input, track, element("span", "ui-switch__label", label ?? ""));
+  input.addEventListener("change", () => onChange?.(input.checked));
+  return { element: wrapper, input };
+}
+
+export function createDivider({ label } = {}) {
+  const divider = element("div", "ui-divider");
+  divider.setAttribute("role", "separator");
+  if (label) {
+    divider.append(element("span", "ui-divider__label", label));
+    divider.setAttribute("aria-label", label);
+  }
+  return divider;
+}
+
+export function createProgress({ label = "Progress", value = 0, max = 100 } = {}) {
+  const safeMax = Number.isFinite(Number(max)) && Number(max) > 0 ? Number(max) : 100;
+  const safeValue = Number.isFinite(Number(value)) ? Number(value) : 0;
+  const boundedValue = Math.min(safeMax, Math.max(0, safeValue));
+  const percentage = Math.round((boundedValue / safeMax) * 100);
   const wrapper = element("div", "ui-progress");
   const heading = element("div", "ui-progress__heading");
-  heading.append(element("span", "", label ?? "Progress"), element("span", "", `${Math.round((value / max) * 100)}%`));
+  heading.append(element("span", "", label), element("span", "", `${percentage}%`));
   const track = element("div", "ui-progress__track");
   track.setAttribute("role", "progressbar");
-  track.setAttribute("aria-label", label ?? "Progress");
+  track.setAttribute("aria-label", label);
   track.setAttribute("aria-valuemin", "0");
-  track.setAttribute("aria-valuemax", String(max));
-  track.setAttribute("aria-valuenow", String(value));
+  track.setAttribute("aria-valuemax", String(safeMax));
+  track.setAttribute("aria-valuenow", String(boundedValue));
   const bar = element("span", "ui-progress__bar");
-  bar.style.width = `${Math.min(100, Math.max(0, (value / max) * 100))}%`;
+  bar.style.width = `${percentage}%`;
   track.append(bar);
   wrapper.append(heading, track);
   return wrapper;
