@@ -5,12 +5,12 @@ describe("inventory API adapter", () => {
   it("uses household-scoped collection and item paths", async () => {
     const request = vi.fn()
       .mockResolvedValueOnce({ items: [] })
-      .mockResolvedValueOnce({ item: { id: "item/1" } });
+      .mockResolvedValueOnce({ item: { id: "item 1" } });
     const api = createInventoryApi({ request });
     await api.listItems("home 1");
     await api.getItem("home 1", "item/1");
     expect(request).toHaveBeenNthCalledWith(1, "/households/home%201/items");
-    expect(request).toHaveBeenNthCalledWith(2, "/households/home%201/items/item%2F1");
+    expect(request).toHaveBeenNthCalledWith(2, "/households/home%201/items/item%201");
   });
 
   it("sends create and update mutations with their expected methods and version", async () => {
