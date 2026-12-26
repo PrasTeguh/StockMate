@@ -115,3 +115,11 @@ The UI can be implemented and validated with mocked API responses in unit tests,
 - Full-screen Add/Edit form styling and Item Detail hero/card hierarchy are implemented, but the final browser screenshot comparison for those states, the 768px viewport, and dark theme remains outstanding.
 - Figma's bottom navigation is not wired in this task because the other destination screens are not implemented yet; this remains a known parity gap rather than a fake navigation affordance.
 - Latest code head: `32909fee0be9aee660470c32656d72330cf63fc6`. CI run #452 passed (16 test files, 81 tests, frontend syntax, Worker typecheck, D1 integration); Cloudflare Preview build completed successfully.
+
+
+### Demo fixture for account-free visual review — 2026-12-26
+- ` /__review/inventory ` now seeds six clearly labeled demo items in JavaScript memory only: Beras Premium, Minyak Goreng, Susu UHT, Telur Ayam, Sabun Cuci Piring, and Gula Pasir.
+- Fixtures are never sent to the API, written to localStorage/IndexedDB, or persisted to a server. Refresh resets them to the original fixture set.
+- The preview supports local search, status/category filters, sorting, item detail, and Add/Edit form validation. Add/Edit submission only validates and displays a no-save notice; archive is not offered in preview.
+- This fixture exists only in the explicit review route; production inventory routes continue to require authenticated household context and server data.
+- These are illustrative synthetic examples, not user or production inventory data.
