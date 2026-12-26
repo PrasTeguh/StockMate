@@ -1,6 +1,6 @@
 # Figma StockMate — Design Export
 
-This directory documents the source design export used by TASK-005.
+This directory documents the source design export used by TASK-005. Under approved PRD v3.3, these committed SVGs are the operational implementation source; the Figma file remains the upstream authoring and provenance reference.
 
 ## Source archive
 
@@ -82,4 +82,4 @@ The archive contains 62 SVG files. All 62 SVGs are also extracted as individual 
 
 ## Product alignment notes
 
-The Figma export is a visual reference, not authority to override approved PRD v3.2 decisions. In particular, screens or components named Subscription & Premium, Analytics, Smart Replenishment, Household Management, or Offline State must be reconciled with the approved roadmap and product constraints before implementation. The app remains login-required, online-first, and has no paid tiers, paywall, or usage limits.
+The Figma export is a visual reference, not authority to override approved PRD v3.3 decisions. In particular, screens or components named Subscription & Premium, Analytics, Smart Replenishment, Household Management, or Offline State must be reconciled with the approved roadmap and product constraints before implementation. The app remains login-required, online-first, and has no paid tiers, paywall, or usage limits.
