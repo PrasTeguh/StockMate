@@ -18,6 +18,9 @@ describe("inventory validation", () => {
     expect(validateInventoryItem({ name: "A", quantity: "0", unitLabel: "pcs", minimumStock: "0" }).valid).toBe(true);
     expect(toInventoryPayload({ name: "A", quantity: "0", unitLabel: "pcs" }).minimumStock).toBeNull();
   });
+  it("rejects impossible calendar dates", () => {
+    expect(validateInventoryItem({ name: "A", quantity: "1", unitLabel: "pcs", expiryDate: "2026-02-30" }).valid).toBe(false);
+  });
   it("validates IDR whole rupiah and manual barcode", () => {
     expect(validateInventoryItem({ name: "A", quantity: "1", unitLabel: "pcs", purchasePriceIdr: "12500", barcode: "12345678" }).valid).toBe(true);
     expect(validateInventoryItem({ name: "A", quantity: "1", unitLabel: "pcs", purchasePriceIdr: "1.5", barcode: "abc" }).valid).toBe(false);
