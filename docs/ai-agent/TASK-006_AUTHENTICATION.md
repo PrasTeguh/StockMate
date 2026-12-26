@@ -99,7 +99,7 @@ The current Worker returns JSON 404 for unimplemented API routes. That is an exp
 - The preview Worker is separate from production Worker `stockmate`; it does not bind to or access production D1. It is intended for visual/UI review only.
 - Authentication API routes are not implemented in this preview. Login/registration submissions should show the expected recoverable API error; this preview must not be used to test real account creation or sign-in.
 - Cloudflare build completed successfully on 2026-12-26 (build `4334103c-8cfa-4f70-8c3e-fbe4694fd685`). Future commits on the branch are configured to redeploy this preview Worker.
-- A browser check found the deployed dark-theme primary CTA still using the light-theme color. The CSS correctly references semantic tokens; the likely cause is the unchanged Service Worker cache key retaining an older stylesheet. The app-shell cache was versioned to `stockmate-shell-v2` to force a fresh static asset cache. Recheck both themes after deployment before closing this finding.
+- Browser theme verification at 390 × 844 px confirmed the primary CTA uses the light semantic token in light mode and the dark semantic token `#b7e3c9` in dark mode after the 160 ms CSS transition settles. The first immediate sample was captured before the transition completed; no design-token or cache defect was present. The speculative Service Worker cache-version bump was reverted.
 
 ## 10. Definition of done
 
