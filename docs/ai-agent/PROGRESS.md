@@ -27,7 +27,10 @@
 
 - Created branch `task-006/authentication` from current `main`.
 - Added [TASK-006 scope and acceptance criteria](./TASK-006_AUTHENTICATION.md).
-- Scope covers responsive Login and Registration screens, accessible form validation/states, and a centralized same-origin Better Auth frontend client contract.
+- Implemented responsive Login and Registration route screens, accessible form validation/pending/error states, password visibility controls, and a centralized same-origin Better Auth frontend client contract.
+- Added unit coverage for email/password validation, registration confirmation behavior, request paths/credentials, server/network errors, and safe error-message mapping.
+- Updated Service Worker static app-shell list to include the new authentication ES modules; API/auth responses remain excluded from caching.
+- First CI attempt exposed an over-escaped email-validation regex; corrected it. The subsequent run for commit `9810b299` passed full CI, including syntax, typecheck, and 55 tests. Newer error-sanitization changes are under CI validation.
 - Mandatory email verification and no auto-sign-in after registration are explicit requirements.
 - Guest access, social login, unsupported password-reset UX, fake sessions, local credential persistence, and offline auth/API caching are excluded.
 - Backend Worker handler, D1 runtime wiring, email delivery provider, production secrets, and deployment remain separate integration work; the frontend must not claim auth works until that integration exists.
@@ -35,10 +38,9 @@
 ## Next Actions
 
 1. Inspect the Login/Registration SVGs and shared Figma component/token references while implementing semantic responsive screens.
-2. Implement the centralized authentication client and screen state handling without fabricating API success.
-3. Add automated tests for validation, request construction, error mapping, and state transitions.
-4. Run CI/typecheck and perform visual/accessibility review at the 390 px reference viewport plus responsive breakpoints.
-5. Open a PR for owner review. Do not merge or lock TASK-006 without explicit approval.
+2. Complete final CI validation for the latest error-sanitization changes.
+3. Perform browser visual/accessibility review at the 390 px reference viewport plus responsive breakpoints and refine any differences from the SVG references.
+4. Open a PR for owner review. Do not merge or lock TASK-006 without explicit approval.
 
 ## Scope Guardrails
 
