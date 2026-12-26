@@ -11,7 +11,7 @@
 - **TASK-003 — Database Planning:** DONE / LOCKED; PR #1 merged.
 - **TASK-004 — GitHub Repository Setup:** DONE / LOCKED; PR #2 merged.
 - **PRD v3.2:** Approved and merged to `main` via PR #3.
-- **TASK-005 — Frontend Foundation & UI Design System:** IN PROGRESS on `task-005/frontend-foundation`; see [TASK-005](./TASK-005_FRONTEND_FOUNDATION.md).
+- **TASK-005 — Frontend Foundation & UI Design System:** IMPLEMENTATION COMPLETE; owner visual review and PR approval pending on `task-005/frontend-foundation`; see [TASK-005](./TASK-005_FRONTEND_FOUNDATION.md).
 - **Production Cloudflare resources/deployment:** Not created.
 
 ## TASK-005 Checkpoint — 2026-12-26
@@ -20,7 +20,7 @@
 - Added PWA document/manifest/Service Worker, frontend bootstrap/router/theme modules, and accessible base DOM primitives.
 - Added a task record with acceptance criteria and explicit design-source traceability.
 - GitHub Actions CI runs [51871276636](https://github.com/PrasTeguh/StockMate/actions/runs/51871276636) (PR) and [51871274400](https://github.com/PrasTeguh/StockMate/actions/runs/51871274400) (push) passed after the latest component/token changes: SQLite integrity, ordered local D1 migrations, frontend JavaScript syntax, Worker typecheck, and unit/workerd tests.
-- The supplied SVG export was inspected directly: light/dark semantic colors, typography, spacing/radius/touch-target scales, and the component-library reference were reviewed. The verified foundation tokens are applied in CSS; the component primitives were expanded against the exported library. Frame-by-frame screen parity and screenshot comparison remain open. Figma MCP frame-specific inspection is still limited, but the checked-in SVG export provides the design reference.
+- The supplied SVG export was inspected directly: light/dark semantic colors, typography, spacing/radius/touch-target scales, and the component-library reference were reviewed. The verified foundation tokens are applied in CSS; component primitives now include accessible checkbox/switch controls, dividers, validated select fields, and bounded progress indicators. Theme behavior supports explicit light/dark and live OS-driven system preference.\n- Added automated theme preference tests. Screen-specific visual parity and screenshot comparison are deferred to screen-level tasks because production screens are outside TASK-005 approved scope; no sample inventory records or unauthorized product flows were introduced.
 - Changes are isolated on `task-005/frontend-foundation`; nothing has been merged to `main`.
 
 ## Prior Completed Work
