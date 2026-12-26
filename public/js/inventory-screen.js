@@ -54,7 +54,10 @@ function openDialog(root, title, item, onSubmit, onDelete, referenceData = {}) {
   const form = $("form", "inventory-form");
   form.method = "dialog";
   const header = $("div", "inventory-dialog__header");
-  header.append($("h2", "ui-card__title", title));
+  const heading = $("h2", "ui-card__title", title);
+  heading.id = "inventory-dialog-title";
+  dialog.setAttribute("aria-labelledby", heading.id);
+  header.append(heading);
   const close = createButton({ label: "Tutup", variant: "soft" });
   close.addEventListener("click", () => dialog.close());
   header.append(close);
@@ -78,6 +81,11 @@ function openDialog(root, title, item, onSubmit, onDelete, referenceData = {}) {
     input.type = type === "textarea" ? "text" : type;
     input.required = required;
     input.placeholder = placeholder;
+    if (name === "name") input.maxLength = 120;
+    if (name === "unitLabel") input.maxLength = 24;
+    if (name === "barcode") input.maxLength = 14;
+    if (name === "quantity" || name === "minimumStock") input.maxLength = 40;
+    if (name === "purchasePriceIdr") { input.min = "0"; input.step = "1"; }
     if (name === "quantity" || name === "minimumStock") input.inputMode = "decimal";
     input.value = item ? String(item[name] ?? "") : "";
     if (type === "textarea") input.rows = 3;
@@ -127,9 +135,29 @@ function openDialog(root, title, item, onSubmit, onDelete, referenceData = {}) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const result = validateInventoryItem(Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, input.value])));
-    for (const [key, input] of Object.entries(inputs)) input.setAttribute("aria-invalid", String(Boolean(result.errors[key])));
+    for (const [key, input] of Object.entries(inputs)) {
+      const invalid = Boolean(result.errors[key]);
+      input.setAttribute("aria-invalid", String(invalid));
+      if (invalid) {
+        const errorId = `inventory-${key}-error`;
+        input.setAttribute("aria-describedby", errorId);
+        let fieldError = form.querySelector(`#${errorId}`);
+        if (!fieldError) {
+          fieldError = $("span", "ui-field__error");
+          fieldError.id = errorId;
+          input.closest(".ui-field")?.append(fieldError);
+        }
+        fieldError.textContent = result.errors[key];
+      } else {
+        input.removeAttribute("aria-describedby");
+        form.querySelector(`#inventory-${key}-error`)?.remove();
+      }
+    }
     errors.textContent = Object.values(result.errors).join(" ");
-    if (!result.valid) return;
+    if (!result.valid) {
+      inputs[Object.keys(result.errors)[0]]?.focus();
+      return;
+    }
     save.disabled = true;
     save.textContent = "Menyimpan…";
     try { await onSubmit(toInventoryPayload(result.value)); dialog.close(); }
@@ -141,7 +169,7 @@ function openDialog(root, title, item, onSubmit, onDelete, referenceData = {}) {
   dialog.showModal();
 }
 
-export function renderInventoryScreen({ householdId, itemId } = {}) {
+export function renderInventoryScreen({ householdId, itemId, navigate } = {}) {
   const page = $("main", "inventory-page");
   const header = $("header", "inventory-header");
   const heading = $("div");
@@ -216,12 +244,12 @@ export function renderInventoryScreen({ householdId, itemId } = {}) {
       list.append(messagePanel(currentItems.length ? "Tidak Ada Hasil" : "Belum Ada Barang", currentItems.length ? "Coba ubah kata kunci atau filter." : "Barang akan muncul setelah ditambahkan ke inventaris."));
       return;
     }
-    for (const item of visible) list.append(itemCard(item, () => { selectedItem = item; showDetail(item); }));
+    for (const item of visible) list.append(itemCard(item, () => { selectedItem = item; if (navigate) navigate(`/inventory/${encodeURIComponent(item.id)}`); else showDetail(item); }));
   }
   function showDetail(item) {
     const panel = $("section", "inventory-detail");
     const back = createButton({ label: "Kembali ke Inventaris", variant: "soft" });
-    back.addEventListener("click", () => { selectedItem = null; renderList(); });
+    back.addEventListener("click", () => { selectedItem = null; if (navigate) navigate("/inventory"); else renderList(); });
     panel.append(back, $("h2", "inventory-detail__title", item.name), createBadge(statusText[getStockState(item)], statusTone[getStockState(item)]));
     const rows = [
       ["Jumlah Stok", formatQuantity(item.quantity, item.unitLabel)],
@@ -245,7 +273,7 @@ export function renderInventoryScreen({ householdId, itemId } = {}) {
       await apiRequest(`/households/${encodeURIComponent(householdId)}/items/${encodeURIComponent(item.id)}`, { method: "DELETE" });
       await load();
       selectedItem = null;
-      renderList();
+      if (navigate) navigate("/inventory"); else renderList();
     }, getReferenceData()));
     actions.append(edit);
     panel.append(actions);
