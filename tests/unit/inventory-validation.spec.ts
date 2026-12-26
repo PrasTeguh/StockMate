@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareDecimalStrings, filterAndSortItems, formatQuantity, getStockState, toInventoryPayload, validateInventoryItem } from "../../public/js/inventory-validation.js";
+import { compareDecimalStrings, filterAndSortItems, formatQuantity, getInventoryCategories, getStockState, toInventoryPayload, validateInventoryItem } from "../../public/js/inventory-validation.js";
 
 describe("inventory validation", () => {
   it("accepts required fields and up to six decimal places", () => {
@@ -58,5 +58,18 @@ describe("inventory presentation helpers", () => {
   it("formats decimal strings without floating-point arithmetic", () => {
     expect(formatQuantity("1.500000", "kg")).toBe("1,5 kg");
     expect(formatQuantity("12345.250000", "pcs")).toBe("12.345,25 pcs");
+  });
+});
+
+describe("inventory category options", () => {
+  it("returns unique localized category names for populated preview and server data", () => {
+    const items = [
+      { categoryName: "Bahan Pokok" },
+      { category: { name: "Minuman" } },
+      { categoryName: "Bahan Pokok" },
+      { categoryName: "" },
+      {}
+    ];
+    expect(getInventoryCategories(items)).toEqual(["Bahan Pokok", "Minuman"]);
   });
 });
