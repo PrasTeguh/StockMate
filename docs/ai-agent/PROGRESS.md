@@ -79,3 +79,14 @@
 - Service Worker cache is restricted to app shell/static assets; never cache auth/API responses or queue writes.
 - All product features remain free and unlimited; security rate limits are not product usage caps.
 - Never commit secrets or store passwords/session tokens in browser storage.
+
+
+## TASK-008 final review checkpoint — 2026-12-26
+
+- Added `getInventoryCategories()` so populated review fixtures and server responses share unique, locale-sorted category options. The review route now populates its category filter instead of showing only “Semua Kategori”.
+- Set the inventory form to `noValidate` while retaining native `required` attributes, so the submit handler can display field-level validation messages and focus the first invalid field.
+- Added narrow-viewport CSS constraints for inventory rows, status badges, quantities, and heading layout after the 320×844 dark screenshot exposed clipped right-side content.
+- CI run #474 passed for head `3f938765af88f4be24e7c78f038ec385147713f1`: 16 test files, 82 tests; SQLite integrity, D1 migrations, frontend syntax, Worker typecheck, and D1/workerd integration all passed.
+- Browser screenshot evidence: populated list inspected at 390×844 light theme; 320×844 dark theme revealed the narrow-width clipping that prompted the CSS fix. Cloudflare Browser Rendering subsequently rate-limited further screenshot/script calls (retry window reported 50,851 seconds), so post-fix 320px, 768px, detail, Add/Edit, and keyboard/focus browser checks are not claimed as passed.
+- Latest available Cloudflare Preview for this branch checkpoint: https://47de259b-stockmate.prasteguh909.workers.dev/__review/inventory (public, synthetic in-memory data only).
+- PR #7 remains open and unmerged. PRD v3.3 allows controlled mocks/contracts for TASK-302; production CRUD integration is deferred until authentication/household context and TASK-501 Inventory API exist. Owner visual acceptance and merge approval remain outstanding.
