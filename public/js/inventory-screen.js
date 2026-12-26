@@ -1,5 +1,5 @@
 import { apiRequest } from "./api-client.js";
-import { createButton, createBadge, createIcon, createSearchBar } from "./components.js";
+import { createButton, createBadge, createSearchBar } from "./components.js";
 import { filterAndSortItems, formatQuantity, getStockState, toInventoryPayload, validateInventoryItem } from "./inventory-validation.js";
 
 const $ = (tag, className, text) => {
@@ -16,9 +16,6 @@ function messagePanel(title, message, action) {
   panel.append($("h2", "ui-card__title", title), $("p", "ui-card__description", message));
   if (action) panel.append(action);
   return panel;
-}
-function itemValue(item, key, fallback = "") {
-  return item?.[key] ?? fallback;
 }
 function normalizeItem(item) {
   return {
