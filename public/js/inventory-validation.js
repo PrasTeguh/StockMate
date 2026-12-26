@@ -56,7 +56,12 @@ export function validateInventoryItem(input) {
 
 export function formatQuantity(value, unit = "") {
   const raw = String(value ?? "0");
-  const normalized = raw.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+  const [whole = "0", rawFraction = ""] = raw.split(".");
+  const fraction = rawFraction.replace(/0+$/, "");
+  const groupedWhole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const decimalSeparator = new Intl.NumberFormat("id-ID").formatToParts(1.1)
+    .find((part) => part.type === "decimal")?.value ?? ",";
+  const normalized = fraction ? `${groupedWhole}${decimalSeparator}${fraction}` : groupedWhole;
   return unit ? `${normalized} ${unit}` : normalized;
 }
 
