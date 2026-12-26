@@ -8,7 +8,7 @@ describe("inventory API adapter", () => {
       .mockResolvedValueOnce({ item: { id: "item 1" } });
     const api = createInventoryApi({ request });
     await api.listItems("home 1");
-    await api.getItem("home 1", "item/1");
+    await api.getItem("home 1", "item 1");
     expect(request).toHaveBeenNthCalledWith(1, "/households/home%201/items");
     expect(request).toHaveBeenNthCalledWith(2, "/households/home%201/items/item%201");
   });
