@@ -1,6 +1,6 @@
 # TASK-006 — Authentication Screens (Login & Registration)
 
-**Status:** IN PROGRESS — user-approved visual review; responsive and basic keyboard browser checks recorded; screen-reader verification and final PR review pending.  
+**Status:** IN PROGRESS — user-approved visual review; responsive, light/dark theme, and basic keyboard browser checks recorded; screen-reader verification and final PR review pending.  
 **Approved start:** 2026-12-26  
 **Canonical PRD:** [PRD v3.3](../PRD_STOCKMATE.md)  
 **Architecture baseline:** [ARCHITECTURE.md](./ARCHITECTURE.md) — Better Auth + D1 selected; Worker integration and delivery-provider decisions are separate follow-up work.  
