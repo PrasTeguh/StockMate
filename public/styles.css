@@ -1,58 +1,119 @@
 :root {
   color-scheme: light;
-  /* Semantic token contract. Replace provisional values with verified Figma variables. */
-  --color-canvas: #f7f8fa;
+  /* Figma StockMate Color Tokens — verified from the supplied SVG export. */
+  --color-canvas: #f5f6f1;
   --color-surface: #ffffff;
-  --color-text: #20242b;
-  --color-text-muted: #626b78;
-  --color-border: #e1e5eb;
-  --color-primary: #344054;
+  --color-text: #182d27;
+  --color-text-muted: #53685f;
+  --color-border: #dce5da;
+  --color-primary: #22594a;
   --color-on-primary: #ffffff;
-  --color-focus: #2563eb;
-  --color-success: #16794b;
-  --color-warning: #9a6700;
-  --color-danger: #b42318;
-  --radius-control: 0.75rem;
-  --radius-card: 1rem;
+  --color-focus: #22594a;
+  --color-success: #22594a;
+  --color-warning: #784b00;
+  --color-danger: #a22c27;
+  --color-info: #28566c;
+  --color-tint: #e5efe5;
+  --color-lime: #dcf6a6;
+  --color-pine: #133b31;
+  --color-cream: #f2f7e9;
+  --color-warning-bg: #fff1d8;
+  --color-danger-bg: #fce9e5;
+  --color-info-bg: #e5eef5;
+
+  /* Figma spacing scale (px). */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-sheet: 1.25rem;
+  --radius-pill: 999px;
+  --size-icon: 1.25rem;
+  --size-touch-target: 3rem;
+  --size-floating-action: 3.5rem;
+  --content-max: 35rem;
+
+  /* Figma typography specimens use Inter. System fallbacks avoid a runtime font dependency. */
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --type-display-size: 2rem;
+  --type-display-line: 2.375rem;
+  --type-title-size: 1.75rem;
+  --type-title-line: 2.125rem;
+  --type-section-size: 1.25rem;
+  --type-section-line: 1.625rem;
+  --type-body-size: 0.9375rem;
+  --type-body-line: 1.375rem;
+  --type-label-size: 0.8125rem;
+  --type-label-line: 1.125rem;
+  --type-caption-size: 0.6875rem;
+  --type-caption-line: 1rem;
+
+  font-family: var(--font-sans);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: #171a20;
-  --color-surface: #20252d;
-  --color-text: #f2f4f7;
-  --color-text-muted: #aab2bf;
-  --color-border: #353d49;
-  --color-primary: #d0d5dd;
-  --color-on-primary: #20242b;
-  --color-focus: #84adff;
-  --color-success: #75d6a4;
-  --color-warning: #f5c451;
-  --color-danger: #fda29b;
+  /* Figma Dark Theme semantic pairs. */
+  --color-canvas: #101c18;
+  --color-surface: #192923;
+  --color-text: #ebf3eb;
+  --color-text-muted: #aac0b4;
+  --color-border: #344940;
+  --color-primary: #b7e3c9;
+  --color-on-primary: #123a2e;
+  --color-focus: #b7e3c9;
+  --color-success: #b7e3c9;
+  --color-warning: #ffd58d;
+  --color-danger: #ffb9af;
+  --color-info: #b1d8ea;
+  --color-tint: #233c32;
+  --color-lime: #dcf6a6;
+  --color-pine: #133b31;
+  --color-cream: #f2f7e9;
+  --color-warning-bg: #4c3720;
+  --color-danger-bg: #4b2928;
+  --color-info-bg: #223847;
 }
 * { box-sizing: border-box; }
 html { min-width: 320px; min-height: 100%; background: var(--color-canvas); }
-body { margin: 0; min-height: 100vh; background: var(--color-canvas); color: var(--color-text); }
+body { margin: 0; min-height: 100vh; background: var(--color-canvas); color: var(--color-text); font-size: var(--type-body-size); line-height: var(--type-body-line); }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .55; }
 :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
-.app-root { min-height: 100vh; padding: max(var(--space-6), env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right)) max(var(--space-6), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left)); }
+.app-root {
+  width: 100%;
+  max-width: var(--content-max);
+  min-height: 100vh;
+  margin-inline: auto;
+  padding: max(var(--space-6), env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right)) max(var(--space-6), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
+}
 .app-loading, .page-placeholder { max-width: 42rem; margin: 12vh auto 0; }
 .text-muted { color: var(--color-text-muted); }
 .ui-card { padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
-.ui-button { min-height: 44px; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text); }
+.ui-button { min-height: var(--size-touch-target); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text); }
 .ui-button--primary { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }
-.ui-badge { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--space-2); border-radius: 999px; background: var(--color-canvas); color: var(--color-text-muted); font-size: .8125rem; }
-.ui-field { display: grid; gap: var(--space-2); color: var(--color-text); }
-.ui-input { width: 100%; min-height: 44px; padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text); }
-@media (min-width: 48rem) { .app-root { padding-inline: var(--space-8); } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+.ui-badge { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--color-tint); color: var(--color-text-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+.ui-field { display: grid; gap: var(--space-2); color: var(--color-text); font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: 600; }
+.ui-input { width: 100%; min-height: var(--size-touch-target); padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text); font-size: var(--type-body-size); }
+@media (max-width: 359px) {
+  .app-root { padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+}
+@media (min-width: 360px) and (max-width: 599px) {
+  .app-root { padding-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right)); }
+}
+@media (min-width: 600px) {
+  .app-root { padding-inline: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
