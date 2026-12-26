@@ -228,7 +228,7 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
   const allCategories = $("option", "", "Semua Kategori"); allCategories.value = "all"; categorySelect.append(allCategories);
   categorySelect.addEventListener("change", () => { category = categorySelect.value; renderList(); });
   const advancedFilters = $("details", "inventory-advanced-filters");
-  const advancedSummary = $("summary", "", "•••");
+  const advancedSummary = $("summary", "", "⋯");
   advancedSummary.setAttribute("aria-label", "Filter kategori dan pengurutan");
   advancedFilters.append(advancedSummary);
   const advancedFields = $("div", "inventory-advanced-fields");
