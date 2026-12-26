@@ -20,7 +20,7 @@
 - Added PWA document/manifest/Service Worker, frontend bootstrap/router/theme modules, and accessible base DOM primitives.
 - Added a task record with acceptance criteria and explicit design-source traceability.
 - GitHub Actions CI run [51866608631](https://github.com/PrasTeguh/StockMate/actions/runs/51866608631) passed: SQLite integrity, ordered local D1 migrations, frontend JavaScript syntax, Worker typecheck, and unit/workerd tests.
-- Figma frame/token inspection is blocked by the Figma Starter-plan MCP call limit. The initial design-context request returned a no-selection error; no visual tokens or component variants are claimed as verified. Visual parity and exact Figma mapping remain open.
+- The supplied SVG export was inspected directly: light/dark semantic colors, typography, spacing/radius/touch-target scales, and the component-library reference were reviewed. The verified foundation tokens are applied in CSS; the component primitives were expanded against the exported library. Frame-by-frame screen parity and screenshot comparison remain open. Figma MCP frame-specific inspection is still limited, but the checked-in SVG export provides the design reference.
 - Changes are isolated on `task-005/frontend-foundation`; nothing has been merged to `main`.
 
 ## Prior Completed Work
@@ -34,8 +34,8 @@
 
 ## Next Actions
 
-1. Complete Figma frame/token inspection when MCP access is available, then align tokens and component variants to the exact design.
-2. Run CI and local runtime checks; fix any regressions.
+1. Complete frame-by-frame screen comparison and close remaining component-library parity gaps using the checked-in SVG references.
+2. Run CI and runtime checks on the latest component/token commits; resolve the pending GitHub Actions approval/check state and fix any regressions.
 3. Submit TASK-005 for owner review. Do not merge before explicit approval.
 
 ## Scope Guardrails
