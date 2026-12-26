@@ -33,7 +33,7 @@ describe("authenticated API data access layer", () => {
   });
 
   it("accepts Headers instances and tuple-array HeadersInit values", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(json({ data: [] }));
+    const fetchMock = vi.fn().mockImplementation(() => json({ data: [] }));
     const headers = new Headers([["X-Client", "web"]]);
     await apiRequest("/items", { headers, fetchImpl: fetchMock });
     expect(fetchMock.mock.calls[0][1].headers.get("Accept")).toBe("application/json");
