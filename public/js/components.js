@@ -1,4 +1,5 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
+let generatedFieldId = 0;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -86,7 +87,8 @@ export function createBadge(label, tone = "neutral") {
   return element("span", `ui-badge ui-badge--${tone}`, label ?? "");
 }
 
-export function createField({ label, name, type = "text", required = false, autocomplete, placeholder, value, help, error, disabled = false } = {}) {
+export function createField({ id, label, name, type = "text", required = false, autocomplete, placeholder, value, help, error, disabled = false } = {}) {
+  const fieldId = id ?? `stockmate-field-${++generatedFieldId}`;
   const wrapper = element("label", "ui-field");
   const caption = element("span", "ui-field__label", label ?? "");
   if (required) caption.append(element("span", "ui-field__required", " *"));
@@ -106,12 +108,12 @@ export function createField({ label, name, type = "text", required = false, auto
   wrapper.append(input);
   if (help) {
     const helpNode = element("span", "ui-field__help", help);
-    helpNode.id = `${input.name || "field"}-help`;
+    helpNode.id = `${fieldId}-help`;
     wrapper.append(helpNode);
   }
   if (error) {
     const errorNode = element("span", "ui-field__error", error);
-    errorNode.id = `${input.name || "field"}-error`;
+    errorNode.id = `${fieldId}-error`;
     wrapper.append(errorNode);
     input.setAttribute("aria-invalid", "true");
   }
@@ -135,13 +137,29 @@ export function createSearchBar({ placeholder = "Cari item", value = "", onInput
   return { element: wrapper, input };
 }
 
-export function createSelectField({ label, name, options = [], value, required = false, disabled = false } = {}) {
+export function createSelectField({ id, label, name, options = [], value, placeholder, required = false, disabled = false, help, error } = {}) {
+  const fieldId = id ?? `stockmate-select-${++generatedFieldId}`;
   const wrapper = element("label", "ui-field");
-  wrapper.append(element("span", "ui-field__label", label ?? ""));
-  const select = element("select", "ui-input");
+  const caption = element("span", "ui-field__label", label ?? "");
+  if (required) caption.append(element("span", "ui-field__required", " *"));
+  wrapper.append(caption);
+  const select = element("select", `ui-input${error ? " is-invalid" : ""}`);
+  select.id = fieldId;
   select.name = name ?? "";
   select.required = Boolean(required);
   select.disabled = Boolean(disabled);
+  const describedBy = [];
+  if (help) describedBy.push(`${fieldId}-help`);
+  if (error) describedBy.push(`${fieldId}-error`);
+  if (describedBy.length) select.setAttribute("aria-describedby", describedBy.join(" "));
+  if (error) select.setAttribute("aria-invalid", "true");
+  if (placeholder) {
+    const prompt = element("option", "", placeholder);
+    prompt.value = "";
+    prompt.disabled = Boolean(required);
+    prompt.selected = value === undefined || value === "";
+    select.append(prompt);
+  }
   for (const option of options) {
     const item = element("option", "", option.label ?? option.value);
     item.value = option.value ?? "";
@@ -149,6 +167,16 @@ export function createSelectField({ label, name, options = [], value, required =
     select.append(item);
   }
   wrapper.append(select);
+  if (help) {
+    const helpNode = element("span", "ui-field__help", help);
+    helpNode.id = `${fieldId}-help`;
+    wrapper.append(helpNode);
+  }
+  if (error) {
+    const errorNode = element("span", "ui-field__error", error);
+    errorNode.id = `${fieldId}-error`;
+    wrapper.append(errorNode);
+  }
   return { element: wrapper, select };
 }
 
