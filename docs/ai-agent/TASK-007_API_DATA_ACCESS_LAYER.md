@@ -1,6 +1,6 @@
 # TASK-007 — API Data Access Layer (PRD TASK-301)
 
-**Status:** IMPLEMENTATION COMPLETE — review findings fixed; regression tests and CI passing; awaiting final PR review and owner merge confirmation.  
+**Status:** DONE / LOCKED — merged to `main` via PR #6 (squash commit `1ffb6181cb73988535ab2bd6b116d774c437207d`).  
 **Execution task:** TASK-007 (sequential project tracking)  
 **Canonical PRD mapping:** Phase 3 / TASK-301 — API Data Access Layer  
 **Dependency:** TASK-006 merged to main via PR #5; TASK-002 API conventions and TASK-003 data model are available.  
@@ -47,7 +47,7 @@ Create a reusable, authenticated same-origin JSON API client for future MVP scre
 | A7 | GET/HEAD may be marked retryable; mutations are not automatically retried | Unit test |
 | A8 | Unsafe API paths are rejected, including literal/encoded traversal and encoded separators | Unit test |
 | A9 | No local response persistence or Service Worker API caching | Source review |
-| A10 | CI, typecheck, and unit tests pass | GitHub Actions run #336 passed for commit `4ae237c0e00061f75d2dafa2cd9e81e0b7b062bb`; rerun required after final hardening commit |
+| A10 | CI, typecheck, and unit tests pass | GitHub Actions run #343 passed for final PR head `f7544f15853b3a741b20bd70c0ca61b758e8491f` |
 
 ## 6. Design and architecture constraints
 - Vanilla JavaScript ES Modules only.
@@ -58,4 +58,4 @@ Create a reusable, authenticated same-origin JSON API client for future MVP scre
 - The current Worker returns JSON 404 for unimplemented API routes. This is an expected boundary; UI must not represent it as successful product functionality.
 
 ## 7. Definition of done
-Implementation, tests, code review, acceptance evidence, and progress documentation must be complete. PR must pass CI and be merged only after owner approval.
+Implementation, regression tests, follow-up code review, acceptance evidence, and progress documentation are complete. PR #6 passed CI run #343 and was merged to `main`; TASK-007 is locked.
