@@ -10,7 +10,11 @@ const root = document.querySelector("#app");
 function render(route) {
   if (!root) return;
   const path = window.location.pathname;
-  if (path === "/__review/inventory") {\n    root.replaceChildren(renderInventoryScreen({ householdId: null, itemId: null, navigate, previewMode: true }));\n    return;\n  }\n  if (path === "/login" || path === "/register") {
+  if (path === "/__review/inventory") {
+    root.replaceChildren(renderInventoryScreen({ householdId: null, itemId: null, navigate, previewMode: true }));
+    return;
+  }
+  if (path === "/login" || path === "/register") {
     root.replaceChildren(renderAuthScreen({ ...route, path }, { navigate }));
     return;
   }
