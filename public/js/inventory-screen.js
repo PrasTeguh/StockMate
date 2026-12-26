@@ -167,18 +167,17 @@ export function renderInventoryScreen({ householdId, itemId, navigate, previewMo
   const page = $("main", "inventory-page");
   const header = $("header", "inventory-header");
   const heading = $("div");
-  heading.append($("p", "inventory-eyebrow", "STOCKMATE"), $("h1", "inventory-title", itemId ? "Detail Barang" : "Inventaris Saya"));
+  heading.append($("p", "inventory-eyebrow", previewMode ? "STOCKMATE · VISUAL REVIEW" : "STOCKMATE"), $("h1", "inventory-title", itemId ? "Detail Barang" : "Inventaris Saya"));
   header.append(heading);
-  const refresh = createButton({ label: "Muat Ulang", variant: "soft" });
+  const refresh = createButton({ label: "↻", variant: "soft" });
+  refresh.setAttribute("aria-label", "Muat Ulang");
+  refresh.classList.add("inventory-refresh");
   header.append(refresh);
   page.append(header);
 
   if (!householdId && !previewMode) {
     page.append(messagePanel("Inventaris Belum Terhubung", "Data inventaris akan tampil setelah sesi login dan konteks rumah tangga tersedia. Tidak ada data contoh yang ditampilkan."));
     return page;
-  }
-  if (previewMode) {
-    page.append(messagePanel("Mode Visual Review", "Pratinjau UI tanpa akun. Tidak ada data contoh, permintaan API, atau penyimpanan yang digunakan."));
   }
 
   const content = $("section", "inventory-content");
