@@ -11,7 +11,7 @@
 - **TASK-003 — Database Planning:** DONE / LOCKED; PR #1 merged.
 - **TASK-004 — GitHub Repository Setup:** DONE / LOCKED; PR #2 merged.
 - **TASK-005 — Frontend Foundation & UI Design System:** DONE / LOCKED; PR #4 merged to `main` (merge commit `a06f2ededd3075a62401189606a20ca0c0cb37bc`).
-- **TASK-006 — Authentication Screens (Login & Registration):** IN PROGRESS on `task-006/authentication`; screens, client adapter, validation, tests, user-approved visual review, and static accessibility/responsive refinements implemented; latest CI run #290 passed; manual keyboard/screen-reader checks pending.
+- **TASK-006 — Authentication Screens (Login & Registration):** IN PROGRESS on `task-006/authentication`; screens, client adapter, validation, tests, user-approved visual review, responsive browser checks, and basic keyboard traversal verified; screen-reader review and final theme recheck pending.
 - **Production authentication runtime:** Not implemented. Better Auth + D1 is the selected architecture; Worker handler, email delivery provider, production secrets, and deployment remain separate work.
 - **Cloudflare preview:** dedicated `stockmate-preview` Worker is deployed from TASK-006 branch for visual review; it has no D1 binding and does not touch production resources. Auth API is intentionally not implemented in this preview.
 
@@ -31,15 +31,16 @@
 - Refined auth layout against the repository's 390×844 Figma SVG frames: removed the generic outer card treatment, aligned the 43 px brand mark, 49 px inputs, field rhythm, and 52 px primary CTA, while retaining shared light/dark semantic tokens. The owner reviewed the deployed Login and Registration pages and confirmed the appearance is appropriate; no automated screenshot diff was available.
 - Added unit coverage for email/password validation, registration confirmation behavior, request paths/credentials, server/network errors, and safe error-message mapping.
 - Updated Service Worker static app-shell list to include the new authentication ES modules; API/auth responses remain excluded from caching.
-- First CI attempt exposed an over-escaped email-validation regex; corrected it. Latest CI run #290 passed after accessibility/CSS refinements: SQLite integrity, D1 migrations, JS syntax, TypeScript checks, and unit/Cloudflare D1 workerd integration tests.
+- First CI attempt exposed an over-escaped email-validation regex; corrected it. Latest previously verified CI run #294 passed: SQLite integrity, D1 migrations, JS syntax, TypeScript checks, and unit/Cloudflare D1 workerd integration tests.
+- Browser verification covered Login/Registration rendering, widths 320–768 px without horizontal overflow, accessible names/labels, basic Tab traversal, focus visibility, and no console errors. A dark-theme CTA color mismatch was then observed; the shared CSS uses semantic tokens, so the Service Worker cache was bumped to `stockmate-shell-v2` to refresh potentially stale cached CSS. Theme recheck is pending redeployment.
 - Mandatory email verification and no auto-sign-in after registration are explicit requirements.
 - Guest access, social login, unsupported password-reset UX, fake sessions, local credential persistence, and offline auth/API caching are excluded.
 - Backend Worker handler, D1 runtime wiring, email delivery provider, production secrets, and deployment remain separate integration work; the frontend must not claim auth works until that integration exists.
 
 ## Next Actions
 
-1. Complete the pull-request CI run for the latest accessibility/CSS refinements.
-2. Perform manual keyboard-only and screen-reader verification; record any issues.
+1. Recheck light/dark theme colors after the preview deploy picks up the Service Worker cache-version bump.
+2. Perform a real screen-reader session (VoiceOver/TalkBack) or obtain owner confirmation to defer it.
 3. Obtain owner PR review. Do not merge or lock TASK-006 without explicit approval.
 
 ## Scope Guardrails
