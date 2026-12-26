@@ -137,7 +137,7 @@ The exported handoff is labeled **PRD 3.0** and contains visual patterns that co
 | Figma foundation tokens inspected and applied | Implemented |
 | Screen-to-component mapping and conflict decisions documented | Initial mapping documented |
 | Screen-to-component mapping for the scoped foundation | Implemented; detailed screen visuals remain owned by subsequent screen-level tasks |\n| Full screen visual parity and screenshot comparison | Deferred to screen-level tasks; TASK-005 does not implement production screens by approved scope |
-| Automated theme preference tests | Added in `tests/unit/frontend-theme.spec.ts`; latest CI result pending |\n| CI and typecheck pass after latest component/token updates | Latest CI result pending for final commit |
+| Automated theme preference tests | Added in `tests/unit/frontend-theme.spec.ts`; passed in final PR CI |\n| CI and typecheck pass after latest component/token updates | Passed — [PR run 51873482570](https://github.com/PrasTeguh/StockMate/actions/runs/51873482570) and [push run 51873485023](https://github.com/PrasTeguh/StockMate/actions/runs/51873485023) |
 | Owner review and PR merge | Pending |
 
 ## 7. Explicit exclusions
