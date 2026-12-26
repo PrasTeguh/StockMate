@@ -12,7 +12,8 @@
 - **TASK-004 — GitHub Repository Setup:** DONE / LOCKED; PR #2 merged.
 - **TASK-005 — Frontend Foundation & UI Design System:** DONE / LOCKED; PR #4 merged to `main` (merge commit `a06f2ededd3075a62401189606a20ca0c0cb37bc`).
 - **TASK-006 — Authentication Screens (Login & Registration):** DONE / LOCKED; PR #5 merged to `main` (merge commit `2a604cee43997f6f75dfc5395f24f8fc91e0d44b`); screens, client adapter, validation, tests, user-approved visual review, responsive browser checks, basic keyboard traversal, and light/dark theme colors verified. Owner explicitly waived TalkBack/VoiceOver screen-reader verification; recorded as an accepted exception.
-- **TASK-007 — API Data Access Layer (PRD TASK-301):** IN_PROGRESS; review findings addressed in branch `task-007/api-data-access-layer`; regression tests added; waiting for CI and follow-up review on PR #6.\n- **Production authentication runtime:** Not implemented. Better Auth + D1 is the selected architecture; Worker handler, email delivery provider, production secrets, and deployment remain separate work.
+- **TASK-007 — API Data Access Layer (PRD TASK-301):** IN_PROGRESS; review findings addressed in branch `task-007/api-data-access-layer`; regression tests added; waiting for CI and follow-up review on PR #6.
+- **Production authentication runtime:** Not implemented. Better Auth + D1 is the selected architecture; Worker handler, email delivery provider, production secrets, and deployment remain separate work.
 - **Cloudflare preview:** dedicated `stockmate-preview` Worker is deployed from TASK-006 branch for visual review; it has no D1 binding and does not touch production resources. Auth API is intentionally not implemented in this preview.
 
 ## TASK-005 Completion Checkpoint — 2026-12-26
