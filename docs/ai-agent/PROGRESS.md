@@ -12,7 +12,7 @@
 - **TASK-004 — GitHub Repository Setup:** DONE / LOCKED; PR #2 merged.
 - **TASK-005 — Frontend Foundation & UI Design System:** DONE / LOCKED; PR #4 merged to `main` (merge commit `a06f2ededd3075a62401189606a20ca0c0cb37bc`).
 - **TASK-006 — Authentication Screens (Login & Registration):** DONE / LOCKED; PR #5 merged to `main` (merge commit `2a604cee43997f6f75dfc5395f24f8fc91e0d44b`); screens, client adapter, validation, tests, user-approved visual review, responsive browser checks, basic keyboard traversal, and light/dark theme colors verified. Owner explicitly waived TalkBack/VoiceOver screen-reader verification; recorded as an accepted exception.
-- **TASK-007 — API Data Access Layer (PRD TASK-301):** IMPLEMENTATION COMPLETE; three review findings fixed, regression tests added, CI run #336 passed; final hardening commit and follow-up CI/review pending on PR #6.
+- **TASK-007 — API Data Access Layer (PRD TASK-301):** DONE / LOCKED; PR #6 merged to `main` (squash commit `1ffb6181cb73988535ab2bd6b116d774c437207d`); CI run #343 passed.
 - **Production authentication runtime:** Not implemented. Better Auth + D1 is the selected architecture; Worker handler, email delivery provider, production secrets, and deployment remain separate work.
 - **Cloudflare preview:** dedicated `stockmate-preview` Worker is deployed from TASK-006 branch for visual review; it has no D1 binding and does not touch production resources. Auth API is intentionally not implemented in this preview.
 
@@ -38,19 +38,20 @@
 - Guest access, social login, unsupported password-reset UX, fake sessions, local credential persistence, and offline auth/API caching are excluded.
 - Backend Worker handler, D1 runtime wiring, email delivery provider, production secrets, and deployment remain separate integration work; the frontend must not claim auth works until that integration exists.
 
-## TASK-007 Review-Fix Checkpoint — 2026-12-26
+## TASK-007 Completion Checkpoint — 2026-12-26
 
 - HEAD 200 responses return `null` without attempting to parse an absent response body.
 - API path validation rejects literal backslashes, encoded slash/backslash separators, literal and repeatedly percent-encoded dot traversal, and constrains the canonical URL to `/api/v1`.
 - Fetch `HeadersInit` values are normalized through `new Headers(headers)`; coverage includes `Headers` instances and tuple arrays.
 - Regression coverage includes HEAD, 204, header variants, safe error mapping, retry classification, and unsafe path inputs.
-- CI run #336 passed all jobs for its exact head commit. A final hardening pass extended path validation and added deep-encoding/backslash tests; its CI run must also pass before PR review/merge.
-- PR #6 remains Draft and unmerged pending final review and owner confirmation.
+- CI run #343 passed all jobs for final PR head `f7544f15853b3a741b20bd70c0ca61b758e8491f`, including D1 schema application, JavaScript syntax, Worker typecheck, unit tests, and Cloudflare D1 workerd integration tests.
+- Follow-up review verified all three findings were resolved. PR #6 was marked ready and merged to `main` as squash commit `1ffb6181cb73988535ab2bd6b116d774c437207d`.
+- TASK-007 is locked. Next sequential task is TASK-008, mapped to PRD TASK-302 — Inventory UI.
 
 ## Next Actions
 
 1. Confirm CI and final review for PR #6.
-2. Merge TASK-007 only after final review and owner confirmation; then begin PRD TASK-302 (Inventory UI).
+2. Begin TASK-008 (PRD TASK-302 — Inventory UI) after owner confirmation.
 
 ## Scope Guardrails
 
