@@ -14,7 +14,7 @@ function render(route) {
     root.replaceChildren(renderAuthScreen({ ...route, path }, { navigate }));
     return;
   }
-  const inventoryDetailMatch = /^\\/inventory\\/([^/]+)$/.exec(path);
+  const inventoryDetailMatch = /^\/inventory\/([^/]+)$/.exec(path);
   if (path === "/inventory" || inventoryDetailMatch) {
     let itemId = null;
     if (inventoryDetailMatch) {
