@@ -13,9 +13,9 @@
 - **TASK-005 — Frontend Foundation & UI Design System:** DONE / LOCKED; PR #4 merged to `main` (merge commit `a06f2ededd3075a62401189606a20ca0c0cb37bc`).
 - **TASK-006 — Authentication Screens (Login & Registration):** DONE / LOCKED; PR #5 merged to `main` (merge commit `2a604cee43997f6f75dfc5395f24f8fc91e0d44b`); screens, client adapter, validation, tests, user-approved visual review, responsive browser checks, basic keyboard traversal, and light/dark theme colors verified. Owner explicitly waived TalkBack/VoiceOver screen-reader verification; recorded as an accepted exception.
 - **TASK-007 — API Data Access Layer (PRD TASK-301):** DONE / LOCKED; PR #6 merged to `main` (squash commit `1ffb6181cb73988535ab2bd6b116d774c437207d`); CI run #343 passed.
-- **TASK-008 — Inventory UI (PRD TASK-302):** IN_PROGRESS; branch `task-008/inventory-ui`. Added scope/acceptance document, Vanilla JS inventory list/detail/form modules, exact decimal validation/filter helpers, household-scoped API adapter, responsive styling, history routing, Service Worker static precache, and unit tests. PR CI run #386 passed. Visual runtime checks and live CRUD remain blocked on deploying this branch to preview and implementing authenticated household context/Worker domain endpoints.
+- **TASK-008 — Inventory UI (PRD TASK-302):** IN_PROGRESS; PR #7 open on `task-008/inventory-ui`. Latest CI run #402 passed (16 test files, 81 tests). Visual review, responsive browser checks, and live CRUD remain pending.
 - **Production authentication runtime:** Not implemented. Better Auth + D1 is the selected architecture; Worker handler, email delivery provider, production secrets, and deployment remain separate work.
-- **Cloudflare preview:** dedicated `stockmate-preview` Worker is deployed from TASK-006 branch for visual review; it has no D1 binding and does not touch production resources. Auth API is intentionally not implemented in this preview.
+- **Cloudflare Preview:** Existing `stockmate-preview` deployment is older than TASK-008 and is not valid visual-review evidence. Wrangler minimum and isolated Preview configuration are prepared on the TASK-008 branch; deployment is paused because Cloudflare Access is not enabled and Preview URLs are public by default.
 
 ## TASK-005 Completion Checkpoint — 2026-12-26
 
@@ -49,18 +49,25 @@
 - Follow-up review verified all three findings were resolved. PR #6 was marked ready and merged to `main` as squash commit `1ffb6181cb73988535ab2bd6b116d774c437207d`.
 - TASK-007 is locked. Next sequential task is TASK-008, mapped to PRD TASK-302 — Inventory UI.
 
-## TASK-008 Initial Checkpoint — 2026-12-26
+## TASK-008 Checkpoint — 2026-12-26
 
 - Read PRD v3.3 TASK-302, database quantity/archive/category/location decisions, API transport contract, architecture routes, and the relevant Inventory List/Detail/Add/Edit light and dark SVG references.
 - Created `docs/ai-agent/TASK-008_INVENTORY_UI.md` with screen mapping, form contract, acceptance criteria, and integration boundaries.
-- Implemented `public/js/inventory-validation.js` and `public/js/inventory-screen.js`; wired `/inventory` and `/inventory/:itemId`, shared theme tokens, and Service Worker app-shell entries.
-- Added `tests/unit/inventory-validation.spec.ts` for validation, decimal formatting, status classification, search/filter, and sorting.
+- Implemented the inventory list/detail/form modules, exact decimal validation/filter helpers, household-scoped API adapter, responsive styling, history routing, Service Worker static precache, and unit tests.
 - No demo inventory records or browser persistence were introduced. Inventory requests use `apiRequest` and expected household-scoped `/households/:householdId/items` routes.
 - Current app does not yet expose authenticated household context and Worker domain routes; UI explicitly reports unavailable context/service rather than claiming live CRUD. This is a known dependency, not a passing end-to-end integration test.
+- PR #7 latest CI run #402 passed 81 tests across 16 test files.
+
+## Workers Preview Preparation — 2026-12-26
+
+- On `task-008/inventory-ui`, upgraded the Wrangler semver floor to `^4.135.0` and added an empty `previews` config block to keep the production D1 binding out of the Preview configuration.
+- Cloudflare confirms Worker Preview capability is enabled, but Cloudflare Access is not enabled for the account. No Preview deployment or public URL was created.
+- Before deployment, protect the workers.dev Preview hostname with Cloudflare Access or obtain explicit owner approval for public Preview exposure.
+- Existing `stockmate-preview` deployment is stale and must not be used as visual acceptance evidence.
 
 ## Next Actions
 
-1. Deploy this branch to the dedicated preview Worker or provide an equivalent browser test environment.
+1. Resolve Preview access protection/owner decision, then deploy the current TASK-008 branch to its Preview.
 2. Complete visual/responsive browser review at 320–768 px and keyboard/focus checks.
 3. Complete backend integration when authenticated household context and domain routes are delivered.
 4. Request owner approval before merging.
@@ -73,11 +80,3 @@
 - Service Worker cache is restricted to app shell/static assets; never cache auth/API responses or queue writes.
 - All product features remain free and unlimited; security rate limits are not product usage caps.
 - Never commit secrets or store passwords/session tokens in browser storage.
-
-
-## TASK-008 Verification Update — 2026-12-26
-
-- CI run #386 passed for PR head `ebcb4f1251fd7a971e291e6ecbefa1792105ecde`.
-- Code review fixes: exact decimal string comparison/sorting; dedicated household-scoped API adapter and request tests; URL/history-backed item detail navigation; accessible dialog labels, field error association, and focus handling.
-- The current Cloudflare `stockmate-preview` deployment predates this PR, so it is not valid evidence for visual verification of TASK-008. Live CRUD remains unavailable until backend routes and household context exist.
-- TASK-008 remains IN_PROGRESS pending branch preview visual/responsive review and final owner acceptance.
