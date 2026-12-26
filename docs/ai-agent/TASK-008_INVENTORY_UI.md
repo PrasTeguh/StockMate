@@ -83,5 +83,8 @@ The UI can be implemented and validated with mocked API responses in unit tests,
 - Updated project Wrangler requirement from `^4.20.0` to `^4.135.0`, the minimum version required by Cloudflare Workers Previews.
 - Added an empty `previews` block to `wrangler.jsonc`. Preview configuration therefore does not inherit the production D1 binding; do not add production database IDs or production secrets to this block.
 - Cloudflare account inspection confirmed the `stockmate` Worker has Preview capability enabled, but the account's Cloudflare Access product is not enabled. Preview URLs are public by default.
-- No new Preview was deployed and no public URL was enabled. Deployment is intentionally paused until Preview access is protected with Cloudflare Access or the owner explicitly authorizes a public workers.dev Preview URL.
+- The owner approved protecting Preview with Cloudflare Access (2026-12-26).
+- Attempted to inspect Access applications through the Cloudflare API; the account returned HTTP 403 `access.api.error.not_enabled` and explicitly requires enabling Access from the Cloudflare dashboard. This account-level activation cannot be completed through the available API integration.
+- No new Preview was deployed and no public URL was enabled. The owner must first open the Cloudflare dashboard and click **Enable Access** in the Zero Trust / Access setup. Once activated, we can create a self-hosted Access application and an allow policy for the owner's verified email address, then deploy the branch Preview.
+- Do not create a broad `Everyone` allow policy or expose the preview publicly as a workaround.
 - PR #7 remains open and unmerged. The latest CI/review status does not establish runtime visual acceptance.
