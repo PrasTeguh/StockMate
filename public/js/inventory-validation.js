@@ -22,7 +22,15 @@ export function validateInventoryItem(input) {
   if (value.purchasePriceIdr && (!/^\\d+$/.test(value.purchasePriceIdr) || !Number.isSafeInteger(Number(value.purchasePriceIdr)))) {
     errors.purchasePriceIdr = "Harga harus berupa bilangan bulat Rupiah yang valid.";
   }
-  if (value.expiryDate && !/^\\d{4}-\\d{2}-\\d{2}$/.test(value.expiryDate)) errors.expiryDate = "Gunakan tanggal yang valid.";
+  if (value.expiryDate) {
+    const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value.expiryDate);
+    if (!match) errors.expiryDate = "Gunakan tanggal yang valid.";
+    else {
+      const [, year, month, day] = match.map(Number);
+      const date = new Date(Date.UTC(year, month - 1, day));
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) errors.expiryDate = "Tanggal kedaluwarsa tidak valid.";
+    }
+  }
   if (value.barcode && !BARCODE_PATTERN.test(value.barcode)) errors.barcode = "Barcode manual harus terdiri dari 8–14 digit.";
   return { value, errors, valid: Object.keys(errors).length === 0 };
 }
