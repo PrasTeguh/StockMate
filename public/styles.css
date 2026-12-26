@@ -178,3 +178,17 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .ui-progress__bar { display: block; height: 100%; border-radius: inherit; background: var(--color-primary); }
 @keyframes ui-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ui-spinner { animation-duration: 1.5s; } }
+
+/* Choice controls and separators from the shared component foundation. */
+.ui-choice, .ui-switch { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--size-touch-target); color: var(--color-text); cursor: pointer; }
+.ui-choice__control { width: 20px; height: 20px; margin: 0; accent-color: var(--color-primary); flex: 0 0 auto; }
+.ui-choice__label, .ui-switch__label { font-size: var(--type-body-size); line-height: var(--type-body-line); }
+.ui-switch__input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+.ui-switch__track { position: relative; width: 48px; height: 28px; flex: 0 0 auto; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-border); transition: background-color .16s ease, border-color .16s ease; }
+.ui-switch__track::after { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--color-surface); box-shadow: 0 1px 3px rgb(0 0 0 / 18%); content: ""; transition: transform .16s ease; }
+.ui-switch__input:checked + .ui-switch__track { border-color: var(--color-primary); background: var(--color-primary); }
+.ui-switch__input:checked + .ui-switch__track::after { transform: translateX(20px); background: var(--color-on-primary); }
+.ui-switch__input:focus-visible + .ui-switch__track { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.ui-choice:has(:disabled), .ui-switch:has(:disabled) { cursor: not-allowed; opacity: .55; }
+.ui-divider { position: relative; width: 100%; height: 1px; margin-block: var(--space-3); background: var(--color-border); }
+.ui-divider__label { position: absolute; top: 50%; left: 50%; padding-inline: var(--space-3); transform: translate(-50%, -50%); background: var(--color-canvas); color: var(--color-text-muted); font-size: var(--type-caption-size); }
