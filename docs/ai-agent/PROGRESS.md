@@ -13,9 +13,9 @@
 - **TASK-005 — Frontend Foundation & UI Design System:** DONE / LOCKED; PR #4 merged to `main` (merge commit `a06f2ededd3075a62401189606a20ca0c0cb37bc`).
 - **TASK-006 — Authentication Screens (Login & Registration):** DONE / LOCKED; PR #5 merged to `main` (merge commit `2a604cee43997f6f75dfc5395f24f8fc91e0d44b`); screens, client adapter, validation, tests, user-approved visual review, responsive browser checks, basic keyboard traversal, and light/dark theme colors verified. Owner explicitly waived TalkBack/VoiceOver screen-reader verification; recorded as an accepted exception.
 - **TASK-007 — API Data Access Layer (PRD TASK-301):** DONE / LOCKED; PR #6 merged to `main` (squash commit `1ffb6181cb73988535ab2bd6b116d774c437207d`); CI run #343 passed.
-- **TASK-008 — Inventory UI (PRD TASK-302):** IN_PROGRESS; PR #7 open on `task-008/inventory-ui`. Latest CI run #402 passed (16 test files, 81 tests). Visual review, responsive browser checks, and live CRUD remain pending.
+- **TASK-008 — Inventory UI (PRD TASK-302):** IN_PROGRESS; PR #7 open on `task-008/inventory-ui`. Latest CI run #425 passed for aligned head `e58911d4d0b6dde9e062e838d5300250132cc36f` (16 test files, 81 tests). Initial account-free preview was reviewed by the owner; post-alignment visual/responsive browser checks and live CRUD remain pending.
 - **Production authentication runtime:** Not implemented. Better Auth + D1 is the selected architecture; Worker handler, email delivery provider, production secrets, and deployment remain separate work.
-- **Cloudflare Preview:** Existing `stockmate-preview` deployment is older than TASK-008 and is not valid visual-review evidence. Wrangler minimum and isolated Preview configuration are prepared on the TASK-008 branch; deployment is paused because Cloudflare Access is not enabled and Preview URLs are public by default.
+- **Cloudflare Preview:** A temporary public Workers Preview for the account-free review route was deployed at commit `c75c189`; the owner accepted public temporary exposure and reviewed it. The Figma-aligned changes at `e58911d` have passed CI; a fresh Preview deployment for that commit is not yet confirmed. Preview URLs are public by default; do not enter personal data.
 
 ## TASK-005 Completion Checkpoint — 2026-12-26
 
@@ -56,21 +56,20 @@
 - Implemented the inventory list/detail/form modules, exact decimal validation/filter helpers, household-scoped API adapter, responsive styling, history routing, Service Worker static precache, and unit tests.
 - No demo inventory records or browser persistence were introduced. Inventory requests use `apiRequest` and expected household-scoped `/households/:householdId/items` routes.
 - Current app does not yet expose authenticated household context and Worker domain routes; UI explicitly reports unavailable context/service rather than claiming live CRUD. This is a known dependency, not a passing end-to-end integration test.
-- PR #7 latest CI run #402 passed 81 tests across 16 test files.
+- PR #7 CI run #425 passed for head `e58911d4d0b6dde9e062e838d5300250132cc36f`: 16 test files, 81 tests; frontend syntax and Worker typecheck also passed.
 
 ## Workers Preview Preparation — 2026-12-26
 
 - On `task-008/inventory-ui`, upgraded the Wrangler semver floor to `^4.135.0` and added an empty `previews` config block to keep the production D1 binding out of the Preview configuration.
-- Cloudflare confirms Worker Preview capability is enabled, but Cloudflare Access is not enabled for the account. No Preview deployment or public URL was created.
-- Owner approved Cloudflare Access protection. Cloudflare API currently returns HTTP 403 `access.api.error.not_enabled`; account-level Access activation requires the owner to click **Enable Access** in the Cloudflare dashboard. No public Preview was deployed. After activation, configure an allow policy for the owner's verified email and then deploy.
-- Existing `stockmate-preview` deployment is stale and must not be used as visual acceptance evidence.
+- Cloudflare Access was not enabled on the account; Worker Preview URLs are public by default.
+- The owner subsequently approved a temporary public Preview for UI-only review. Cloudflare deployed commit `c75c189` to `https://a37dbe0c-stockmate.prasteguh909.workers.dev`; route `/__review/inventory` was opened by the owner. The route uses no API, sample records, or persistence.
+- Figma-alignment commits after `c75c189` passed CI run #425, but a fresh Preview URL for the new head has not yet been confirmed. The previous URL is stale relative to the alignment commits.
 
 ## Next Actions
 
-1. Resolve Preview access protection/owner decision, then deploy the current TASK-008 branch to its Preview.
-2. Complete visual/responsive browser review at 320–768 px and keyboard/focus checks.
-3. Complete backend integration when authenticated household context and domain routes are delivered.
-4. Request owner approval before merging.
+1. Confirm a fresh Preview deployment for the Figma-aligned head and complete browser visual review at 390×844, then 320–768 px, keyboard/focus, and dark theme.
+2. Complete backend integration when authenticated household context and domain routes are delivered.
+3. Request owner approval before merging.
 
 ## Scope Guardrails
 
