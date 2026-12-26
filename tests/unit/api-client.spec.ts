@@ -32,6 +32,25 @@ describe("authenticated API data access layer", () => {
     expect(options.headers.get("Idempotency-Key")).toBe("operation-123");
   });
 
+  it("accepts Headers instances and tuple-array HeadersInit values", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json({ data: [] }));
+    const headers = new Headers([["X-Client", "web"]]);
+    await apiRequest("/items", { headers, fetchImpl: fetchMock });
+    expect(fetchMock.mock.calls[0][1].headers.get("Accept")).toBe("application/json");
+    expect(fetchMock.mock.calls[0][1].headers.get("X-Client")).toBe("web");
+
+    await apiRequest("/items", {
+      headers: [["X-Trace", "trace-1"]],
+      fetchImpl: fetchMock
+    });
+    expect(fetchMock.mock.calls[1][1].headers.get("X-Trace")).toBe("trace-1");
+  });
+
+  it("returns null for successful HEAD responses without a body", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
+    await expect(apiRequest("/items", { method: "HEAD", fetchImpl: fetchMock })).resolves.toBeNull();
+  });
+
   it("returns null for a successful no-content response", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
     await expect(apiRequest("/items/item-1", { method: "DELETE", fetchImpl: fetchMock })).resolves.toBeNull();
@@ -60,10 +79,20 @@ describe("authenticated API data access layer", () => {
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
-  it("rejects unsafe paths before making a request", async () => {
+  it("rejects literal, encoded, and mixed-case encoded traversal before making a request", async () => {
     const fetchMock = vi.fn();
-    await expect(apiRequest("//attacker.example/path", { fetchImpl: fetchMock })).rejects.toBeInstanceOf(TypeError);
-    await expect(apiRequest("/../private", { fetchImpl: fetchMock })).rejects.toBeInstanceOf(TypeError);
+    for (const path of [
+      "//attacker.example/path",
+      "/../private",
+      "/%2e%2e/private",
+      "/%2E%2E/private",
+      "/%252e%252e/private",
+      "/%2e./private",
+      "/%2Fattacker.example/path",
+      "/%5cattacker.example/path"
+    ]) {
+      await expect(apiRequest(path, { fetchImpl: fetchMock })).rejects.toBeInstanceOf(TypeError);
+    }
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
