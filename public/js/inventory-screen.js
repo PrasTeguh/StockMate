@@ -1,4 +1,4 @@
-import { apiRequest } from "./api-client.js";
+import { createInventoryApi } from "./inventory-api.js";
 import { createButton, createBadge, createSearchBar } from "./components.js";
 import { filterAndSortItems, formatQuantity, getStockState, toInventoryPayload, validateInventoryItem } from "./inventory-validation.js";
 
@@ -170,6 +170,7 @@ function openDialog(root, title, item, onSubmit, onDelete, referenceData = {}) {
 }
 
 export function renderInventoryScreen({ householdId, itemId, navigate } = {}) {
+  const inventoryApi = createInventoryApi();
   const page = $("main", "inventory-page");
   const header = $("header", "inventory-header");
   const heading = $("div");
@@ -223,7 +224,7 @@ export function renderInventoryScreen({ householdId, itemId, navigate } = {}) {
   const fab = createButton({ label: "Tambah Barang", variant: "primary" });
   fab.classList.add("inventory-add");
   fab.addEventListener("click", () => openDialog(page, "Tambah Barang", null, async (payload) => {
-    await apiRequest(`/households/${encodeURIComponent(householdId)}/items`, { method: "POST", body: payload });
+    await inventoryApi.createItem(householdId, payload);
     await load();
   }, null, getReferenceData()));
   page.append(fab);
@@ -267,10 +268,10 @@ export function renderInventoryScreen({ householdId, itemId, navigate } = {}) {
     const actions = $("div", "inventory-dialog__actions");
     const edit = createButton({ label: "Edit Barang", variant: "primary" });
     edit.addEventListener("click", () => openDialog(page, "Edit Barang", item, async (payload) => {
-      await apiRequest(`/households/${encodeURIComponent(householdId)}/items/${encodeURIComponent(item.id)}`, { method: "PATCH", body: { ...payload, version: item.version } });
+      await inventoryApi.updateItem(householdId, item.id, payload, item.version);
       await load();
     }, async () => {
-      await apiRequest(`/households/${encodeURIComponent(householdId)}/items/${encodeURIComponent(item.id)}`, { method: "DELETE" });
+      await inventoryApi.archiveItem(householdId, item.id);
       await load();
       selectedItem = null;
       if (navigate) navigate("/inventory"); else renderList();
@@ -285,7 +286,7 @@ export function renderInventoryScreen({ householdId, itemId, navigate } = {}) {
     refresh.disabled = true;
     list.replaceChildren(messagePanel("Memuat Inventaris", "Mengambil data terbaru dari server…"));
     try {
-      const response = await apiRequest(`/households/${encodeURIComponent(householdId)}/items`);
+      const response = await inventoryApi.listItems(householdId);
       currentItems = readItems(response);
       const selectedCategories = [...new Set(currentItems.map((item) => item.categoryName).filter(Boolean))].sort((a, b) => a.localeCompare(b, "id"));
       const previousCategory = category;
@@ -297,7 +298,7 @@ export function renderInventoryScreen({ householdId, itemId, navigate } = {}) {
         const found = currentItems.find((item) => item.id === itemId);
         if (found) { selectedItem = found; showDetail(found); }
         else {
-          const detail = await apiRequest(`/households/${encodeURIComponent(householdId)}/items/${encodeURIComponent(itemId)}`);
+          const detail = await inventoryApi.getItem(householdId, itemId);
           selectedItem = normalizeItem(detail?.data?.item ?? detail?.item ?? detail?.data ?? detail);
           showDetail(selectedItem);
         }
