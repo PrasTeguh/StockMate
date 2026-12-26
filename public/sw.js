@@ -1,4 +1,4 @@
-const CACHE_NAME = "stockmate-shell-v1";
+const CACHE_NAME = "stockmate-shell-v2";
 const APP_SHELL = ["/", "/styles.css", "/manifest.webmanifest", "/icons/stockmate.svg", "/js/app.js", "/js/router.js", "/js/components.js", "/js/theme.js", "/js/auth-screen.js", "/js/auth-client.js", "/js/auth-validation.js"];
 
 self.addEventListener("install", (event) => {
