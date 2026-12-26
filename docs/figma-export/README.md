@@ -7,7 +7,7 @@ This directory documents the source design export used by TASK-005.
 - [Figma StockMate.zip](../../Figma%20StockMate.zip) — original Figma export archive.
 - Official Figma file: https://www.figma.com/design/H1tZg4D5ylhHbzq4TSqqg5/StockMate?node-id=0-1
 
-The archive contains 62 SVG files. The SVGs were extracted and inspected during TASK-005 implementation. This index is a navigation aid; the ZIP remains the canonical checked-in copy of the full export.
+The archive contains 62 SVG files. All 62 SVGs are also extracted as individual files in `assets/` for direct inspection and implementation. The ZIP is retained as the original source archive.
 
 ## Design foundations
 
