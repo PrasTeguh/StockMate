@@ -34,11 +34,14 @@ function normalizePath(path) {
   }
   for (const rawSegment of path.split("?", 1)[0].split("/")) {
     let segment = rawSegment;
-    for (let pass = 0; pass < 4; pass += 1) {
+    for (let pass = 0; pass < 8; pass += 1) {
       try {
         const decoded = decodeURIComponent(segment);
         if (decoded === segment) break;
         segment = decoded;
+        if (pass === 7) {
+          throw new TypeError("API path must be a safe absolute path.");
+        }
       } catch {
         throw new TypeError("API path must be a safe absolute path.");
       }
