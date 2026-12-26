@@ -13,6 +13,7 @@
 - **TASK-005 — Frontend Foundation & UI Design System:** DONE / LOCKED; PR #4 merged to `main` (merge commit `a06f2ededd3075a62401189606a20ca0c0cb37bc`).
 - **TASK-006 — Authentication Screens (Login & Registration):** DONE / LOCKED; PR #5 merged to `main` (merge commit `2a604cee43997f6f75dfc5395f24f8fc91e0d44b`); screens, client adapter, validation, tests, user-approved visual review, responsive browser checks, basic keyboard traversal, and light/dark theme colors verified. Owner explicitly waived TalkBack/VoiceOver screen-reader verification; recorded as an accepted exception.
 - **TASK-007 — API Data Access Layer (PRD TASK-301):** DONE / LOCKED; PR #6 merged to `main` (squash commit `1ffb6181cb73988535ab2bd6b116d774c437207d`); CI run #343 passed.
+- **TASK-008 — Inventory UI (PRD TASK-302):** IN_PROGRESS; branch `task-008/inventory-ui`. Added scope/acceptance document, Vanilla JS inventory list/detail/form modules, validation/filter helpers, responsive styling, routing, Service Worker static precache, and unit tests. Live CRUD remains blocked on authenticated household context and Worker domain endpoints.
 - **Production authentication runtime:** Not implemented. Better Auth + D1 is the selected architecture; Worker handler, email delivery provider, production secrets, and deployment remain separate work.
 - **Cloudflare preview:** dedicated `stockmate-preview` Worker is deployed from TASK-006 branch for visual review; it has no D1 binding and does not touch production resources. Auth API is intentionally not implemented in this preview.
 
@@ -48,10 +49,21 @@
 - Follow-up review verified all three findings were resolved. PR #6 was marked ready and merged to `main` as squash commit `1ffb6181cb73988535ab2bd6b116d774c437207d`.
 - TASK-007 is locked. Next sequential task is TASK-008, mapped to PRD TASK-302 — Inventory UI.
 
+## TASK-008 Initial Checkpoint — 2026-12-26
+
+- Read PRD v3.3 TASK-302, database quantity/archive/category/location decisions, API transport contract, architecture routes, and the relevant Inventory List/Detail/Add/Edit light and dark SVG references.
+- Created `docs/ai-agent/TASK-008_INVENTORY_UI.md` with screen mapping, form contract, acceptance criteria, and integration boundaries.
+- Implemented `public/js/inventory-validation.js` and `public/js/inventory-screen.js`; wired `/inventory` and `/inventory/:itemId`, shared theme tokens, and Service Worker app-shell entries.
+- Added `tests/unit/inventory-validation.spec.ts` for validation, decimal formatting, status classification, search/filter, and sorting.
+- No demo inventory records or browser persistence were introduced. Inventory requests use `apiRequest` and expected household-scoped `/households/:householdId/items` routes.
+- Current app does not yet expose authenticated household context and Worker domain routes; UI explicitly reports unavailable context/service rather than claiming live CRUD. This is a known dependency, not a passing end-to-end integration test.
+
 ## Next Actions
 
-1. Confirm CI and final review for PR #6.
-2. Begin TASK-008 (PRD TASK-302 — Inventory UI) after owner confirmation.
+1. Run CI and review TASK-008 branch changes.
+2. Fix any test/review findings.
+3. Complete visual/responsive checks and verify the household context/API integration boundary.
+4. Request owner approval before merging.
 
 ## Scope Guardrails
 
