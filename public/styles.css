@@ -372,3 +372,25 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .inventory-header .inventory-refresh:disabled { display: grid !important; place-items: center; visibility: visible; opacity: 1; background: var(--color-tint); color: var(--color-pine); border: 0; }
 
 .inventory-preview-note { margin: 6px 0 0; color: var(--color-text-muted); font-size: var(--type-caption-size); }
+
+
+/* TASK-008 narrow viewport safeguards (320px). */
+.inventory-page,
+.inventory-page > *,
+.inventory-content,
+.inventory-toolbar,
+.inventory-list,
+.inventory-list-group {
+  width: 100%;
+  min-width: 0;
+}
+.inventory-item { min-width: 0; }
+.inventory-item__copy { flex: 1 1 0; min-width: 0; }
+.inventory-item__side { flex: 0 1 auto; min-width: 0; max-width: 44%; }
+.inventory-item__side .ui-badge { max-width: 100%; white-space: normal; text-align: right; }
+.inventory-item__quantity { max-width: 100%; overflow-wrap: anywhere; text-align: right; }
+@media (max-width: 359px) {
+  .inventory-title { white-space: normal; font-size: 1.35rem; }
+  .inventory-item__side { max-width: 42%; }
+  .inventory-status-chip { padding-inline: 8px; }
+}
