@@ -115,6 +115,12 @@ export function renderAuthScreen(route, { navigate } = {}) {
   });
   for (const field of Object.values(fields)) form.append(field.wrap);
 
+  if (!isRegister) {
+    const loginHint = node("p", "auth-login-hint", "Gunakan email dan kata sandi yang terdaftar untuk masuk.");
+    loginHint.setAttribute("role", "note");
+    form.append(loginHint);
+  }
+
   const feedback = node("div", "auth-feedback");
   feedback.hidden = true;
   feedback.setAttribute("role", "alert");
