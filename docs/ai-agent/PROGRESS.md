@@ -13,7 +13,7 @@
 - **TASK-005 — Frontend Foundation & UI Design System:** DONE / LOCKED; PR #4 merged to `main` (merge commit `a06f2ededd3075a62401189606a20ca0c0cb37bc`).
 - **TASK-006 — Authentication Screens (Login & Registration):** DONE / LOCKED; PR #5 merged to `main` (merge commit `2a604cee43997f6f75dfc5395f24f8fc91e0d44b`); screens, client adapter, validation, tests, user-approved visual review, responsive browser checks, basic keyboard traversal, and light/dark theme colors verified. Owner explicitly waived TalkBack/VoiceOver screen-reader verification; recorded as an accepted exception.
 - **TASK-007 — API Data Access Layer (PRD TASK-301):** DONE / LOCKED; PR #6 merged to `main` (squash commit `1ffb6181cb73988535ab2bd6b116d774c437207d`); CI run #343 passed.
-- **TASK-008 — Inventory UI (PRD TASK-302):** IN_PROGRESS; branch `task-008/inventory-ui`. Added scope/acceptance document, Vanilla JS inventory list/detail/form modules, validation/filter helpers, responsive styling, routing, Service Worker static precache, and unit tests. Live CRUD remains blocked on authenticated household context and Worker domain endpoints.
+- **TASK-008 — Inventory UI (PRD TASK-302):** IN_PROGRESS; branch `task-008/inventory-ui`. Added scope/acceptance document, Vanilla JS inventory list/detail/form modules, exact decimal validation/filter helpers, household-scoped API adapter, responsive styling, history routing, Service Worker static precache, and unit tests. PR CI run #386 passed. Visual runtime checks and live CRUD remain blocked on deploying this branch to preview and implementing authenticated household context/Worker domain endpoints.
 - **Production authentication runtime:** Not implemented. Better Auth + D1 is the selected architecture; Worker handler, email delivery provider, production secrets, and deployment remain separate work.
 - **Cloudflare preview:** dedicated `stockmate-preview` Worker is deployed from TASK-006 branch for visual review; it has no D1 binding and does not touch production resources. Auth API is intentionally not implemented in this preview.
 
@@ -60,9 +60,9 @@
 
 ## Next Actions
 
-1. Run CI and review TASK-008 branch changes.
-2. Fix any test/review findings.
-3. Complete visual/responsive checks and verify the household context/API integration boundary.
+1. Deploy this branch to the dedicated preview Worker or provide an equivalent browser test environment.
+2. Complete visual/responsive browser review at 320–768 px and keyboard/focus checks.
+3. Complete backend integration when authenticated household context and domain routes are delivered.
 4. Request owner approval before merging.
 
 ## Scope Guardrails
@@ -73,3 +73,11 @@
 - Service Worker cache is restricted to app shell/static assets; never cache auth/API responses or queue writes.
 - All product features remain free and unlimited; security rate limits are not product usage caps.
 - Never commit secrets or store passwords/session tokens in browser storage.
+
+
+## TASK-008 Verification Update — 2026-12-26
+
+- CI run #386 passed for PR head `ebcb4f1251fd7a971e291e6ecbefa1792105ecde`.
+- Code review fixes: exact decimal string comparison/sorting; dedicated household-scoped API adapter and request tests; URL/history-backed item detail navigation; accessible dialog labels, field error association, and focus handling.
+- The current Cloudflare `stockmate-preview` deployment predates this PR, so it is not valid evidence for visual verification of TASK-008. Live CRUD remains unavailable until backend routes and household context exist.
+- TASK-008 remains IN_PROGRESS pending branch preview visual/responsive review and final owner acceptance.
