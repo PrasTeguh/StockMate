@@ -18,6 +18,7 @@ on:
       - "docs/**"
       - "migrations/**"
       - "src/**"
+      - "public/**"
       - "tests/**"
       - "package.json"
       - "package-lock.json"
@@ -47,6 +48,8 @@ jobs:
         run: npx --yes wrangler@4.20.0 d1 execute stockmate-db --local --persist-to .wrangler/state --file migrations/0002_stockmate_domain.sql
       - name: Install dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
+      - name: Check frontend JavaScript syntax
+        run: for file in public/js/*.js public/sw.js; do node --check "$file"; done
       - name: Type-check Worker contracts
         run: npm run typecheck
       - name: Run unit and Cloudflare D1 workerd integration tests

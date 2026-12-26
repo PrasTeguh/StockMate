@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "StockMate",
+  "short_name": "StockMate",
+  "description": "Household inventory management",
+  "lang": "id-ID",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fa",
+  "theme_color": "#f7f8fa",
+  "icons": [
+    {
+      "src": "/icons/stockmate.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

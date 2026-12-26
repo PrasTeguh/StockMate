@@ -1,0 +1,48 @@
+name: Extract Figma SVG assets
+
+on:
+  push:
+    branches:
+      - task-005/frontend-foundation
+    paths:
+      - "Figma StockMate.zip"
+      - ".github/workflows/extract-figma-assets.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout task branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract and validate SVG files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/figma-stockmate docs/figma-export/assets
+          unzip -q "Figma StockMate.zip" -d /tmp/figma-stockmate
+          mapfile -d '' svg_files < <(find /tmp/figma-stockmate -type f -name '*.svg' -print0)
+          count=${#svg_files[@]}
+          echo "Found ${count} SVG files"
+          test "${count}" -eq 62
+          for file in "${svg_files[@]}"; do
+            cp "$file" "docs/figma-export/assets/$(basename "$file")"
+          done
+          test "$(find docs/figma-export/assets -maxdepth 1 -type f -name '*.svg' | wc -l)" -eq 62
+
+      - name: Commit extracted assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/figma-export/assets
+          git commit -m "docs(task-005): add 62 extracted Figma SVG assets"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
