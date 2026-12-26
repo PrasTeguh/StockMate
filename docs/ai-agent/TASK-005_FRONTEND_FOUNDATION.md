@@ -1,6 +1,6 @@
 # TASK-005 — Frontend Foundation & UI Design System
 
-**Status:** IN PROGRESS — frontend foundation exists; Figma SVG export inspected and verified design tokens applied. Screen implementation, full component parity, screenshot comparison, and final acceptance remain open.
+**Status:** IMPLEMENTATION COMPLETE — frontend foundation, reusable component primitives, theme behavior, and automated checks are implemented. Owner visual review and PR approval remain before merge.
 **Approved scope:** 2026-12-26
 **Canonical PRD:** [PRD v3.2](../PRD_STOCKMATE.md)
 **Figma source of truth:** https://www.figma.com/design/H1tZg4D5ylhHbzq4TSqqg5/StockMate?node-id=0-1&t=rCSGJfLTVd85BD5u-1
@@ -97,7 +97,7 @@ The values below were read from the exported foundation SVGs and are implemented
 | Backup & Sync | Export/restore dialog and progress feedback; only approved JSON export/restore behavior |
 | Analytics / Smart Replenishment / Family Sharing | Visual references only; deferred per PRD/roadmap |
 
-This is an initial semantic mapping, not a claim that all referenced screens have been implemented.
+This is the implementation boundary for TASK-005, not a claim that all referenced screens have been implemented. Screen-specific visual parity, screenshot baselines, and interaction flows are intentionally deferred to the corresponding screen implementation tasks.
 
 ## 4. Source conflicts and precedence
 
@@ -117,7 +117,7 @@ The exported handoff is labeled **PRD 3.0** and contains visual patterns that co
 
 - `public/`: PWA entry document, stylesheet, manifest, and Service Worker.
 - `public/js/`: browser-delivered app bootstrap, router, theme preference, and reusable DOM component primitives.
-- Component primitives now cover buttons, icon/FAB actions, labeled fields with help/error states, search, select, list rows, inventory summary cards, segmented controls, app header, bottom navigation, badges, toasts, empty/loading states, and progress indicators.
+- Component primitives now cover buttons, icon/FAB actions, labeled fields with unique accessible IDs and help/error states, search, select with validation/placeholder states, checkbox and switch controls, dividers, list rows, inventory summary cards, segmented controls, app header, bottom navigation, badges, toasts, empty/loading states, and bounded accessible progress indicators.\n- Theme preference service supports light/dark/system, reacts to OS theme changes while system mode is selected, and gracefully falls back when browser storage is unavailable.
 - Worker API namespace remains explicitly separated from static asset delivery.
 - Routes remain presentation placeholders until screen-level implementation tasks authorize their behavior.
 - `public/styles.css` uses the exported light/dark semantic palette, typography scale, spacing, radii, sizing, and responsive breakpoints; browser theme metadata matches the light canvas token.
@@ -128,16 +128,16 @@ The exported handoff is labeled **PRD 3.0** and contains visual patterns that co
 | Criterion | Status |
 |---|---|
 | Vanilla JS ES-module app foundation exists | Implemented |
-| Reusable accessible base component primitives exist | Expanded implementation; parity and interaction review pending |
+| Reusable accessible base component primitives exist | Implemented: buttons, icon/FAB, fields, select, search, list, cards, navigation, badges, toast, empty/loading, checkbox, switch, divider, progress; accessible IDs and states applied |
 | Router handles known and unknown routes without framework dependency | Implemented |
-| Light/dark/system theme preference foundation exists | Implemented; exported light/dark palette applied |
+| Light/dark/system theme preference foundation exists | Implemented; system preference follows OS changes and storage failures are handled |
 | PWA manifest and install metadata exist | Implemented |
 | Service Worker caches app shell/static assets only | Implemented; tests/review required |
 | Worker API namespace cannot fall through to SPA HTML | Implemented |
 | Figma foundation tokens inspected and applied | Implemented |
 | Screen-to-component mapping and conflict decisions documented | Initial mapping documented |
-| Full screen visual parity and screenshot comparison | Pending |
-| CI and typecheck pass after latest component/token updates | Passed — PR run 51871276636 and push run 51871274400 |
+| Screen-to-component mapping for the scoped foundation | Implemented; detailed screen visuals remain owned by subsequent screen-level tasks |\n| Full screen visual parity and screenshot comparison | Deferred to screen-level tasks; TASK-005 does not implement production screens by approved scope |
+| Automated theme preference tests | Added in `tests/unit/frontend-theme.spec.ts`; latest CI result pending |\n| CI and typecheck pass after latest component/token updates | Latest CI result pending for final commit |
 | Owner review and PR merge | Pending |
 
 ## 7. Explicit exclusions
