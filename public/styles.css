@@ -280,6 +280,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .inventory-status-chips { display: flex; grid-column: 1 / -1; gap: var(--space-2); overflow-x: auto; padding: 1px 0 3px; scrollbar-width: none; }
 .inventory-status-chips::-webkit-scrollbar { display: none; }
 .inventory-status-chip { min-height: 36px; flex: 0 0 auto; padding: 0 var(--space-3); border-radius: var(--radius-pill); font-size: var(--type-caption-size); }
+.inventory-status-chip.ui-button--soft { border-color: var(--color-border); background: var(--color-surface); color: var(--color-text-muted); }
 .inventory-list { display: grid; gap: 0; }
 .inventory-list-group { overflow: hidden; border: 1px solid var(--color-border); border-radius: 17px; background: var(--color-surface); }
 .inventory-item { min-height: 67px; padding: 12px 14px; border: 0; border-radius: 0; background: transparent; }
@@ -294,7 +295,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .inventory-dialog__header { grid-column: 1 / -1; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; min-height: 44px; }
 .inventory-dialog__header .ui-button { width: 44px; min-height: 44px; padding: 0; font-size: 26px; }
 .inventory-dialog__title { margin: 0; font-size: var(--type-section-size); line-height: var(--type-section-line); text-align: center; }
-.inventory-form__intro { grid-column: 1 / -1; display: grid; gap: 6px; min-height: 73px; margin-top: 50px; padding: 14px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); }
+.inventory-form__intro { grid-column: 1 / -1; display: grid; gap: 6px; min-height: 73px; margin-top: 78px; padding: 14px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); }
 .inventory-form__intro strong { font-size: var(--type-body-size); }
 .inventory-form__intro p { margin: 0; color: var(--color-text-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
 .inventory-form .ui-field { grid-column: span 3; min-width: 0; gap: 7px; }
@@ -321,7 +322,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .inventory-form .ui-field--categoryId,
   .inventory-form .ui-field--storageLocationId { grid-column: span 1; }
   .inventory-form .ui-field--minimumStock { grid-column: 1 / -1; }
-  .inventory-form__intro { margin-top: 32px; }
+  .inventory-form__intro { margin-top: 48px; }
 }
 @media (min-width: 600px) {
   .inventory-form { width: min(100%, 430px); }
