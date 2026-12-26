@@ -2,9 +2,10 @@
 
 **Status:** IMPLEMENTATION COMPLETE — frontend foundation, reusable component primitives, theme behavior, and automated checks are implemented. Owner visual review and PR approval remain before merge.
 **Approved scope:** 2026-12-26
-**Canonical PRD:** [PRD v3.2](../PRD_STOCKMATE.md)
-**Figma source of truth:** https://www.figma.com/design/H1tZg4D5ylhHbzq4TSqqg5/StockMate?node-id=0-1&t=rCSGJfLTVd85BD5u-1
-**Local handoff export:** `Figma StockMate.zip` (62 SVG files; extracted and inspected)
+**Canonical PRD:** [PRD v3.3](../PRD_STOCKMATE.md)
+**Upstream design provenance:** https://www.figma.com/design/H1tZg4D5ylhHbzq4TSqqg5/StockMate?node-id=0-1&t=rCSGJfLTVd85BD5u-1
+**Operational design source:** `docs/figma-export/assets/` (62 individually versioned SVGs; inspect repository assets first)
+**Original export archive:** `Figma StockMate.zip`
 
 ## 1. Scope
 
@@ -23,7 +24,7 @@ This task does not implement production authentication, online inventory workflo
 - Online First: no offline inventory, transaction, shopping-list, or household data access/mutation.
 - Service Worker may cache only the app shell and static assets. Never cache API responses or queue/replay writes.
 - All product features remain free; no tier, paywall, subscription, billing, or upgrade UI.
-- Follow PRD v3.2 and approved architecture over conflicting visual references.
+- Follow PRD v3.3 and approved architecture over conflicting visual references.
 - Do not imply that image upload, barcode scanning, Family Sharing, Analytics, or Smart Replenishment are active MVP functionality.
 
 ## 3. Inspected Figma export
@@ -101,7 +102,7 @@ This is the implementation boundary for TASK-005, not a claim that all reference
 
 ## 4. Source conflicts and precedence
 
-The exported handoff is labeled **PRD 3.0** and contains visual patterns that conflict with the approved PRD v3.2 and later owner decisions. PRD v3.2 and approved decisions take precedence.
+The exported handoff is labeled **PRD 3.0** and contains visual patterns that conflict with the approved PRD v3.3 and later owner decisions. PRD v3.3 and approved decisions take precedence.
 
 | Exported reference | Conflict | Implementation decision |
 |---|---|---|
@@ -140,6 +141,49 @@ The exported handoff is labeled **PRD 3.0** and contains visual patterns that co
 | Automated theme preference tests | Added in `tests/unit/frontend-theme.spec.ts`; passed in final PR CI |\n| CI and typecheck pass after latest component/token updates | Passed — [PR run 51873482570](https://github.com/PrasTeguh/StockMate/actions/runs/51873482570) and [push run 51873485023](https://github.com/PrasTeguh/StockMate/actions/runs/51873485023) |
 | Owner review and PR merge | Pending |
 
-## 7. Explicit exclusions
+
+
+## 7. Visual Review — 2026-12-26 (PRD v3.3)
+
+**Review source:** GitHub branch `task-005/frontend-foundation`; SVGs were fetched directly from `docs/figma-export/assets/`. This is a foundation-level review, not a claim of full screen parity.
+
+### 7.1 Assets inspected
+
+| Area | Repository SVG | Review use |
+|---|---|---|
+| Color system | `StockMate Color Tokens.svg` | Light/dark semantic colors and surfaces |
+| Typography | `StockMate Typography.svg` | Font family and type scale |
+| Layout | `StockMate Layout Scale.svg` | Spacing, responsive gutters, radii and sizing |
+| Components | `StockMate Component Library.svg` | Shared component anatomy, states and proportions |
+| Entry flow | `Splash Screen.svg`, `Login.svg`, `Registration.svg` | Future screen baselines and product-rule conflict review |
+| Main app | `Home Dashboard.svg` | Future dashboard baseline |
+| Dark variants | `Dark · Splash Screen.svg`, `Dark · Login.svg`, `Dark · Home Dashboard.svg` | Dark-theme reference comparison |
+
+Inspected screen frames use a 390 px mobile width (Splash/Login/Registration height 844 px; Home Dashboard height 869 px). They are reference frames, not production UI assets to embed.
+
+### 7.2 Review results
+
+| Review area | Result | Evidence / notes |
+|---|---|---|
+| Light semantic colors | Pass | CSS matches canvas `#F5F6F1`, surface `#FFFFFF`, ink `#182D27`, muted `#53685F`, line `#DCE5DA`, primary `#22594A`, tint `#E5EFE5`. |
+| Dark semantic colors | Pass | CSS matches canvas `#101C18`, surface `#192923`, ink `#EBF3EB`, muted `#AAC0B4`, line `#344940`, primary `#B7E3C9`, tint `#233C32`. |
+| Typography scale | Pass with dependency note | CSS uses exported 32/38, 28/34, 20/26, 15/22, 13/18 and 11/16 px scale. Inter is declared but no font binary is included; system sans fallback is expected until a licensed font asset is supplied. |
+| Spacing and geometry | Pass | CSS defines 4–48 px spacing, 12/16/20 px control/card/sheet radii, 48 px touch target and 56 px FAB. Responsive gutters are 16/20/24 px. |
+| Component foundation | Partial pass | Reusable primitives exist for shared patterns. This validates coverage, not exact screenshot parity for every component variant/state in the SVG library. |
+| Light/dark behavior | Partial pass | Theme preference and system-change behavior exist. Browser `theme-color` metadata is fixed to the light canvas in `public/index.html`; dark-mode browser chrome may remain inconsistent. |
+| Screen-level visual parity | Not in scope / not passed | `/`, `/login`, and `/register` currently render foundation placeholders, not the Splash/Login/Registration/Dashboard frames. This matches TASK-005's foundation-only scope; screen implementation belongs to subsequent tasks. |
+| Product-rule reconciliation | Pass at foundation boundary | Do not implement guest access, offline data, subscription/premium, or illustrative sample data from conflicting exports. PRD v3.3 takes precedence. |
+
+### 7.3 Findings and follow-up
+
+1. Keep TASK-005 limited to the frontend foundation; do not silently expand it into complete authentication or dashboard screens.
+2. Add a small theme metadata follow-up so `meta[name="theme-color"]` follows the active theme, then verify light and dark browser chrome.
+3. For Login/Registration, use the SVGs as visual baselines but remove guest access and unsupported promises per PRD v3.3.
+4. For Dashboard, use the light/dark Home Dashboard frames; replace illustrative sample values with an explicit empty/loading state until authenticated API data exists.
+5. Validate component variants and screen parity with browser screenshots at the SVG's 390 px viewport when each screen task is implemented. No pixel-parity claim is made in this foundation review because current routes are placeholders.
+
+**Visual Review disposition:** foundation tokens and reusable component baseline are sufficiently aligned to continue; this review does not certify screen-level parity. TASK-005 remains open for owner review and PR approval. Do not merge or lock without explicit owner approval.
+
+## 8. Explicit exclusions
 
 No production auth flow, protected application data screen, D1 access from browser, API mock presented as real data, offline write queue, remote Cloudflare resource, production secret, deployment, subscription UI, or APK packaging is included.
